@@ -1,0 +1,21 @@
+﻿<Properties StartupConfiguration="{3E0F98BF-DD1E-BA69-77E2-ABAEF3447D78}|">
+  <MonoDevelop.Ide.Workbench ActiveDocument="Assets/UIManager.cs">
+    <Files>
+      <File FileName="Assets/Scripts/Game/GameSetup.cs" Line="16" Column="25" />
+      <File FileName="Assets/Scripts/Game/MapManager.cs" Line="22" Column="5" />
+      <File FileName="Assets/MapBoundsController.cs" Line="22" Column="28" />
+      <File FileName="Assets/Scripts/Game/PersistentDataSetup.cs" Line="15" Column="26" />
+      <File FileName="Assets/UIManager.cs" Line="144" Column="70" />
+    </Files>
+  </MonoDevelop.Ide.Workbench>
+  <MonoDevelop.Ide.DebuggingService.PinnedWatches />
+  <MonoDevelop.Ide.Workspace ActiveConfiguration="Debug" />
+  <MonoDevelop.Ide.ItemProperties.Assembly-CSharp PreferredExecutionTarget="Unity.Editor" />
+  <MonoDevelop.Ide.DebuggingService.Breakpoints>
+    <BreakpointStore>
+      <Breakpoint file="/Users/callumrose/Documents/Unity/Manic Chord App/Assets/UIManager.cs" relfile="Assets/UIManager.cs" line="115" column="1" />
+      <Breakpoint file="/Users/callumrose/Documents/Unity/Manic Chord App/Assets/UIManager.cs" relfile="Assets/UIManager.cs" line="145" column="18" />
+    </BreakpointStore>
+  </MonoDevelop.Ide.DebuggingService.Breakpoints>
+  <MultiItemStartupConfigurations />
+</Properties>

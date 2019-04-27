@@ -1,0 +1,152 @@
+﻿using System.Collections;
+using UnityEngine;
+using Utils;
+using CustomExtensions;
+
+public class DeviceLocationManager : MonoBehaviour, IInitialisable
+{
+    [SerializeField] bool doSpoofCoordinates;
+    [Range(-1e-2f, 1e-2f)] public float spoofLatitude, spoofLongitude;
+
+    public delegate void LocationEvent(Vector2 locationInfo);
+    public static event LocationEvent OnLocationUpdateEvent;
+
+    public delegate void LocationServicesEvent(bool enabled);
+    public static event LocationServicesEvent OnLocationServices;
+
+    private const float m_locationUpdateWait = 1;
+
+    private bool m_locationServiceActive;
+    private bool m_locationRoutineRunning;
+    private bool m_spoofLocationRoutineRunning;
+
+    private void OnValidate()
+    {
+        if (doSpoofCoordinates)
+            StartCoroutine(UpdateSpoofLocationRoutine());
+        else
+            StartCoroutine(UpdateLocationRoutine());
+    }
+
+    public void Init()
+    {
+        if (Input.location.isEnabledByUser)
+        {
+            StartCoroutine(UpdateLocationRoutine());
+        }
+        else
+            LogUtil.Write("Location services are not enabled by the user.");
+    }
+
+    private IEnumerator UpdateLocationRoutine()
+    {
+        if (m_locationRoutineRunning)
+        {
+            //LogUtil.WriteWarning("Update Location Routine already running");
+            yield break;
+        }
+        m_locationRoutineRunning = true;
+
+        // wait for location services to start
+        yield return StartCoroutine(InitialiseLocationServiceRoutine());
+
+        OnLocationServices?.Invoke(m_locationServiceActive && Input.location.isEnabledByUser);
+
+        while (m_locationServiceActive && Input.location.isEnabledByUser && !doSpoofCoordinates)
+        { 
+            float lat = Input.location.lastData.latitude * Mathf.PI / 180;
+            float lon = Input.location.lastData.longitude * Mathf.PI / 180;
+
+            Vector2 locationXY = MercatorUtil.FromGlobeToXY(lat, lon);
+
+            OnLocationUpdateEvent?.Invoke(locationXY);
+                
+            yield return new WaitForSeconds(m_locationUpdateWait);
+        }
+
+        OnLocationServices?.Invoke(false);
+
+        Input.location.Stop();
+        LogUtil.Write("Stopping location service");
+
+        m_locationRoutineRunning = false;
+    }
+
+    private IEnumerator UpdateSpoofLocationRoutine()
+    {
+        if (m_spoofLocationRoutineRunning)
+        {
+            //LogUtil.WriteWarning("Spoof Update Location Routine already running");
+            yield break;
+        }
+
+        LogUtil.WriteWarning("Starting spoof location service");
+        m_spoofLocationRoutineRunning = true;
+
+        yield return new WaitForSeconds(2);
+
+        OnLocationServices?.Invoke(true);
+
+        StartCoroutine(UpdateSpoofValuesRoutine());
+
+        while (doSpoofCoordinates)
+        {
+            float lat = spoofLatitude;
+            float lon = spoofLongitude;
+
+            Vector2 locationXY = MercatorUtil.FromGlobeToXY(lat, lon);
+
+            OnLocationUpdateEvent?.Invoke(locationXY);
+
+            yield return new WaitForSeconds(m_locationUpdateWait);
+        }
+
+        OnLocationServices?.Invoke(false);
+
+        LogUtil.WriteWarning("Stopping spoof location service");
+        m_spoofLocationRoutineRunning = false;
+    }
+
+    private IEnumerator UpdateSpoofValuesRoutine()
+    {
+        while (doSpoofCoordinates)
+        {
+            if (Input.GetKey(KeyCode.RightArrow))
+                spoofLongitude += 0.0001f * Time.deltaTime;
+            else if (Input.GetKey(KeyCode.LeftArrow))
+                spoofLongitude -= 0.0001f * Time.deltaTime;
+
+            if (Input.GetKey(KeyCode.UpArrow))
+                spoofLatitude += 0.0001f * Time.deltaTime;
+            else if (Input.GetKey(KeyCode.DownArrow))
+                spoofLatitude -= 0.0001f * Time.deltaTime;
+
+            yield return null;
+        }
+    }
+
+    private IEnumerator InitialiseLocationServiceRoutine()
+    {
+        LogUtil.Write("Initialising location service.");
+
+        Input.location.Start();
+
+        long maxWaitSeconds = 20;
+        long startSeconds = TimeUtil.Seconds;
+
+        while (Input.location.status == LocationServiceStatus.Initializing
+               && TimeUtil.GetSecondsSince(startSeconds) < maxWaitSeconds)
+        {
+            // wait for initialisation
+            yield return new WaitForSeconds(1);
+        }
+
+        LogUtil.Write("LocationServiceStatus: " + Input.location.status);
+        m_locationServiceActive = Input.location.status == LocationServiceStatus.Running;
+    }
+
+    private IEnumerator RequestPermissions()
+    {
+        yield return null;
+    }
+}

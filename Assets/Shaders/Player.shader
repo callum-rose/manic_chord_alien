@@ -1,0 +1,67 @@
+// Made with Amplify Shader Editor
+// Available at the Unity Asset Store - http://u3d.as/y3X 
+Shader "World Bend/Player"
+{
+	Properties
+	{
+		[HideInInspector] __dirty( "", Int ) = 1
+	}
+
+	SubShader
+	{
+		Tags{ "RenderType" = "Opaque"  "Queue" = "Geometry+0" }
+		Cull Back
+		CGPROGRAM
+		#include "UnityShaderVariables.cginc"
+		#pragma target 3.0
+		#pragma surface surf Standard keepalpha addshadow fullforwardshadows vertex:vertexDataFunc 
+		struct Input
+		{
+			float3 worldPos;
+			float4 vertexColor : COLOR;
+		};
+
+		uniform float WorldBendAmount;
+		uniform float3 WorldBendCamOffset;
+
+		void vertexDataFunc( inout appdata_full v, out Input o )
+		{
+			UNITY_INITIALIZE_OUTPUT( Input, o );
+			float3 break57_g1 = ( _WorldSpaceCameraPos - WorldBendCamOffset );
+			float3 ase_worldPos = mul( unity_ObjectToWorld, v.vertex );
+			float4 appendResult3_g1 = (float4(break57_g1.x , 0.0 , break57_g1.z , 0.0));
+			float4 appendResult4_g1 = (float4(ase_worldPos.x , 0.0 , ase_worldPos.z , 0.0));
+			float temp_output_49_0_g1 = distance( appendResult3_g1 , appendResult4_g1 );
+			float temp_output_54_0_g1 = ( ( WorldBendAmount * ( break57_g1.y - ase_worldPos.y ) ) * ( temp_output_49_0_g1 * temp_output_49_0_g1 ) );
+			float3 appendResult8_g1 = (float3(0.0 , temp_output_54_0_g1 , 0.0));
+			float4 transform37_g1 = mul(unity_WorldToObject,float4( appendResult8_g1 , 0.0 ));
+			v.vertex.xyz += transform37_g1.xyz;
+			float4 normalizeResult44_g1 = normalize( ( appendResult4_g1 - appendResult3_g1 ) );
+			float4 transform38_g1 = mul(unity_WorldToObject,( temp_output_54_0_g1 * normalizeResult44_g1 ));
+			float3 ase_vertexNormal = v.normal.xyz;
+			float4 normalizeResult42_g1 = normalize( ( transform38_g1 + float4( ase_vertexNormal , 0.0 ) ) );
+			v.normal = normalizeResult42_g1.xyz;
+		}
+
+		void surf( Input i , inout SurfaceOutputStandard o )
+		{
+			o.Albedo = i.vertexColor.rgb;
+			o.Alpha = 1;
+		}
+
+		ENDCG
+	}
+	Fallback "Diffuse"
+	CustomEditor "ASEMaterialInspector"
+}
+/*ASEBEGIN
+Version=16500
+0;45;1280;751;640;375.5;1;True;False
+Node;AmplifyShaderEditor.FunctionNode;1;-160,74.5;Float;False;WorldBendVertexFunction;0;;1;22a56d3b715744a07a23494b5bfcb5f4;0;0;2;FLOAT4;0;FLOAT4;31
+Node;AmplifyShaderEditor.VertexColorNode;2;-81,-219.5;Float;False;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
+Node;AmplifyShaderEditor.StandardSurfaceOutputNode;0;202,-237;Float;False;True;2;Float;ASEMaterialInspector;0;0;Standard;World Bend/Player;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;Back;0;False;-1;0;False;-1;False;0;False;-1;0;False;-1;False;0;Opaque;0.5;True;True;0;False;Opaque;;Geometry;All;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;0;False;-1;False;0;False;-1;255;False;-1;255;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;False;2;15;10;25;False;0.5;True;0;0;False;-1;0;False;-1;0;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;0;0,0,0,0;VertexOffset;True;False;Cylindrical;False;Relative;0;;-1;-1;-1;-1;0;False;0;0;False;-1;-1;0;False;-1;0;0;0;False;0.1;False;-1;0;False;-1;16;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;2;FLOAT3;0,0,0;False;3;FLOAT;0;False;4;FLOAT;0;False;5;FLOAT;0;False;6;FLOAT3;0,0,0;False;7;FLOAT3;0,0,0;False;8;FLOAT;0;False;9;FLOAT;0;False;10;FLOAT;0;False;13;FLOAT3;0,0,0;False;11;FLOAT3;0,0,0;False;12;FLOAT3;0,0,0;False;14;FLOAT4;0,0,0,0;False;15;FLOAT3;0,0,0;False;0
+WireConnection;0;0;2;0
+WireConnection;0;11;1;0
+WireConnection;0;12;1;31
+ASEEND*/
+//CHKSM=B1FDD738A8DADCC18FA28C618A2C7C952F33E3B3

@@ -1,0 +1,28 @@
+﻿using UnityEngine;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using CustomExtensions;
+
+public class StageScheduleUIElement : DataObj<StageSchedule>
+{
+    [SerializeField] FestEventUIElement eventUIElementPrefab;
+    [SerializeField] TextMeshProUGUI labelText;
+    [SerializeField] RectTransform eventsContainer;
+
+    public override void Setup(StageSchedule dataObj)  
+    {
+        base.Setup(dataObj);
+
+        (transform as RectTransform).sizeDelta = (transform as RectTransform).sizeDelta.SetX(200 + FestEventUIElement.pixelsPerHour * 24);
+
+        labelText.text = DataObject.StageName;
+
+        List<FestEvent> orderedEvents = DataObject.Events.OrderBy(e => e.StartTime).ToList();
+        foreach (FestEvent e in orderedEvents)
+        {
+            FestEventUIElement newEventUIE = Instantiate(eventUIElementPrefab, eventsContainer);
+            newEventUIE.Setup(e);
+        }
+    }
+}

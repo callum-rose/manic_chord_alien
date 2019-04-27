@@ -1,0 +1,72 @@
+﻿using UnityEngine;
+using CustomExtensions;
+using Utils;
+using DG.Tweening;
+using System.Collections.Generic;
+using System.Linq;
+
+public class PlayerLocation : MonoBehaviour 
+{
+    [SerializeField] LayerMask terrainMask;
+
+    Vector2 Location => transform.position.XZ2XY();
+
+    public delegate void PlayerLocationEvent(Vector2 position);
+    public static event PlayerLocationEvent OnPlayerTargetPosChangeEvent;
+
+    private Vector2 m_prevTargetPosition;
+
+    private void Start()
+    {
+        OnPlayerTargetPosChangeEvent?.Invoke(Vector2.zero);
+    }
+
+    private void OnEnable()
+    {
+        DeviceLocationManager.OnLocationUpdateEvent += OnLocationUpdate;
+    }
+
+    private void OnDisable()
+    {
+        DeviceLocationManager.OnLocationUpdateEvent -= OnLocationUpdate;
+    }
+
+    private void OnDestroy()
+    {
+        DeviceLocationManager.OnLocationUpdateEvent -= OnLocationUpdate;
+    }
+
+    private void Move(Vector2 position)
+    {
+        if (m_prevTargetPosition == position)
+            return;
+
+        OnPlayerTargetPosChangeEvent?.Invoke(position);
+
+        // test terrain height at new position
+        const int numTests = 4;
+        List<float> terrainYAroundCircle = new List<float>(numTests);
+        float radius = 1f / Mathf.Sqrt(2);
+        for (int c = 0; c < numTests; c++)
+        {
+            float angle = Mathf.PI * 2 * (c + 0.5f) / numTests;
+            Vector2 offset = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * radius;
+
+            float mapY;
+            if (MapManager.Instance.GetHeightAt(position + offset, out mapY))
+                terrainYAroundCircle.Add(mapY);
+        }
+
+        Vector3 positionXYZ = position.XY2XZ();
+        positionXYZ.y = (terrainYAroundCircle.Count > 0 ? terrainYAroundCircle.Max() : 0) + 0.5f;
+
+        transform.DOMove(positionXYZ, 1f).SetEase(Ease.InOutSine);
+
+        m_prevTargetPosition = position;
+    }
+
+    private void OnLocationUpdate(Vector2 position)
+    {
+        Move(position);
+    }
+}
