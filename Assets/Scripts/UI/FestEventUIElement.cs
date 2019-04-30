@@ -5,7 +5,10 @@ using TMPro;
 
 public class FestEventUIElement : DataObj<FestEvent> {
 
-    [SerializeField] TextMeshProUGUI labelText;
+    [SerializeField] TextMeshProUGUI nameText;
+    [SerializeField] TextMeshProUGUI timeText;
+    [SerializeField] TextMeshProUGUI locationText;
+    [SerializeField] TextMeshProUGUI descriptionText;
 
     public static readonly float pixelsPerHour = 240;
 
@@ -13,7 +16,15 @@ public class FestEventUIElement : DataObj<FestEvent> {
     {
         base.Setup(dataObj);
 
-        labelText.text = DataObject.Name;
+        nameText.text = DataObject.Name;
+        timeText.text = string.Format(
+            "{0} {1:HH:mm} - {2:HH:mm}",
+            DataObject.StartTime.DayOfWeek,
+            DataObject.StartTime,
+            DataObject.StartTime + dataObj.Duration 
+        );
+        locationText.text = DataObject.Stage.ToString();
+        descriptionText.text = DataObject.Description;
 
         (transform as RectTransform).sizeDelta = new Vector3(DataObject.Duration.Hours * pixelsPerHour, 0);
     }

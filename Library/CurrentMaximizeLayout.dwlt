@@ -21,10 +21,10 @@ MonoBehaviour:
     y: 30
     width: 1280
     height: 701
-  m_MinSize: {x: 711, y: 471}
-  m_MaxSize: {x: 18006, y: 14021}
+  m_MinSize: {x: 713, y: 492}
+  m_MaxSize: {x: 18008, y: 14042}
   vertical: 0
-  controlID: 1818
+  controlID: 30
 --- !u!114 &2
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -53,7 +53,7 @@ MonoBehaviour:
   m_MaximizeOnPlay: 0
   m_Gizmos: 0
   m_Stats: 0
-  m_SelectedSizes: 0b000000000000000700000000000000000000000000000000000000000000000000000000000000
+  m_SelectedSizes: 0b000000000000000700000015000000000000000000000000000000000000000000000000000000
   m_TargetDisplay: 0
   m_ZoomArea:
     m_HRangeLocked: 0
@@ -72,7 +72,7 @@ MonoBehaviour:
     m_HSlider: 0
     m_VSlider: 0
     m_IgnoreScrollWheelUntilClicked: 0
-    m_EnableMouseInput: 0
+    m_EnableMouseInput: 1
     m_EnableSliderZoomHorizontal: 0
     m_EnableSliderZoomVertical: 0
     m_UniformScale: 1
@@ -124,10 +124,10 @@ MonoBehaviour:
     y: 0
     width: 374
     height: 701
-  m_MinSize: {x: 232, y: 471}
-  m_MaxSize: {x: 10002, y: 14021}
+  m_MinSize: {x: 232, y: 492}
+  m_MaxSize: {x: 10002, y: 14042}
   vertical: 1
-  controlID: 1738
+  controlID: 78
 --- !u!114 &4
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -179,10 +179,10 @@ MonoBehaviour:
     height: 301
   m_PersistentViewDataDictionary: {fileID: 0}
   m_TreeViewState:
-    scrollPos: {x: 0, y: 36}
-    m_SelectedIDs: ecdafeff0adbfefffadafeff
-    m_LastClickedID: -75014
-    m_ExpandedIDs: eedafefffcdafeff0cdbfeff0edbfeff48ddfeff9ef0feff0417ffff2285ffff68fbfffff4ffffff000000004e3400005c340000783400008834000058360000ea3c0000f83c00000c3d0000463d0000543d0000683d00000e3e00001c3e0000383e0000
+    scrollPos: {x: 0, y: 0}
+    m_SelectedIDs: 
+    m_LastClickedID: 0
+    m_ExpandedIDs: e0fbffff00000000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -201,7 +201,7 @@ MonoBehaviour:
       m_ClientGUIView: {fileID: 4}
     m_SearchString: 
   m_ExpandedScenes:
-  - Game
+  - Start
   m_CurrenRootInstanceID: 0
   m_LockTracker:
     m_IsLocked: 0
@@ -274,14 +274,14 @@ MonoBehaviour:
   m_LastFolders:
   - Assets/Scenes
   m_LastFoldersGridSize: 16
-  m_LastProjectPath: /Users/callumrose/Documents/Unity/Manic Chord App
+  m_LastProjectPath: /Users/callumrose/Documents/Unity/manic_chord_alien
   m_LockTracker:
     m_IsLocked: 0
   m_FolderTreeState:
-    scrollPos: {x: 0, y: 95}
-    m_SelectedIDs: bc300000
-    m_LastClickedID: 12476
-    m_ExpandedIDs: 00000000482f0000f62f00006430000078310000c2310000b83200002c3300000a3500000c3500000e350000103500001235000000ca9a3b
+    scrollPos: {x: 0, y: 511}
+    m_SelectedIDs: a2330000
+    m_LastClickedID: 13218
+    m_ExpandedIDs: 00000000563100005e3200001833000082330000c03400002c350000843600005037000068380000ac390000ae390000b0390000b2390000b439000000ca9a3b
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -309,7 +309,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 00000000482f0000f62f00006430000078310000c2310000b83200002c3300000a3500000c3500000e350000103500001235000000ca9a3b
+    m_ExpandedIDs: 00000000563100005e3200001833000082330000c03400002c350000843600005037000068380000ac390000ae390000b0390000b2390000b4390000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -334,8 +334,8 @@ MonoBehaviour:
       m_Icon: {fileID: 0}
       m_ResourceFile: 
   m_ListAreaState:
-    m_SelectedInstanceIDs: ecdafeff0adbfefffadafeff
-    m_LastClickedInstanceID: -75028
+    m_SelectedInstanceIDs: 
+    m_LastClickedInstanceID: 0
     m_HadKeyboardFocusLastEvent: 0
     m_ExpandedInstanceIDs: 523000009a1d0000421d0000521c0000581c00004c1c00003a1c0000401c0000461c0000f22e000020200000320a0000be0c00008250deff560edfffd2200000462000005820000046f9f4ff106300008c29000000000000b8490000b02a0000a82f0000442b0000fac1f8ffd287f0ffc872f0ff0e380000be5c0200362a0000942a0000bc2f0000a040d2ff
     m_RenameOverlay:
@@ -384,10 +384,10 @@ MonoBehaviour:
     y: 0
     width: 590
     height: 701
-  m_MinSize: {x: 204, y: 321}
-  m_MaxSize: {x: 4004, y: 8021}
+  m_MinSize: {x: 204, y: 342}
+  m_MaxSize: {x: 4004, y: 8042}
   vertical: 1
-  controlID: 1819
+  controlID: 143
 --- !u!114 &9
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -406,8 +406,8 @@ MonoBehaviour:
     y: 0
     width: 590
     height: 430
-  m_MinSize: {x: 202, y: 221}
-  m_MaxSize: {x: 4002, y: 4021}
+  m_MinSize: {x: 204, y: 221}
+  m_MaxSize: {x: 4004, y: 4021}
   m_ActualView: {fileID: 2}
   m_Panes:
   - {fileID: 10}
@@ -442,14 +442,14 @@ MonoBehaviour:
     height: 409
   m_PersistentViewDataDictionary: {fileID: 0}
   m_SceneLighting: 1
-  lastFramingTime: 17821.90906703472
+  lastFramingTime: 6016.70257794857
   m_2DMode: 0
   m_isRotationLocked: 0
   m_AudioPlay: 0
   m_Position:
-    m_Target: {x: 293, y: 196, z: 0}
+    m_Target: {x: 536.4169, y: 867.8413, z: 35.743164}
     speed: 2
-    m_Value: {x: 293, y: 196, z: 0}
+    m_Value: {x: 536.4169, y: 867.8413, z: 35.743164}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -481,9 +481,9 @@ MonoBehaviour:
     speed: 2
     m_Value: {x: -0.114049144, y: 0.014318283, z: -0.0016407048, w: -0.99337584}
   m_Size:
-    m_Target: 600.2932
+    m_Target: 1595.3801
     speed: 2
-    m_Value: 600.2932
+    m_Value: 1595.3801
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -847,38 +847,17 @@ MonoBehaviour:
     m_Tooltip: 
   m_Pos:
     serializedVersion: 2
-    x: 376
+    x: 338
     y: 94
-    width: 586
+    width: 644
     height: 409
   m_PersistentViewDataDictionary: {fileID: 0}
   m_ViewTransforms:
-    m_KeySerializationHelper:
-    - {fileID: 1107869843275254946, guid: 64e4acc72640346b7a3572be00b4f477, type: 2}
-    m_ValueSerializationHelper:
-    - e00: 0.64770824
-      e01: 0
-      e02: 0
-      e03: 40.890495
-      e10: 0
-      e11: 0.64770824
-      e12: 0
-      e13: 211.09335
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
+    m_KeySerializationHelper: []
+    m_ValueSerializationHelper: []
   m_PreviewAnimator: {fileID: 0}
-  m_AnimatorController: {fileID: 9100000, guid: 64e4acc72640346b7a3572be00b4f477,
-    type: 2}
-  m_BreadCrumbs:
-  - m_Target: {fileID: 1107869843275254946, guid: 64e4acc72640346b7a3572be00b4f477,
-      type: 2}
-    m_ScrollPosition: {x: 0, y: 0}
+  m_AnimatorController: {fileID: 0}
+  m_BreadCrumbs: []
   stateMachineGraph: {fileID: 0}
   stateMachineGraphGUI: {fileID: 0}
   blendTreeGraph: {fileID: 0}
@@ -908,8 +887,8 @@ MonoBehaviour:
     y: 430
     width: 590
     height: 271
-  m_MinSize: {x: 102, y: 121}
-  m_MaxSize: {x: 4002, y: 4021}
+  m_MinSize: {x: 104, y: 121}
+  m_MaxSize: {x: 4004, y: 4021}
   m_ActualView: {fileID: 14}
   m_Panes:
   - {fileID: 14}
@@ -969,7 +948,7 @@ MonoBehaviour:
   m_AnimEditor: {fileID: 0}
   m_LockTracker:
     m_IsLocked: 0
-  m_LastSelectedObjectID: -75028
+  m_LastSelectedObjectID: 22702
 --- !u!114 &16
 MonoBehaviour:
   m_ObjectHideFlags: 52

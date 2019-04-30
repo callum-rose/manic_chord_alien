@@ -191,7 +191,7 @@ MonoBehaviour:
     mValidateGooglePlayReceipt: 1
     mProducts: []
   mNotificationSettings:
-    mAutoInit: 1
+    mAutoInit: 0
     mAutoInitDelay: 0
     mIosAuthOptions: 7
     mPushNotificationService: 0
@@ -205,15 +205,43 @@ MonoBehaviour:
       description: 
       importance: 0
       enableBadge: 1
-      lights: 1
-      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lights: 0
+      lightColor: {r: 0, g: 1, b: 0.55931616, a: 1}
       vibration: 1
       vibrationPattern: 
       lockScreenVisibility: 2
       sound: 1
       soundName: 
       actionButtons: []
-    mUserCategories: []
+    mUserCategories:
+    - id: notification.category.game
+      groupId: 
+      name: Game
+      description: 
+      importance: 0
+      enableBadge: 1
+      lights: 2
+      lightColor: {r: 0, g: 1, b: 0.55919003, a: 1}
+      vibration: 1
+      vibrationPattern: 
+      lockScreenVisibility: 2
+      sound: 1
+      soundName: 
+      actionButtons: []
+    - id: notification.category.event
+      groupId: 
+      name: Event
+      description: 
+      importance: 0
+      enableBadge: 1
+      lights: 2
+      lightColor: {r: 0, g: 1, b: 0.56078434, a: 1}
+      vibration: 1
+      vibrationPattern: 
+      lockScreenVisibility: 2
+      sound: 1
+      soundName: 
+      actionButtons: []
   mPrivacySettings:
     mDefaultConsentDialog:
       mContent: 
@@ -245,6 +273,6 @@ MonoBehaviour:
   mIsAdModuleEnable: 0
   mIsIAPModuleEnable: 0
   mIsGameServiceModuleEnable: 0
-  mIsNotificationModuleEnable: 0
-  mActiveModuleIndex: 0
-  mIsSelectingModule: 1
+  mIsNotificationModuleEnable: 1
+  mActiveModuleIndex: 3
+  mIsSelectingModule: 0

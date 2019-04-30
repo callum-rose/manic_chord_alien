@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using System.Collections.Generic;
 
 namespace CustomExtensions
 {
@@ -13,6 +14,15 @@ namespace CustomExtensions
                 globalScale.y / transform.lossyScale.y,
                 globalScale.z / transform.lossyScale.z
             );
+        }
+
+        public static void DestroyAllChildren(this Transform transform)
+        {
+            // remove all existing children
+            List<Transform> toDestroy = new List<Transform>();
+            foreach (Transform child in transform)
+                toDestroy.Add(child);
+            toDestroy.ForEach(t => Object.Destroy(t.gameObject));
         }
     }
 }

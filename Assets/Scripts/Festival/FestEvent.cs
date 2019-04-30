@@ -8,16 +8,14 @@ public struct FestEvent : IEquatable<FestEvent>
     public TimeSpan Duration { get; private set; }
     public int Stage { get; private set; }
     public string Description { get; private set; }
-    public string URL { get; private set; }
 
-    public FestEvent(string name, DateTime date, TimeSpan duration, int stage, string description, string url)
+    public FestEvent(string name, DateTime date, TimeSpan duration, int stage, string description)
     {
         Name = name;
         StartTime = date;
         Duration = duration;
         Stage = stage;
         Description = description;
-        URL = url;
     }
 
     public override bool Equals(object obj)

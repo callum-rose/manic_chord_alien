@@ -21,8 +21,7 @@ public class GameUIManager : MonoBehaviour {
                     DateTime.Now,
                     new TimeSpan(2, 0, 0),
                     2,
-                    "Blah",
-                    "http://test.com"
+                    "Blah"                
                 )
             }
         ));
