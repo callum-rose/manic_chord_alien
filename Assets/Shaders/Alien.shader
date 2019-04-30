@@ -57,13 +57,13 @@ Shader "World Bend/Alien"
 }
 /*ASEBEGIN
 Version=16500
-0;45;1280;751;1469.131;422.2286;1.832778;True;False
+0;23;1280;752;1469.131;423.145;1.832778;True;False
 Node;AmplifyShaderEditor.FunctionNode;104;-504.413,391.5452;Float;False;WorldBendVertexFunction;4;;35;22a56d3b715744a07a23494b5bfcb5f4;0;0;2;FLOAT4;0;FLOAT4;31
 Node;AmplifyShaderEditor.FunctionNode;115;-505.885,514.2185;Float;False;WorldBendVertexFunction 1;1;;46;7615b2532a78c4ad78c84ddb7e044a91;0;0;2;FLOAT4;0;FLOAT4;31
-Node;AmplifyShaderEditor.ColorNode;1;-408.4636,109.7622;Float;False;Property;_Colour;Colour;0;1;[PerRendererData];Create;True;0;0;False;0;1,1,1,1;0.3339242,0.754717,0.3168387,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
+Node;AmplifyShaderEditor.ColorNode;1;-408.4636,109.7622;Float;False;Property;_Colour;Colour;0;1;[PerRendererData];Create;True;0;0;False;0;1,1,1,1;1,1,1,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
 Node;AmplifyShaderEditor.StandardSurfaceOutputNode;0;25.35352,99.3875;Float;False;True;2;Float;ASEMaterialInspector;0;0;Standard;World Bend/Alien;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;Back;0;False;-1;0;False;-1;False;0;False;-1;0;False;-1;False;0;Opaque;0.5;True;True;0;False;Opaque;;Geometry;All;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;0;False;-1;False;0;False;-1;255;False;-1;255;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;False;2;15;10;25;False;0.5;True;0;0;False;-1;0;False;-1;0;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;0;0,0,0,0;VertexOffset;True;False;Cylindrical;False;Relative;0;;-1;-1;-1;-1;0;False;0;0;False;-1;-1;0;False;-1;0;0;0;False;0.1;False;-1;0;False;-1;16;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;2;FLOAT3;0,0,0;False;3;FLOAT;0;False;4;FLOAT;0;False;5;FLOAT;0;False;6;FLOAT3;0,0,0;False;7;FLOAT3;0,0,0;False;8;FLOAT;0;False;9;FLOAT;0;False;10;FLOAT;0;False;13;FLOAT3;0,0,0;False;11;FLOAT3;0,0,0;False;12;FLOAT3;0,0,0;False;14;FLOAT4;0,0,0,0;False;15;FLOAT3;0,0,0;False;0
 WireConnection;0;0;1;0
 WireConnection;0;11;104;0
 WireConnection;0;12;104;31
 ASEEND*/
-//CHKSM=3A8F445C5BF9B4B2BBF88FC8B1AE919DFDED18A2
+//CHKSM=E4D859F7694912D9B0630EA20C7C42C3BD81D16E
