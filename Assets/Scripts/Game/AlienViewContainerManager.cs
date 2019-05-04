@@ -11,7 +11,6 @@ public class AlienViewContainerManager : MonoBehaviour, IDataObject<Alien>
         DataObject = dataObj;
 
         AlienObj alienObject = AlienObjectManager.Instance.CreateAlienGameObject(DataObject);
-        alienObject.Setup(DataObject);
 
         alienObject.transform.SetParent(transform);
         alienObject.transform.localPosition = Vector3.zero;
