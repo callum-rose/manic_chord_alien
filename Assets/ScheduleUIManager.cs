@@ -48,6 +48,6 @@ public class ScheduleUIManager : MonoBehaviour {
 
     public void OnExitButton()
     {
-        UIManager.Instance.BackView();
+        ViewManager.Instance.BackView();
     }
 }

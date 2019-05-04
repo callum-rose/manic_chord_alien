@@ -22,14 +22,17 @@ Shader "World Bend/Alien"
 		};
 
 		uniform float WorldBendAmount;
-		uniform float3 WorldBendCamOffset;
+		uniform float WorldBendCamZOffset;
 		uniform float4 _Colour;
 
 		void vertexDataFunc( inout appdata_full v, out Input o )
 		{
 			UNITY_INITIALIZE_OUTPUT( Input, o );
-			float3 break57_g35 = ( _WorldSpaceCameraPos - WorldBendCamOffset );
 			float3 ase_worldPos = mul( unity_ObjectToWorld, v.vertex );
+			float3 ase_worldViewDir = normalize( UnityWorldSpaceViewDir( ase_worldPos ) );
+			float4 appendResult67_g35 = (float4(ase_worldViewDir.x , 0.0 , ase_worldViewDir.z , 0.0));
+			float4 normalizeResult68_g35 = normalize( appendResult67_g35 );
+			float4 break57_g35 = ( float4( _WorldSpaceCameraPos , 0.0 ) + ( normalizeResult68_g35 * WorldBendCamZOffset ) );
 			float4 appendResult3_g35 = (float4(break57_g35.x , 0.0 , break57_g35.z , 0.0));
 			float4 appendResult4_g35 = (float4(ase_worldPos.x , 0.0 , ase_worldPos.z , 0.0));
 			float temp_output_49_0_g35 = distance( appendResult3_g35 , appendResult4_g35 );
@@ -57,7 +60,7 @@ Shader "World Bend/Alien"
 }
 /*ASEBEGIN
 Version=16500
-0;23;1280;752;1469.131;423.145;1.832778;True;False
+0;22;1440;857;1615.753;519.3658;1.832778;True;True
 Node;AmplifyShaderEditor.FunctionNode;104;-504.413,391.5452;Float;False;WorldBendVertexFunction;4;;35;22a56d3b715744a07a23494b5bfcb5f4;0;0;2;FLOAT4;0;FLOAT4;31
 Node;AmplifyShaderEditor.FunctionNode;115;-505.885,514.2185;Float;False;WorldBendVertexFunction 1;1;;46;7615b2532a78c4ad78c84ddb7e044a91;0;0;2;FLOAT4;0;FLOAT4;31
 Node;AmplifyShaderEditor.ColorNode;1;-408.4636,109.7622;Float;False;Property;_Colour;Colour;0;1;[PerRendererData];Create;True;0;0;False;0;1,1,1,1;1,1,1,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
@@ -66,4 +69,4 @@ WireConnection;0;0;1;0
 WireConnection;0;11;104;0
 WireConnection;0;12;104;31
 ASEEND*/
-//CHKSM=E4D859F7694912D9B0630EA20C7C42C3BD81D16E
+//CHKSM=EEBC8CF04281CFDFD09757BD108E6B9C8AA98C49

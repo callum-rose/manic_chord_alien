@@ -9,9 +9,7 @@ using Utils;
 public class AlienMapManager : MonoBehaviour, IInitialisable {
 
     [SerializeField] List<Alien> allAliens;
-
-    [SerializeField] AlienObj alienObjPrefab;
-
+    
     public delegate void AlienEvent(AlienObj alien);
     public static AlienEvent OnNearAlien;
 
@@ -79,8 +77,16 @@ public class AlienMapManager : MonoBehaviour, IInitialisable {
 
     private void ShowAlien(Alien alien)
     {
-        AlienObj newAlienObj = Instantiate(alienObjPrefab);
-        newAlienObj.Setup(alien);
+        AlienObj newAlienObj = AlienObjectManager.Instance.CreateAlienGameObject(alien);
+
+        if (MapManager.Instance.GetHeightAt(alien.Position, out float mapY))
+        {
+            // round position to nearest hex
+            newAlienObj.Position = MapManager.Instance.GetHexPosAt(newAlienObj.Position);
+            newAlienObj.transform.position = newAlienObj.Position.XY2XZ().SetY(mapY);
+        }
+        else
+            LogUtil.WriteError("Alien spawned over a void.");
 
         m_existingAlienObjs.Add(newAlienObj);
     }

@@ -20,4 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Friends.unity
     guid: c2a7a3af126dc4fd198c89fc3ec7c822
+  - enabled: 1
+    path: Assets/Scenes/Alien.unity
+    guid: 92da6a742a8744eeaa8f7dd6368951ff
   m_configObjects: {}

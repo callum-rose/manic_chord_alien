@@ -12,17 +12,17 @@ namespace EasyMobile.Demo
 
         public void GoHome()
         {
-            SceneManager.LoadScene("DemoHome");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("DemoHome");
         }
 
         public void AdvertisingDemo()
         {
-            SceneManager.LoadScene("AdvertisingDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("AdvertisingDemo");
         }
 
         public void GameServiceDemo()
         {
-            SceneManager.LoadScene("GameServicesDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("GameServicesDemo");
         }
 
         public void GameServiceDemo_SavedGames()
@@ -36,37 +36,37 @@ namespace EasyMobile.Demo
 
         public void GifDemo()
         {
-            SceneManager.LoadScene("GifDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("GifDemo");
         }
 
         public void InAppPurchaseDemo()
         {
-            SceneManager.LoadScene("InAppPurchasingDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("InAppPurchasingDemo");
         }
 
         public void SharingDemo()
         {
-            SceneManager.LoadScene("SharingDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("SharingDemo");
         }
 
         public void NativeUIDemo()
         {
-            SceneManager.LoadScene("NativeUIDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("NativeUIDemo");
         }
 
         public void UtilitiesDemo()
         {
-            SceneManager.LoadScene("UtilitiesDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("UtilitiesDemo");
         }
 
         public void NotificationsDemo()
         {
-            SceneManager.LoadScene("NotificationsDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("NotificationsDemo");
         }
 
         public void PrivacyDemo()
         {
-            SceneManager.LoadScene("PrivacyDemo");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("PrivacyDemo");
         }
 
         public void DisplayBool(GameObject infoObj, bool state, string msg)

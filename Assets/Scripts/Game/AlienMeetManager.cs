@@ -55,6 +55,12 @@ public class AlienMeetManager : MonoBehaviour, IInitialisable {
         m_aliensMet.Add(alienObj.DataObject);
 
         LogUtil.Write("Met " + alienObj.DataObject);
+
+        AlienPassThroughData data = new AlienPassThroughData
+        {
+            alien = alienObj.DataObject
+        };
+        ViewManager.Instance.ShowView(View.ALIEN, data);
     }
 
     private bool HasMetAlien(Alien alien)

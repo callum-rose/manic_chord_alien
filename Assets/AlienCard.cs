@@ -5,15 +5,17 @@ using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
 
-public class AlienCard : DataObj<Alien>, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler {
+public class AlienCard : MyButton, IDataObject<Alien> {
 
     [SerializeField] Image image;
     [SerializeField] TextMeshProUGUI nameText;
     [SerializeField] TextMeshProUGUI raceText;
 
-    public override void Setup(Alien dataObj)
+    public Alien DataObject { get; set; }
+
+    public void Setup(Alien dataObj)
     {
-        base.Setup(dataObj);
+        DataObject = dataObj;
 
         // TODO image
         nameText.text = DataObject.Name;
@@ -26,31 +28,12 @@ public class AlienCard : DataObj<Alien>, IPointerClickHandler, IPointerEnterHand
 
     private void ShowAlienView()
     {
-        UIManager.Instance.ShowView(
+        ViewManager.Instance.ShowView(
             View.ALIEN,
             new AlienPassThroughData
             {
                 alien = DataObject
             }
         );
-    }
-
-    // ***********************
-    // Interfaces
-    // ***********************
-
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        throw new System.NotImplementedException();
-    }
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        throw new System.NotImplementedException();
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        throw new System.NotImplementedException();
     }
 }

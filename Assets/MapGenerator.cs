@@ -10,6 +10,7 @@ public class MapGenerator : MonoBehaviour {
 
     public List<Coordinate> perimeterCoordinates;
 
+    [SerializeField] bool drawGizmos;
     [SerializeField] float hexSize;
 
     private const int boundaryLayer = 10;
@@ -171,20 +172,23 @@ public class MapGenerator : MonoBehaviour {
 
     private void OnDrawGizmos()
     {
-        Coordinate minCoord = new Coordinate
+        if (drawGizmos)
         {
-            latitude = perimeterCoordinates.Min(c => c.latitude),
-            longitude = perimeterCoordinates.Min(c => c.longitude),
-            altitude = 0
-        };
-        Vector3 minCorner = MercatorUtil.FromGlobeToXY(minCoord).XY2XZ();
+            Coordinate minCoord = new Coordinate
+            {
+                latitude = perimeterCoordinates.Min(c => c.latitude),
+                longitude = perimeterCoordinates.Min(c => c.longitude),
+                altitude = 0
+            };
+            Vector3 minCorner = MercatorUtil.FromGlobeToXY(minCoord).XY2XZ();
 
-        int i = 0;
-        foreach (var coord in perimeterCoordinates)
-        {
-            Gizmos.color = Color.Lerp(Color.white, Color.black, (float)i / perimeterCoordinates.Count);
-            Gizmos.DrawSphere(MercatorUtil.FromGlobeToXY(coord).XY2XZ() - minCorner, 3);
-            i++;
+            int i = 0;
+            foreach (var coord in perimeterCoordinates)
+            {
+                Gizmos.color = Color.Lerp(Color.white, Color.black, (float)i / perimeterCoordinates.Count);
+                Gizmos.DrawSphere(MercatorUtil.FromGlobeToXY(coord).XY2XZ() - minCorner, 3);
+                i++;
+            }
         }
     }
 }

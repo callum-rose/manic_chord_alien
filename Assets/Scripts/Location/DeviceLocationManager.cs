@@ -5,7 +5,7 @@ using CustomExtensions;
 
 public class DeviceLocationManager : MonoBehaviour, IInitialisable
 {
-    [SerializeField] bool doSpoofCoordinates;
+    [SerializeField] private bool doSpoofCoordinates;
     [Range(-1e-2f, 1e-2f)] public float spoofLatitude, spoofLongitude;
 
     public delegate void LocationEvent(Vector2 locationInfo);
@@ -22,20 +22,25 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     private void OnValidate()
     {
-        if (doSpoofCoordinates)
-            StartCoroutine(UpdateSpoofLocationRoutine());
-        else
-            StartCoroutine(UpdateLocationRoutine());
+
     }
 
     public void Init()
     {
-        if (Input.location.isEnabledByUser)
+        if (doSpoofCoordinates)
+        {
+            StartCoroutine(UpdateSpoofLocationRoutine());
+        }
+        else if (Input.location.isEnabledByUser)
         {
             StartCoroutine(UpdateLocationRoutine());
         }
         else
+        {
             LogUtil.Write("Location services are not enabled by the user.");
+
+            RequestPermissions();
+        }
     }
 
     private IEnumerator UpdateLocationRoutine()
@@ -145,8 +150,41 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         m_locationServiceActive = Input.location.status == LocationServiceStatus.Running;
     }
 
-    private IEnumerator RequestPermissions()
+    private void RequestPermissions()
     {
-        yield return null;
+#if UNITY_ANDROID
+        void grantAccessAction() => PermissionsManager.Instance.RequestPermission(PermissionType.LOCATION);
+        PermissionsManager.Instance.OnPermissionAccepted += OnPermissionAccepted;
+        PermissionsManager.Instance.OnPermissionAccepted += OnPermissionDeclined;
+#else
+        void grantAccessAction() => StartCoroutine(UpdateLocationRoutine());
+#endif
+
+        MessageManager.Instance.Show(
+            "This game needs access to your location so you can start finding aliens. Can you grant permission?",
+            "No",
+            "Yep!",
+            grantAccessAction
+        );
+    }
+
+    void OnPermissionAccepted(PermissionType permission)
+    {
+        switch (permission)
+        {
+            case PermissionType.LOCATION:
+                Init();
+                break;
+        }
+    }
+
+    void OnPermissionDeclined(PermissionType permission)
+    {
+        switch (permission)
+        {
+            case PermissionType.LOCATION:
+                // do something
+                break;
+        }
     }
 }

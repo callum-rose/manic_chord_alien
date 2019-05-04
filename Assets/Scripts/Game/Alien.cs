@@ -59,7 +59,7 @@ public struct Alien : IJsonable, IEquatable<Alien>
 
 public enum AlienRace
 {
-    BLAH = 0, 
+    EGG = 0, 
     BLURGH = 1, 
     BLEE = 2
 }

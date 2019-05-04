@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class HexTileObj : DataObj<HexTile>, IPoolable
+public class HexTileObj : MonoBehaviour, IPoolable
 {
     public MeshRenderer MeshRnderer { get; private set; }
 

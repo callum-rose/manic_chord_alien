@@ -5,7 +5,8 @@ Material:
   serializedVersion: 6
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
   m_Name: HexTile
   m_Shader: {fileID: 4800000, guid: 9d4d93e8f7a254a32bfe24668377a360, type: 3}
   m_ShaderKeywords: 
@@ -65,7 +66,7 @@ Material:
     - _Cutoff: 0.5
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
-    - _Float0: 1.83
+    - _Float0: -15.59
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1

@@ -4,35 +4,35 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
-public class EventInfoViewManager : DataObj<FestEvent> {
+public class EventInfoViewManager : SceneSetup {
 
     [SerializeField] TextMeshProUGUI titleText;
     [SerializeField] TextMeshProUGUI timeText;
     [SerializeField] TextMeshProUGUI stageText;
     [SerializeField] TextMeshProUGUI descriptionText;
     [SerializeField] Button exitButton;
-
+    
     private void Awake()
     {
         exitButton.onClick.AddListener(Close);
     }
 
-    public override void Setup(FestEvent dataObj)
+    public override void Init(ViewPassThroughData data)
     {
-        base.Setup(dataObj);
+        EventInfoPassThroughData eventData = data as EventInfoPassThroughData;
 
-        titleText.text = DataObject.Name;
+        titleText.text = eventData.festEvent.Name;
         timeText.text = string.Format("{0} {1:HH:mm} - {2:HH:mm}",
-            DataObject.StartTime.DayOfWeek,
-            DataObject.StartTime,
-            DataObject.StartTime + dataObj.Duration);
+            eventData.festEvent.StartTime.DayOfWeek,
+            eventData.festEvent.StartTime,
+            eventData.festEvent.StartTime + eventData.festEvent.Duration);
         // TODO
-        stageText.text = "Stage" + DataObject.Stage;
-        descriptionText.text = DataObject.Description;
+        stageText.text = "Stage" + eventData.festEvent.Stage;
+        descriptionText.text = eventData.festEvent.Description;
     }
 
     private void Close()
     {
-        UIManager.Instance.ShowView(View.GAME);
+        ViewManager.Instance.ShowView(View.GAME);
     }
 }

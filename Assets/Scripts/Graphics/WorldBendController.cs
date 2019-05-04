@@ -2,25 +2,29 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class WorldBendController : MonoBehaviour 
+public class WorldBendController : Singleton<WorldBendController> 
 {
     [SerializeField] Camera camera;
     [SerializeField, Range(-0.01f, 0)] float bendAmount;
-    [SerializeField] Vector3 camOffset;
+    [SerializeField] float camZOffset;
     [SerializeField] float cullingBoundsScaleFactor = 1;
-    
+
     public void SetBend(float bendAmount)
     {
         this.bendAmount = bendAmount;
 
         Shader.SetGlobalFloat("WorldBendAmount", bendAmount);
-        Shader.SetGlobalVector("WorldBendCamOffset", camOffset);
+    }
+
+    public void SetOffset (float offset)
+    {
+        Shader.SetGlobalFloat("WorldBendCamZOffset", offset);
     }
 
     private void OnValidate()
     {
-        Shader.SetGlobalFloat("WorldBendAmount", bendAmount);
-        Shader.SetGlobalVector("WorldBendCamOffset", camOffset);
+        SetBend(bendAmount);
+        SetOffset(camZOffset);
     }
 
     private void OnPreCull()

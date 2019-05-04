@@ -3,29 +3,75 @@ using System.Collections.Generic;
 using UnityEngine;
 using CustomExtensions;
 using Utils;
+using DG.Tweening;
+using System.Linq;
 
-public class AlienObj : DataObj<Alien> {
+public class AlienObj : MonoBehaviour, IDataObject<Alien> {
 
-    [SerializeField] MeshRenderer meshRenderer;
+    [SerializeField] List<Renderer> bodyRenderers;
+    [SerializeField] List<Renderer> eyeRenderers;
 
-    public Vector2 Position { get; private set; }
+    public Vector2 Position { get; set; }
 
-    public override void Setup(Alien dataObj)
+    public Alien DataObject { get; set; }
+
+    void Start()
     {
-        base.Setup(dataObj);
+        //StartCoroutine(BlinkRoutine());
+    }
 
-        float mapY;
-        if (MapManager.Instance.GetHeightAt(DataObject.Position, out mapY))
-        {
-            Position = MapManager.Instance.GetHexPosAt(DataObject.Position);
-            transform.position = Position.XY2XZ().SetY(mapY);
-        }
-        else
-            LogUtil.WriteError("Alien spawned over a void.");
+    public void Setup(Alien dataObj)
+    {
+        DataObject = dataObj;
+
+        Position = MercatorUtil.FromGlobeToXY(DataObject.coordinate);
+
+        name = DataObject.Name;
 
         MaterialPropertyBlock block = new MaterialPropertyBlock();
-        meshRenderer.GetPropertyBlock(block);
-        block.SetColor("_Colour", DataObject.Colour);
-        meshRenderer.SetPropertyBlock(block);
+
+        // setup body
+        foreach (Renderer r in bodyRenderers)
+        {
+            r.GetPropertyBlock(block);
+            block.SetColor("_Colour", DataObject.Colour);
+            r.SetPropertyBlock(block);
+        }
+
+        // setup eyes
+        foreach (Renderer r in eyeRenderers)
+        {
+            r.GetPropertyBlock(block);
+            block.SetColor("_Colour", Color.black);
+            r.SetPropertyBlock(block);
+        }
+    }
+
+    protected virtual IEnumerator BlinkRoutine()
+    {
+        // setup sequence before and just repeat it later
+        Sequence seq = DOTween.Sequence();
+
+        IEnumerable<Transform> eyeTrans = eyeRenderers.Select(r => r.transform);
+        foreach (Transform t in eyeTrans)
+        {
+            seq.Insert(
+                0,
+                t.DOScaleY(0, 0.1f)
+            );
+            seq.Insert(
+                0.1f,
+                t.DOScaleY(1, 0.1f)
+            );
+        }
+        
+        while (true)
+        {
+            seq.Play();
+
+            yield return new WaitForSeconds(Random.Range(3f, 7f));
+
+            seq.Restart();
+        }
     }
 }

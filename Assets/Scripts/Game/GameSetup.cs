@@ -5,13 +5,13 @@ using System.Linq;
 using UnityEngine.SceneManagement;
 using Utils;
 
-public class GameSetup : MonoBehaviour {
+public class GameSetup : SceneSetup {
 
     [SerializeField] MapManager mapManager;
     [SerializeField] MapBoundsController mapBoundsController;
     [SerializeField] AlienMapManager alienMapManager;
 
-    public void Init()
+    public override void Init(ViewPassThroughData data = null)
     {
         LogUtil.Write();
 

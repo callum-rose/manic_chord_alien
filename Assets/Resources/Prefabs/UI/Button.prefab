@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 224987792183237306}
   - component: {fileID: 222013370572300820}
   - component: {fileID: 114814256726268338}
-  - component: {fileID: 114627243847497702}
+  - component: {fileID: 494371543707978478}
   m_Layer: 5
   m_Name: Button
   m_TagString: Untagged
@@ -76,7 +76,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
---- !u!114 &114627243847497702
+--- !u!114 &494371543707978478
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -85,7 +85,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1454599531636038}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1392445389, guid: f70555f144d8491a825f0804e09c671c, type: 3}
+  m_Script: {fileID: 11500000, guid: a2a2aba63f3e440568c296ca26516824, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
@@ -112,15 +112,11 @@ MonoBehaviour:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
     m_PressedTrigger: Pressed
-    m_SelectedTrigger: Highlighted
+    m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
   m_TargetGraphic: {fileID: 114814256726268338}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: UnityEngine.UI.Button+ButtonClickedEvent, UnityEngine.UI, Version=1.0.0.0,
-      Culture=neutral, PublicKeyToken=null
+  buttonText: {fileID: 114807092723666192}
 --- !u!1 &1550070793039356
 GameObject:
   m_ObjectHideFlags: 0

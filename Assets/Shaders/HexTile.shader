@@ -25,15 +25,18 @@ Shader "FlatAndWorldBend1"
 		};
 
 		uniform float WorldBendAmount;
-		uniform float3 WorldBendCamOffset;
+		uniform float WorldBendCamZOffset;
 		uniform float4 _Colour;
 		uniform float4 _EdgeColour;
 
 		void vertexDataFunc( inout appdata_full v, out Input o )
 		{
 			UNITY_INITIALIZE_OUTPUT( Input, o );
-			float3 break57_g35 = ( _WorldSpaceCameraPos - WorldBendCamOffset );
 			float3 ase_worldPos = mul( unity_ObjectToWorld, v.vertex );
+			float3 ase_worldViewDir = normalize( UnityWorldSpaceViewDir( ase_worldPos ) );
+			float4 appendResult67_g35 = (float4(ase_worldViewDir.x , 0.0 , ase_worldViewDir.z , 0.0));
+			float4 normalizeResult68_g35 = normalize( appendResult67_g35 );
+			float4 break57_g35 = ( float4( _WorldSpaceCameraPos , 0.0 ) + ( normalizeResult68_g35 * WorldBendCamZOffset ) );
 			float4 appendResult3_g35 = (float4(break57_g35.x , 0.0 , break57_g35.z , 0.0));
 			float4 appendResult4_g35 = (float4(ase_worldPos.x , 0.0 , ase_worldPos.z , 0.0));
 			float temp_output_49_0_g35 = distance( appendResult3_g35 , appendResult4_g35 );
@@ -61,7 +64,7 @@ Shader "FlatAndWorldBend1"
 }
 /*ASEBEGIN
 Version=16500
-0;45;1280;751;990.885;298.7815;1;True;False
+0;22;1440;857;1070.885;351.7815;1;True;True
 Node;AmplifyShaderEditor.ColorNode;1;-635.7279,45.61499;Float;False;Property;_Colour;Colour;0;1;[PerRendererData];Create;True;0;0;False;0;1,1,1,1;0.3339242,0.754717,0.3168387,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
 Node;AmplifyShaderEditor.RangedFloatNode;120;-563.885,-33.78149;Float;False;Constant;_Float0;Float 0;4;0;Create;True;0;0;False;0;0.5;0;0;0;0;1;FLOAT;0
 Node;AmplifyShaderEditor.ColorNode;119;-631.885,219.2185;Float;False;Property;_EdgeColour;EdgeColour;1;0;Create;True;0;0;False;0;1,0,0,1;0.3339242,0.754717,0.3168387,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
@@ -78,4 +81,4 @@ WireConnection;0;0;118;0
 WireConnection;0;11;104;0
 WireConnection;0;12;104;31
 ASEEND*/
-//CHKSM=83E91895ECDC8D59442D682135F19234AC62CE8C
+//CHKSM=74E9D1B07B9EF980D0481153A10334B5DE920F41

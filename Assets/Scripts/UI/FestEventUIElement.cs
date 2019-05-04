@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
-public class FestEventUIElement : DataObj<FestEvent> {
+public class FestEventUIElement : MonoBehaviour, IDataObject<FestEvent> {
 
     [SerializeField] TextMeshProUGUI nameText;
     [SerializeField] TextMeshProUGUI timeText;
@@ -12,9 +12,11 @@ public class FestEventUIElement : DataObj<FestEvent> {
 
     public static readonly float pixelsPerHour = 240;
 
-    public override void Setup(FestEvent dataObj)
+    public FestEvent DataObject { get; set; }
+
+    public void Setup(FestEvent dataObj)
     {
-        base.Setup(dataObj);
+        DataObject = dataObj;
 
         nameText.text = DataObject.Name;
         timeText.text = string.Format(

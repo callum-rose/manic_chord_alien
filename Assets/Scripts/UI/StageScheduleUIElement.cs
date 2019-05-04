@@ -4,15 +4,17 @@ using System.Linq;
 using TMPro;
 using CustomExtensions;
 
-public class StageScheduleUIElement : DataObj<StageSchedule>
+public class StageScheduleUIElement : MonoBehaviour, IDataObject<StageSchedule>
 {
     [SerializeField] FestEventUIElement eventUIElementPrefab;
     [SerializeField] TextMeshProUGUI labelText;
     [SerializeField] RectTransform eventsContainer;
 
-    public override void Setup(StageSchedule dataObj)  
+    public StageSchedule DataObject { get; set; }
+
+    public void Setup(StageSchedule dataObj)  
     {
-        base.Setup(dataObj);
+        DataObject = dataObj;
 
         (transform as RectTransform).sizeDelta = (transform as RectTransform).sizeDelta.SetX(200 + FestEventUIElement.pixelsPerHour * 24);
 

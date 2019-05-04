@@ -6,29 +6,14 @@ using System;
 
 public class GameUIManager : MonoBehaviour {
 
-    [SerializeField] Button button0, button1, button2;
+    [SerializeField] MyButton playOrHomeButton, statsButton, scheduleButton;
 
     [SerializeField] Animator animator;
 
     private void Awake()
     {
-        button0.onClick.AddListener(() => UIManager.Instance.ShowView(
-            View.EVENT_INFO,
-            new EventInfoPassThroughData
-            {
-                festEvent = new FestEvent(
-                    "Test",
-                    DateTime.Now,
-                    new TimeSpan(2, 0, 0),
-                    2,
-                    "Blah"                
-                )
-            }
-        ));
-
-        button1.onClick.AddListener(() => UIManager.Instance.ShowView(View.FRIENDS));
-        button2.onClick.AddListener(() => UIManager.Instance.ShowView(View.SCHEDULE));
-
+        statsButton.OnClick += GoToStatsView;
+        scheduleButton.OnClick += GoToScheduleView;
     }
 
     private void OnEnable()
@@ -49,5 +34,20 @@ public class GameUIManager : MonoBehaviour {
     private void OnLocationServiceUpdate(bool enabled)
     {
         animator.SetBool("Show Game UI", enabled);
+    }
+
+    private void GoGameOrHome()
+    {
+        
+    }
+
+    private void GoToStatsView()
+    {
+        ViewManager.Instance.ShowView(View.FRIENDS);
+    }
+
+    private void GoToScheduleView()
+    {
+        ViewManager.Instance.ShowView(View.SCHEDULE);
     }
 }
