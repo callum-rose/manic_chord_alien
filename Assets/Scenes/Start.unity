@@ -173,6 +173,7 @@ GameObject:
   m_Component:
   - component: {fileID: 90239185}
   - component: {fileID: 90239186}
+  - component: {fileID: 90239187}
   m_Layer: 0
   m_Name: Alien
   m_TagString: Untagged
@@ -204,6 +205,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dcc949de2e80a4a158cfcd2ef79d15bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &90239187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 90239184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b62317a1e9ece4e778fa5cf7ea1d4743, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &537514163

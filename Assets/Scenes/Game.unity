@@ -504,6 +504,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: ScheduleButton
       objectReference: {fileID: 0}
+    - target: {fileID: 5158196079409793230, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 619398287}
     - target: {fileID: 5559700022681334533, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -609,11 +614,6 @@ PrefabInstance:
       propertyPath: m_Pivot.y
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 5158196079409793230, guid: bfc6982b04b884d3cb760b8f007c087a,
-        type: 3}
-      propertyPath: m_TargetGraphic
-      value: 
-      objectReference: {fileID: 619398287}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.characterCount
@@ -784,7 +784,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1037848314}
   - component: {fileID: 1037848315}
-  - component: {fileID: 1037848316}
   m_Layer: 0
   m_Name: Alien
   m_TagString: Untagged
@@ -840,18 +839,6 @@ MonoBehaviour:
       altitude: 0
     Colour: {r: 0.13803846, g: 0.8867924, b: 0.22090098, a: 1}
     Race: 0
---- !u!114 &1037848316
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1037848313}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b62317a1e9ece4e778fa5cf7ea1d4743, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1072591217
 GameObject:
   m_ObjectHideFlags: 3
@@ -1038,7 +1025,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1119588092}
-  m_LocalRotation: {x: 0.38268343, y: -1.9438445e-16, z: 4.692856e-16, w: 0.92387956}
+  m_LocalRotation: {x: 0.38268343, y: -1.9438443e-16, z: 4.692856e-16, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 10, z: -6.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
@@ -1290,6 +1277,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: StatsButton
       objectReference: {fileID: 0}
+    - target: {fileID: 5158196079409793230, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 1608633556}
     - target: {fileID: 5559700022681334533, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -1395,11 +1387,6 @@ PrefabInstance:
       propertyPath: m_Pivot.y
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 5158196079409793230, guid: bfc6982b04b884d3cb760b8f007c087a,
-        type: 3}
-      propertyPath: m_TargetGraphic
-      value: 
-      objectReference: {fileID: 1608633556}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.characterCount
@@ -1598,7 +1585,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2048342658}
-  m_LocalRotation: {x: 0.38268343, y: -1.9438445e-16, z: 4.692856e-16, w: 0.92387956}
+  m_LocalRotation: {x: 0.38268343, y: -1.9438443e-16, z: 4.692856e-16, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 10, z: -6.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
