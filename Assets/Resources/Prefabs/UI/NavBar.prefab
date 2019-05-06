@@ -51,6 +51,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   backButton: {fileID: 8939886422239826498}
+  titleText: {fileID: 7952746218371403998}
 --- !u!1 &9084478399274820206
 GameObject:
   m_ObjectHideFlags: 0

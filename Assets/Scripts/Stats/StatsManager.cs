@@ -42,6 +42,8 @@ public class StatsManager : Singleton<StatsManager>
 
     public Level NextLevel => m_levels.FirstOrDefault(l => l.Points > TotalPoints);
 
+    public int CurrentLevelNum => m_levels.FindIndex(l => l == CurrentLevel);
+
     public int GetPointsToNextLevel()
     {
         return NextLevel.Points - TotalPoints;

@@ -6,7 +6,7 @@ using System;
 
 public class NotificationsManager : Singleton<NotificationsManager>
 {
-    private Queue<QueuedNotification> m_queueToBeScheduled = new Queue<QueuedNotification>();
+    private Queue<Action> m_queuedActions = new Queue<Action>();
 
     public void Init()
     {
@@ -32,11 +32,8 @@ public class NotificationsManager : Singleton<NotificationsManager>
         if (!Notifications.IsInitialized())
             Notifications.Init();
 
-        while (m_queueToBeScheduled.Count > 0)
-        {
-            QueuedNotification q = m_queueToBeScheduled.Dequeue();
-            Notifications.ScheduleLocalNotification(q.time, q.content);
-        }
+        while (m_queuedActions.Count > 0)
+            m_queuedActions.Dequeue()();
     }
 
     private void OnEnable()
@@ -80,14 +77,13 @@ public class NotificationsManager : Singleton<NotificationsManager>
             categoryId = categoryId
         };
 
+        if (DateTime.Now > time)
+            return;
+
         if (!Notifications.IsInitialized())
         {
-            m_queueToBeScheduled.Enqueue(
-                new QueuedNotification
-                {
-                    content = content,
-                    time = time
-                }
+            m_queuedActions.Enqueue(
+                () => ScheduleNotification(title, body, tag, categoryId, time)
             );
             return;
         }

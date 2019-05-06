@@ -1,0 +1,10 @@
+fileFormatVersion: 2
+guid: e94ced3f8e4174e0baf0f0e41956a91e
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _CellShdeTex: {fileID: 2800000, guid: 5fffa30874b604c44a19fae6605d86d8, type: 3}
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -126,14 +126,14 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
     {
         while (doSpoofCoordinates)
         {
-            if (Input.GetKey(KeyCode.RightArrow))
+            if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
                 spoofLongitude += 0.0001f * Time.deltaTime;
-            else if (Input.GetKey(KeyCode.LeftArrow))
+            else if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
                 spoofLongitude -= 0.0001f * Time.deltaTime;
 
-            if (Input.GetKey(KeyCode.UpArrow))
+            if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
                 spoofLatitude += 0.0001f * Time.deltaTime;
-            else if (Input.GetKey(KeyCode.DownArrow))
+            else if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S))
                 spoofLatitude -= 0.0001f * Time.deltaTime;
 
             yield return null;

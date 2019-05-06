@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 6c9d702831baf438d9f9db5b1bc97996, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.44300506, g: 0.49219638, b: 0.5719254, a: 1}
+  m_IndirectSpecularColor: {r: 0.19922504, g: 0.28008854, b: 0.4071653, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -51,8 +51,8 @@ LightmapSettings:
     m_IndirectOutputScale: 1
     m_AlbedoBoost: 1
     m_EnvironmentLightingMode: 0
-    m_EnableBakedLightmaps: 1
-    m_EnableRealtimeLightmaps: 1
+    m_EnableBakedLightmaps: 0
+    m_EnableRealtimeLightmaps: 0
   m_LightmapEditorSettings:
     serializedVersion: 12
     m_Resolution: 2
@@ -617,7 +617,7 @@ PrefabInstance:
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.characterCount
-      value: 0
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
@@ -627,18 +627,29 @@ PrefabInstance:
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.wordCount
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.lineCount
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.pageCount
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_text
+      value: Events
+      objectReference: {fileID: 0}
+    - target: {fileID: 2665721195539658732, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 75234be6921464998a378f18c46e7b0b,
+        type: 3}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bfc6982b04b884d3cb760b8f007c087a, type: 3}
 --- !u!224 &619398286 stripped
@@ -741,7 +752,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   camera: {fileID: 2048342660}
-  bendAmount: -0.00262
+  bendAmount: -0.00102
   camZOffset: -10
   cullingBoundsScaleFactor: 1.3
 --- !u!114 &683578707
@@ -1066,8 +1077,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 300}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 383}
+  m_SizeDelta: {x: 651.56, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1132657508
 MonoBehaviour:
@@ -1081,7 +1092,7 @@ MonoBehaviour:
   m_Script: {fileID: 1741964061, guid: f70555f144d8491a825f0804e09c671c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_HorizontalFit: 2
+  m_HorizontalFit: 0
   m_VerticalFit: 2
 --- !u!114 &1132657509
 MonoBehaviour:
@@ -1131,14 +1142,14 @@ MonoBehaviour:
   m_outlineColor:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontSize: 100
-  m_fontSizeBase: 100
+  m_fontSize: 138.4
+  m_fontSizeBase: 138.4
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
-  m_textAlignment: 516
+  m_fontStyle: 1
+  m_textAlignment: 514
   m_characterSpacing: 0
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -1177,7 +1188,7 @@ MonoBehaviour:
     spaceCount: 1
     wordCount: 2
     linkCount: 0
-    lineCount: 1
+    lineCount: 2
     pageCount: 1
     materialCount: 1
   m_isUsingLegacyAnimationComponent: 0
@@ -1388,7 +1399,7 @@ PrefabInstance:
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.characterCount
-      value: 0
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
@@ -1398,18 +1409,29 @@ PrefabInstance:
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.wordCount
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.lineCount
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.pageCount
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_text
+      value: Aliens
+      objectReference: {fileID: 0}
+    - target: {fileID: 2665721195539658732, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 079a77993c4e54f4090ac803482013b9,
+        type: 3}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bfc6982b04b884d3cb760b8f007c087a, type: 3}
 --- !u!224 &1608633555 stripped
@@ -1755,10 +1777,46 @@ PrefabInstance:
       propertyPath: m_Pivot.y
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_text
+      value: Inventory
+      objectReference: {fileID: 0}
+    - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_textInfo.characterCount
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_textInfo.spaceCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_textInfo.wordCount
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_textInfo.lineCount
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 2556090517137276416, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2665721195539658732, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 4289bccef264140578a6c5d28017ef35,
+        type: 3}
+    - target: {fileID: 739227352594632788, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bfc6982b04b884d3cb760b8f007c087a, type: 3}

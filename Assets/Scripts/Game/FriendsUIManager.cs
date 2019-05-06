@@ -9,7 +9,7 @@ public class FriendsUIManager : MonoBehaviour
     [Header("Level")]
 
     [SerializeField] TextMeshProUGUI currentLevelText;
-    [SerializeField] TextMeshProUGUI currentScoreText;
+    [SerializeField] TextMeshProUGUI currentLevelNumText;
     [SerializeField] TextMeshProUGUI pointsToText;
     [SerializeField] ProgressBar progressBar;
 
@@ -30,7 +30,7 @@ public class FriendsUIManager : MonoBehaviour
     {
         currentLevelText.text = StatsManager.Instance.CurrentLevel.Name;
 
-        currentScoreText.text = StatsManager.Instance.TotalPoints.ToString();
+        currentLevelNumText.text = StatsManager.Instance.CurrentLevelNum.ToString();
 
         pointsToText.text = string.Format(
             "You need {0} points to be a {1}",
