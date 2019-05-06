@@ -5,8 +5,10 @@ using CustomExtensions;
 
 public class DeviceLocationManager : MonoBehaviour, IInitialisable
 {
+#if UNITY_EDITOR
     [SerializeField] private bool doSpoofCoordinates;
     [Range(-1e-2f, 1e-2f)] public float spoofLatitude, spoofLongitude;
+#endif
 
     public delegate void LocationEvent(Vector2 locationInfo);
     public static event LocationEvent OnLocationUpdateEvent;
@@ -18,20 +20,21 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     private bool m_locationServiceActive;
     private bool m_locationRoutineRunning;
+
+#if UNITY_EDITOR
     private bool m_spoofLocationRoutineRunning;
-
-    private void OnValidate()
-    {
-
-    }
+#endif
 
     public void Init()
     {
+#if UNITY_EDITOR
         if (doSpoofCoordinates)
         {
             StartCoroutine(UpdateSpoofLocationRoutine());
         }
-        else if (Input.location.isEnabledByUser)
+        else
+#endif
+        if (Input.location.isEnabledByUser)
         {
             StartCoroutine(UpdateLocationRoutine());
         }
@@ -57,7 +60,11 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         OnLocationServices?.Invoke(m_locationServiceActive && Input.location.isEnabledByUser);
 
-        while (m_locationServiceActive && Input.location.isEnabledByUser && !doSpoofCoordinates)
+        while (m_locationServiceActive && Input.location.isEnabledByUser
+#if UNITY_EDITOR
+             && !doSpoofCoordinates
+#endif
+        )
         { 
             float lat = Input.location.lastData.latitude * Mathf.PI / 180;
             float lon = Input.location.lastData.longitude * Mathf.PI / 180;
@@ -77,6 +84,7 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         m_locationRoutineRunning = false;
     }
 
+#if UNITY_EDITOR
     private IEnumerator UpdateSpoofLocationRoutine()
     {
         if (m_spoofLocationRoutineRunning)
@@ -129,6 +137,7 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
             yield return null;
         }
     }
+#endif
 
     private IEnumerator InitialiseLocationServiceRoutine()
     {

@@ -5,9 +5,12 @@ using CustomExtensions;
 using Utils;
 using DG.Tweening;
 using System.Linq;
+using UnityEngine.EventSystems;
 
-public class AlienObj : MonoBehaviour, IDataObject<Alien> {
-
+[RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(Collider))]
+public class AlienObj : MonoBehaviour, IDataObject<Alien>
+{
     [SerializeField] List<Renderer> bodyRenderers;
     [SerializeField] List<Renderer> eyeRenderers;
 
@@ -15,9 +18,13 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien> {
 
     public Alien DataObject { get; set; }
 
+    private Animator m_animator;
+
     void Start()
     {
         //StartCoroutine(BlinkRoutine());
+
+        m_animator = GetComponent<Animator>();
     }
 
     public void Setup(Alien dataObj)
@@ -26,7 +33,7 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien> {
 
         Position = MercatorUtil.FromGlobeToXY(DataObject.coordinate);
 
-        name = DataObject.Name;
+        name = "(Alien)" + DataObject.Name;
 
         MaterialPropertyBlock block = new MaterialPropertyBlock();
 
@@ -45,6 +52,11 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien> {
             block.SetColor("_Colour", Color.black);
             r.SetPropertyBlock(block);
         }
+    }
+
+    public virtual void DoWaveAnim()
+    {
+        m_animator.SetTrigger("Wave");
     }
 
     protected virtual IEnumerator BlinkRoutine()
@@ -73,5 +85,10 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien> {
 
             seq.Restart();
         }
+    }
+
+    private void OnMouseUpAsButton()
+    {
+        DoWaveAnim();
     }
 }

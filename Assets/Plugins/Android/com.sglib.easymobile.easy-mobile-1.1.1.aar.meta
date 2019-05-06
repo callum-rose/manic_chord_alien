@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 3d24ec3b3cf2c479ea84998623af1258
+guid: 080f0e44d944b43a9aa4108ff008d107
 labels:
 - gpsr
 PluginImporter:
@@ -7,8 +7,11 @@ PluginImporter:
   serializedVersion: 2
   iconMap: {}
   executionOrder: {}
+  defineConstraints: []
   isPreloaded: 0
   isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
   platformData:
   - first:
       Android: Android

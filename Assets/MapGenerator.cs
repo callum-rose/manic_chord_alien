@@ -11,13 +11,15 @@ public class MapGenerator : MonoBehaviour {
     public List<Coordinate> perimeterCoordinates;
 
     [SerializeField] bool drawGizmos;
+    [SerializeField] float mapCornerRadius;
     [SerializeField] float hexSize;
 
     private const int boundaryLayer = 10;
 
     public MapData CreateMapData()
     {
-        List<Vector2> perimeterPoints = ConvertBoundaryCoords2World();
+        Vector2 minCorner;
+        List<Vector2> perimeterPoints = ConvertBoundaryCoords2World(out minCorner);
 
         Transform collidersTransform = new GameObject().transform;
         collidersTransform.gameObject.layer = boundaryLayer;
@@ -39,20 +41,25 @@ public class MapGenerator : MonoBehaviour {
             GridWidth = hexTiles.GetLength(0),
             GridHeight = hexTiles.GetLength(1),
             PerimeterCoords = perimeterCoordinates,
+            MinCornerOffset = minCorner,
             Tiles = flattenedHexTiles
         };
 
         return mapData;
     }
 
-    private List<Vector2> ConvertBoundaryCoords2World()
+    private List<Vector2> ConvertBoundaryCoords2World(out Vector2 offset)
     {
         // convert coordinate to world points
         var tempPoints = perimeterCoordinates.Select(MercatorUtil.FromGlobeToXY);
 
-        Vector2 minCorner;
-        minCorner.x = tempPoints.Min(v => v.x);
-        minCorner.y = tempPoints.Min(v => v.y);
+        Vector2 minCorner = new Vector2
+        {
+            x = tempPoints.Min(v => v.x),
+            y = tempPoints.Min(v => v.y)
+        };
+
+        offset = minCorner;
 
         return tempPoints.Select(v => v - minCorner).ToList();
     }
@@ -186,7 +193,7 @@ public class MapGenerator : MonoBehaviour {
             foreach (var coord in perimeterCoordinates)
             {
                 Gizmos.color = Color.Lerp(Color.white, Color.black, (float)i / perimeterCoordinates.Count);
-                Gizmos.DrawSphere(MercatorUtil.FromGlobeToXY(coord).XY2XZ() - minCorner, 3);
+                Gizmos.DrawSphere(MercatorUtil.FromGlobeToXY(coord).XY2XZ() - minCorner, mapCornerRadius);
                 i++;
             }
         }

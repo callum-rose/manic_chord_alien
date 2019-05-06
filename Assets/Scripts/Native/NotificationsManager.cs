@@ -8,8 +8,6 @@ public class NotificationsManager : Singleton<NotificationsManager>
 {
     public void Init()
     {
-
-
         if (!Notifications.IsInitialized())
             Notifications.Init();
     }
@@ -36,9 +34,9 @@ public class NotificationsManager : Singleton<NotificationsManager>
         ScheduleNotification(title, body, tag, EM_NotificationsConstants.UserCategory_notification_category_game, time);
     }
 
-    public void ScheduleEventNotification(string title, string body, string tag, DateTime time)
+    public void ScheduleEventNotification(string title, string body, DateTime time)
     {
-        ScheduleNotification(title, body, tag, EM_NotificationsConstants.UserCategory_notification_category_event, time);
+        ScheduleNotification(title, body, "Event", EM_NotificationsConstants.UserCategory_notification_category_event, time);
     }
 
     public void ScheduleNotification(string title, string body, string tag, string categoryId, DateTime time)
@@ -55,6 +53,11 @@ public class NotificationsManager : Singleton<NotificationsManager>
         };
 
         Notifications.ScheduleLocalNotification(time, content);
+    }
+
+    public void GetAllScheduled(Action<NotificationRequest[]> callback)
+    {
+        Notifications.GetPendingLocalNotifications(callback);
     }
 
     public void ClearAllScheduled()

@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System;
+using System.Collections.Generic;
 
 public struct FestEvent : IEquatable<FestEvent>
 {
@@ -33,6 +34,17 @@ public struct FestEvent : IEquatable<FestEvent>
     public override string ToString()
     {
         return string.Format("Event {0} at {1} on stage {2}", Name, StartTime, Stage);
+    }
+
+    public override int GetHashCode()
+    {
+        var hashCode = 1175341983;
+        hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Name);
+        hashCode = hashCode * -1521134295 + StartTime.GetHashCode();
+        hashCode = hashCode * -1521134295 + EqualityComparer<TimeSpan>.Default.GetHashCode(Duration);
+        hashCode = hashCode * -1521134295 + Stage.GetHashCode();
+        hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Description);
+        return hashCode;
     }
 
     public static bool operator ==(FestEvent event1, FestEvent event2)

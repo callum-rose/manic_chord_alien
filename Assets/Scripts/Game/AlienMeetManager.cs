@@ -4,7 +4,7 @@ using UnityEngine;
 using Utils;
 using System.Linq;
 
-public class AlienMeetManager : MonoBehaviour, IInitialisable {
+public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
     public delegate void MetAlienEvent(Alien alien);
     public static MetAlienEvent OnMetAlien;
@@ -34,6 +34,11 @@ public class AlienMeetManager : MonoBehaviour, IInitialisable {
 
         if (m_aliensMet == null)
             m_aliensMet = new List<Alien>();
+    }
+
+    public List<Alien> GetAllAliensMet()
+    {
+        return new List<Alien>(m_aliensMet);
     }
 
     private List<string> ProcessText(string text)

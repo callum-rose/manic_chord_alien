@@ -11,4 +11,5 @@ public class EventInfoPassThroughData : ViewPassThroughData
 public class AlienPassThroughData : ViewPassThroughData
 {
     public Alien alien;
+    public View viewEnteredFrom;
 }

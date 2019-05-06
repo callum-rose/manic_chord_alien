@@ -12,6 +12,8 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public float HexSize => m_mapData.HexSize;
 
+    public Vector2 minCornerOffset => m_mapData.MinCornerOffset;
+
     private Transform m_mapContainerTrans;
 
     private MapData m_mapData;

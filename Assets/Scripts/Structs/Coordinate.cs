@@ -4,7 +4,7 @@ using System;
 [System.Serializable]
 public struct Coordinate : IEquatable<Coordinate>
 {
-    [SerializeField, Range(-0.001f, 0.001f)] public float latitude, longitude, altitude;
+    [SerializeField] public float latitude, longitude, altitude;
 
     public Coordinate (float latitude, float longitude)
     {

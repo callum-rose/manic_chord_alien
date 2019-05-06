@@ -8,6 +8,8 @@ public class MapData : IJsonable {
     public int GridWidth;
     public int GridHeight;
 
+    public Vector2 MinCornerOffset;
+
     public List<Coordinate> PerimeterCoords;
 
     public List<HexTile> Tiles;

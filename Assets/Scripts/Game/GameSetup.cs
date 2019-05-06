@@ -18,5 +18,7 @@ public class GameSetup : SceneSetup {
         mapManager.Init();
         mapBoundsController.Init();
         alienMapManager.Init();
+
+        NotificationsManager.Instance.Init();
     }
 }

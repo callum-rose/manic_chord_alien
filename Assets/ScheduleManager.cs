@@ -1,38 +1,43 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System.Linq;
 using System;
 
 public class ScheduleManager : Singleton<ScheduleManager> {
 
-    [SerializeField] List<FestEvent> festEvents;
+    private List<FestEvent> m_festEvents;
 
-    private void Start()
+    public void Start()
     {
-        festEvents = new List<FestEvent>();
-        festEvents.Add(
-            new FestEvent("1", DateTime.Now, new TimeSpan(2, 0, 0), 1, "meh")
-        );
-        festEvents.Add(
-            new FestEvent("2", DateTime.Now + new TimeSpan(2, 0, 0), new TimeSpan(2, 0, 0), 1, "meh")
-        );
+        FestEventScriptableObject[] festEventScriptableObjects = Resources.LoadAll<FestEventScriptableObject>("FestEventScriptableObjects");
 
-        festEvents.Add(
-            new FestEvent("1", DateTime.Now + new TimeSpan(1, 0, 0, 0), new TimeSpan(2, 0, 0), 1, "meh")
-        );
-        festEvents.Add(
-            new FestEvent("2", DateTime.Now + new TimeSpan(1, 2, 0, 0), new TimeSpan(2, 0, 0), 1, "meh")
-        );
-    }
+        m_festEvents = festEventScriptableObjects
+            .Select(fs => fs.GetEvent())
+            .Where(fs => fs != default)
+            .OrderBy(fs => fs.StartTime)
+            .ToList();
 
-    public void Init()
-    {
-
+        UpdateNotifications();
     }
 
     public List<FestEvent> GetScheduledEvents()
     {
         // return new list so original cant be editted outside this class
-        return new List<FestEvent>(festEvents);
+        return new List<FestEvent>(m_festEvents);
+    }
+
+    private void UpdateNotifications()
+    {
+        NotificationsManager.Instance.ClearAllScheduled();
+
+        foreach (FestEvent f in m_festEvents)
+        {
+            NotificationsManager.Instance.ScheduleEventNotification(
+                "A Manic Chord Event Starts Soon!",
+                string.Format("{0} starts in an hour", f.Name),
+                f.StartTime - new TimeSpan(1, 0, 0)
+            );
+        }
     }
 }

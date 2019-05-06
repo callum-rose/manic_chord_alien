@@ -41,6 +41,8 @@ public class PlayerLocation : MonoBehaviour
         if (m_prevTargetPosition == position)
             return;
 
+        position = position - MapManager.Instance.minCornerOffset;
+
         OnPlayerTargetPosChangeEvent?.Invoke(position);
 
         // test terrain height at new position
