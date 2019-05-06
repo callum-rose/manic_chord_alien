@@ -18,8 +18,18 @@ public class MapGenerator : MonoBehaviour {
 
     public MapData CreateMapData()
     {
-        Vector2 minCorner;
-        List<Vector2> perimeterPoints = ConvertBoundaryCoords2World(out minCorner);
+        // convert coordinates to world space
+        List<Vector2> perimeterPoints = perimeterCoordinates
+            .Select(MercatorUtil.FromGlobeToXY).ToList();
+        
+        Vector2 minCorner = new Vector2
+        {
+            x = perimeterPoints.Min(v => v.x),
+            y = perimeterPoints.Min(v => v.y)
+        };
+
+        // subtract mincorner to move the map to world origin
+        perimeterPoints = perimeterPoints.Select(v => v - minCorner).ToList();
 
         Transform collidersTransform = new GameObject().transform;
         collidersTransform.gameObject.layer = boundaryLayer;
@@ -46,22 +56,6 @@ public class MapGenerator : MonoBehaviour {
         };
 
         return mapData;
-    }
-
-    private List<Vector2> ConvertBoundaryCoords2World(out Vector2 offset)
-    {
-        // convert coordinate to world points
-        var tempPoints = perimeterCoordinates.Select(MercatorUtil.FromGlobeToXY);
-
-        Vector2 minCorner = new Vector2
-        {
-            x = tempPoints.Min(v => v.x),
-            y = tempPoints.Min(v => v.y)
-        };
-
-        offset = minCorner;
-
-        return tempPoints.Select(v => v - minCorner).ToList();
     }
 
     private void CreateBoundaryCollider(List<Vector2> perimeterPoints, Transform containerTrans)

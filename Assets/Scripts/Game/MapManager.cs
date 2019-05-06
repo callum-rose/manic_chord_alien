@@ -12,8 +12,6 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public float HexSize => m_mapData.HexSize;
 
-    public Vector2 minCornerOffset => m_mapData.MinCornerOffset;
-
     private Transform m_mapContainerTrans;
 
     private MapData m_mapData;
@@ -30,10 +28,18 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
         m_mapContainerTrans = new GameObject("Map Container").transform;
         m_mapContainerTrans.position = Vector3.zero;
 
-        m_mapData = FileUtil.LoadJsonFromResources<MapData>("map_data");
+        m_mapData = FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
 
-        if (!m_mapData.CheckPropertiesValid())
-            LogUtil.WriteError("Map data invalid");
+        if (m_mapData == null || !m_mapData.CheckPropertiesValid())
+            LogUtil.WriteError("Map data invalid. " + m_mapData);
+    }
+
+    public Vector2 GetPosOnMapFromCoordinate(Coordinate coordinate)
+    {
+        Vector2 globePos = MercatorUtil.FromGlobeToXY(coordinate);
+        Vector2 mapPos = globePos - m_mapData.MinCornerOffset;
+
+        return mapPos;
     }
 
     public Vector2Int ConvertWorld2GridPos(Vector2 pos)
@@ -44,7 +50,7 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
         );
     }
 
-    public Vector2 GetHexPosAt(Vector2 pos)
+    public Vector2 RoundToHex(Vector2 pos)
     {
         Vector2Int gridPos = ConvertWorld2GridPos(pos);
         return GetTilePosFromGrid(gridPos.x, gridPos.y).XZ2XY();

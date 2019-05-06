@@ -7,10 +7,10 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 {
 #if UNITY_EDITOR
     [SerializeField] private bool doSpoofCoordinates;
-    [Range(-1e-2f, 1e-2f)] public float spoofLatitude, spoofLongitude;
+    [SerializeField] private float spoofLatitude, spoofLongitude;
 #endif
 
-    public delegate void LocationEvent(Vector2 locationInfo);
+    public delegate void LocationEvent(Coordinate coordinate);
     public static event LocationEvent OnLocationUpdateEvent;
 
     public delegate void LocationServicesEvent(bool enabled);
@@ -66,12 +66,13 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 #endif
         )
         { 
-            float lat = Input.location.lastData.latitude * Mathf.PI / 180;
-            float lon = Input.location.lastData.longitude * Mathf.PI / 180;
+            Coordinate coordinate = new Coordinate
+            {
+                latitude = Input.location.lastData.latitude * Mathf.PI / 180,
+                longitude = Input.location.lastData.longitude * Mathf.PI / 180
+            };
 
-            Vector2 locationXY = MercatorUtil.FromGlobeToXY(lat, lon);
-
-            OnLocationUpdateEvent?.Invoke(locationXY);
+            OnLocationUpdateEvent?.Invoke(coordinate);
                 
             yield return new WaitForSeconds(m_locationUpdateWait);
         }
@@ -104,12 +105,13 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         while (doSpoofCoordinates)
         {
-            float lat = spoofLatitude;
-            float lon = spoofLongitude;
+            Coordinate coordinate = new Coordinate
+            {
+                latitude = spoofLatitude,
+                longitude = spoofLongitude
+            };
 
-            Vector2 locationXY = MercatorUtil.FromGlobeToXY(lat, lon);
-
-            OnLocationUpdateEvent?.Invoke(locationXY);
+            OnLocationUpdateEvent?.Invoke(coordinate);
 
             yield return new WaitForSeconds(m_locationUpdateWait);
         }

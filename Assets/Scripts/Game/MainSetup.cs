@@ -11,6 +11,8 @@ public class MainSetup : MonoBehaviour
 
     private void Start()
     {
+        Application.targetFrameRate = 60;
+
         deviceLocationManager.Init();
         alienMeetManager.Init();
         uiManager.Init();

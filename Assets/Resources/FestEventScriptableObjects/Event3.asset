@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event3
   m_EditorClassIdentifier: 
   name: Event 3
-  startTime: 6 May 2019 14:00:00
+  startTime: 6 May 2019 15:00:00
   duration: 60
   stageId: 2
   description: Test description blah

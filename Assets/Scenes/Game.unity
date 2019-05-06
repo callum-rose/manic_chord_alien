@@ -770,7 +770,7 @@ MonoBehaviour:
     longitude: -0.6404924
     altitude: 0
   drawGizmos: 1
-  mapCornerRadius: 20.27
+  mapCornerRadius: 14.66
   hexSize: 6
 --- !u!1 &1037848313
 GameObject:
@@ -1023,7 +1023,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1119588092}
-  m_LocalRotation: {x: 0.38268343, y: -1.9438443e-16, z: 4.692856e-16, w: 0.92387956}
+  m_LocalRotation: {x: 0.38268343, y: -1.9438445e-16, z: 4.692856e-16, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 10, z: -6.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
@@ -1582,7 +1582,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2048342658}
-  m_LocalRotation: {x: 0.38268343, y: -1.9438443e-16, z: 4.692856e-16, w: 0.92387956}
+  m_LocalRotation: {x: 0.38268343, y: -1.9438445e-16, z: 4.692856e-16, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 10, z: -6.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []

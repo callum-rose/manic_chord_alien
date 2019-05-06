@@ -46,7 +46,8 @@ namespace Utils
         /// </summary>
         public static void SaveAsJsonToResources(string filename, object data)
         {
-            SaveAsJson(resourcesPath, filename, data);
+            // redirect 
+            SaveAsJson(persistantPath, filename, data);
         }
 
         /// <summary>
@@ -68,7 +69,7 @@ namespace Utils
 
         public static void AppendJsonToResources(string filename, object data)
         {
-            AppendJson(resourcesPath, filename, data);
+            AppendJson(persistantPath, filename, data);
         }
 
         public static void AppendJson(string directory, string filename, object data)
@@ -86,7 +87,7 @@ namespace Utils
 
         public static void WriteTextToResources(string filename, string data, WriteMode mode)
         {
-            WriteText(resourcesPath, filename, data, mode);
+            WriteText(persistantPath, filename, data, mode);
         }
 
         public static void WriteText(string directory, string filename, string data, WriteMode mode)
@@ -156,7 +157,30 @@ namespace Utils
         /// </summary>
         public static T LoadJsonFromResources<T>(string filename)
         {
-            return LoadJson<T>(resourcesPath, filename);
+            TextAsset text = Resources.Load<TextAsset>(filename);
+            
+            if (text == null)
+                return default;
+
+            string dataString = text.text;
+
+            if (string.IsNullOrEmpty(dataString))
+                return default;
+
+            dataString = ZipUtil.Decompress(dataString);
+            T dataObj;
+            try
+            {
+                dataObj = JsonUtility.FromJson<T>(dataString);
+            }
+            catch (Exception e)
+            {
+                return default;
+            }
+
+            LogUtil.Write("Loaded object " + dataObj);
+
+            return dataObj;
         }
 
         /// <summary>
@@ -195,7 +219,7 @@ namespace Utils
 
         public static List<T> LoadAppendedJsonsFromResources<T>(string filename)
         {
-            return LoadAppendedJsons<T>(resourcesPath, filename);
+            return LoadAppendedJsons<T>(persistantPath, filename);
         }
 
         public static List<T> LoadAppendedJsons<T>(string directory, string filename)
@@ -250,7 +274,7 @@ namespace Utils
 
         public static bool ReadTextFromResouces(string filename, out string text)
         {
-            return ReadText(resourcesPath, filename, out text);
+            return ReadText(persistantPath, filename, out text);
         }
 
         public static bool ReadText(string directory, string filename, out string text)

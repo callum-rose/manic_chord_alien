@@ -69,6 +69,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Floats:
     - WorldBendAmount: -0.05
+    - _ASEOutlineWidth: 0
     - _BumpScale: 1
     - _ClipY: -0.1
     - _Cutoff: 0.5
@@ -92,6 +93,7 @@ Material:
     - _ZWrite: 1
     - __dirty: 0
     m_Colors:
+    - _ASEOutlineColor: {r: 0, g: 0, b: 0, a: 0}
     - _CamOffset: {r: 0, g: 0, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Colour: {r: 0.3339242, g: 0.754717, b: 0.31683874, a: 1}

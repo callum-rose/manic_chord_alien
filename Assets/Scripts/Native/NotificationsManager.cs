@@ -8,6 +8,8 @@ public class NotificationsManager : Singleton<NotificationsManager>
 {
     public void Init()
     {
+        Notifications.GrantDataPrivacyConsent();
+
         if (!Notifications.IsInitialized())
             Notifications.Init();
     }

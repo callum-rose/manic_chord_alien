@@ -262,6 +262,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ea606fb60aca400597a957995c6f524, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  fakeScore: 0
 --- !u!1 &537514163
 GameObject:
   m_ObjectHideFlags: 0
@@ -471,8 +472,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   doSpoofCoordinates: 1
-  spoofLatitude: 0
-  spoofLongitude: 0
+  spoofLatitude: 51.60881
+  spoofLongitude: -0.6404924
 --- !u!1 &1716701808
 GameObject:
   m_ObjectHideFlags: 0

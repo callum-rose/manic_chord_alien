@@ -4,7 +4,7 @@ Shader "World Bend/Alien"
 {
 	Properties
 	{
-		_Colour("Colour", Color) = (0.9433962,0.4850481,0.4850481,1)
+		[PerRendererData]_Colour("Colour", Color) = (0.9433962,0.4850481,0.4850481,1)
 		_CellShdeTex("CellShadeTex", 2D) = "white" {}
 		_Power("InnerShadowPower", Range( 0 , 1)) = 1
 		[HideInInspector] __dirty( "", Int ) = 1
@@ -101,7 +101,7 @@ Shader "World Bend/Alien"
 
 		ENDCG
 		CGPROGRAM
-		#pragma surface surf StandardCustomLighting keepalpha fullforwardshadows vertex:vertexDataFunc 
+		#pragma surface surf StandardCustomLighting keepalpha fullforwardshadows exclude_path:deferred vertex:vertexDataFunc 
 
 		ENDCG
 		Pass
@@ -176,13 +176,13 @@ Shader "World Bend/Alien"
 /*ASEBEGIN
 Version=16500
 0;23;1280;752;1996.263;718.2141;2.198791;True;False
-Node;AmplifyShaderEditor.ColorNode;1;-127.1704,152.5049;Float;False;Property;_Colour;Colour;0;0;Create;True;0;0;False;0;0.9433962,0.4850481,0.4850481,1;1,0.4481132,0.4481132,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
+Node;AmplifyShaderEditor.ColorNode;1;-127.1704,152.5049;Float;False;Property;_Colour;Colour;0;1;[PerRendererData];Create;True;0;0;False;0;0.9433962,0.4850481,0.4850481,1;0.25,1,0.6378489,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
 Node;AmplifyShaderEditor.FunctionNode;104;144.4257,282.1695;Float;False;WorldBendVertexFunction;4;;35;22a56d3b715744a07a23494b5bfcb5f4;0;0;2;FLOAT4;0;FLOAT4;31
 Node;AmplifyShaderEditor.FunctionNode;143;171.745,192.0853;Float;False;CellShade;1;;41;96c61f0bae9874b069591a90f8fe6d09;0;1;26;FLOAT4;0,0,0,1;False;1;FLOAT4;0
-Node;AmplifyShaderEditor.StandardSurfaceOutputNode;0;504.8207,14.31956;Float;False;True;2;Float;ASEMaterialInspector;0;0;CustomLighting;World Bend/Alien;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;Back;0;False;-1;0;False;-1;False;0;False;-1;0;False;-1;False;0;Opaque;0.5;True;True;0;False;Opaque;;Geometry;All;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;0;False;-1;False;0;False;-1;255;False;-1;255;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;False;2;15;10;25;False;0.5;True;0;0;False;-1;0;False;-1;0;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;0;0,0,0,0;VertexOffset;True;False;Cylindrical;False;Relative;0;;-1;-1;-1;-1;0;False;0;0;False;-1;-1;0;False;-1;0;0;0;False;0.1;False;-1;0;False;-1;15;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;2;FLOAT3;0,0,0;False;3;FLOAT3;0,0,0;False;4;FLOAT;0;False;6;FLOAT3;0,0,0;False;7;FLOAT3;0,0,0;False;8;FLOAT;0;False;9;FLOAT;0;False;10;FLOAT;0;False;13;FLOAT3;0,0,0;False;11;FLOAT3;0,0,0;False;12;FLOAT3;0,0,0;False;14;FLOAT4;0,0,0,0;False;15;FLOAT3;0,0,0;False;0
+Node;AmplifyShaderEditor.StandardSurfaceOutputNode;0;504.8207,14.31956;Float;False;True;2;Float;ASEMaterialInspector;0;0;CustomLighting;World Bend/Alien;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;False;Back;0;False;-1;0;False;-1;False;0;False;-1;0;False;-1;False;0;Opaque;0.5;True;True;0;False;Opaque;;Geometry;ForwardOnly;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;True;0;False;-1;False;0;False;-1;255;False;-1;255;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;-1;False;2;15;10;25;False;0.5;True;0;0;False;-1;0;False;-1;0;0;False;-1;0;False;-1;0;False;-1;0;False;-1;0;False;0.24;0,0,0,0;VertexOffset;False;False;Cylindrical;False;Relative;0;;-1;-1;-1;-1;0;False;0;0;False;-1;-1;0;False;-1;0;0;0;False;0.1;False;-1;0;False;-1;15;0;FLOAT3;0,0,0;False;1;FLOAT3;0,0,0;False;2;FLOAT3;0,0,0;False;3;FLOAT3;0,0,0;False;4;FLOAT;0;False;6;FLOAT3;0,0,0;False;7;FLOAT3;0,0,0;False;8;FLOAT;0;False;9;FLOAT;0;False;10;FLOAT;0;False;13;FLOAT3;0,0,0;False;11;FLOAT3;0,0,0;False;12;FLOAT3;0,0,0;False;14;FLOAT4;0,0,0,0;False;15;FLOAT3;0,0,0;False;0
 WireConnection;143;26;1;0
 WireConnection;0;13;143;0
 WireConnection;0;11;104;0
 WireConnection;0;12;104;31
 ASEEND*/
-//CHKSM=E39C22134065D38B7614E60198634591DEC4F7F6
+//CHKSM=CA592336DBD96EBB4505F3D87BBC7E6A065D9526

@@ -82,7 +82,7 @@ public class AlienMapManager : MonoBehaviour, IInitialisable {
         if (MapManager.Instance.GetHeightAt(alien.Position, out float mapY))
         {
             // round position to nearest hex
-            newAlienObj.Position = MapManager.Instance.GetHexPosAt(newAlienObj.Position);
+            newAlienObj.Position = MapManager.Instance.RoundToHex(newAlienObj.Position);
             newAlienObj.transform.position = newAlienObj.Position.XY2XZ().SetY(mapY);
         }
         else
