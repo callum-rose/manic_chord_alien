@@ -13,6 +13,27 @@ public class AlienCard : MyButton, IDataObject<Alien> {
 
     public Alien DataObject { get; set; }
 
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+
+        OnClick += ShowAlienView;
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+
+        OnClick -= ShowAlienView;
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+
+        OnClick -= ShowAlienView;
+    }
+
     public void Setup(Alien dataObj)
     {
         DataObject = dataObj;
@@ -32,7 +53,8 @@ public class AlienCard : MyButton, IDataObject<Alien> {
             View.ALIEN,
             new AlienPassThroughData
             {
-                alien = DataObject
+                alien = DataObject,
+                viewEnteredFrom = View.FRIENDS
             }
         );
     }

@@ -40,7 +40,7 @@ public class PlayerLocation : MonoBehaviour
     {
         if (m_prevTargetPosition == position)
             return;
-             
+            
         OnPlayerTargetPosChangeEvent?.Invoke(position);
 
         // test terrain height at new position

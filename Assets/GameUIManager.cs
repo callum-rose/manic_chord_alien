@@ -12,6 +12,7 @@ public class GameUIManager : MonoBehaviour {
 
     private void Awake()
     {
+        playOrHomeButton.OnClick += GoGameOrHome;
         statsButton.OnClick += GoToStatsView;
         scheduleButton.OnClick += GoToScheduleView;
     }
@@ -38,7 +39,7 @@ public class GameUIManager : MonoBehaviour {
 
     private void GoGameOrHome()
     {
-        
+        ViewManager.Instance.ShowView(View.INVENTORY);
     }
 
     private void GoToStatsView()

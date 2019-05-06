@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
 using Utils;
+using System;
 
 public class StatsManager : Singleton<StatsManager>
 {
@@ -11,47 +12,44 @@ public class StatsManager : Singleton<StatsManager>
 
     private void OnValidate()
     {
-        m_totalPoints = fakeScore;
-        SavePoints();
+        if (fakeScore > -1)
+        {
+            TotalPoints = fakeScore;
+            SavePoints();
+        }
     }
 #endif
 
-    private int m_totalPoints;
+    public int TotalPoints { get; private set; }
 
-    private LevelType m_storedCurrentLevel;
+    private Level m_storedCurrentLevel;
 
     private readonly Dictionary<PointsEvent, int> m_event2PointsDict = new Dictionary<PointsEvent, int>
     {
         { PointsEvent.MET_ALIEN, 100 }
     };
 
-    private readonly Dictionary<LevelType, int> m_pointsForLevelDict = new Dictionary<LevelType, int>
+    private readonly List<Level> m_levels = new List<Level>
     {
-        { LevelType.NONE, 0 },
-        { LevelType.LEVEL0, 100 },
-        { LevelType.LEVEL1, 200 },
-        { LevelType.LEVEL2, 500 }
-    };
+        new Level { Name = "NONE", Points = 0 },
+        new Level { Name = "Level 1", Points = 100 },
+        new Level { Name = "Level 2", Points = 300 },
+        new Level { Name = "Level 3", Points = 700 },
+        new Level { Name = "Level 4", Points = 1200 },
+    }.OrderBy(l => l.Points).ToList();
 
-    private readonly Dictionary<LevelType, string> m_levelNameDict = new Dictionary<LevelType, string>
-    {
-        { LevelType.NONE, "Lvl 0"},
-        { LevelType.LEVEL0, "Lvl 1"},
-        { LevelType.LEVEL1, "Lvl 2"},
-        { LevelType.LEVEL2, "Lvl 3"}
-    };
+    public Level CurrentLevel => m_levels.LastOrDefault(l => l.Points <= TotalPoints);
 
-    public LevelType CurrentLevel
+    public Level NextLevel => m_levels.FirstOrDefault(l => l.Points > TotalPoints);
+
+    public int GetPointsToNextLevel()
     {
-        get 
-        { 
-            return m_pointsForLevelDict.LastOrDefault(kv => kv.Value <= m_totalPoints).Key; 
-        }
+        return NextLevel.Points - TotalPoints;
     }
 
     private void Awake()
     {
-        m_totalPoints = PlayerPrefs.GetInt("Points", 0);
+        TotalPoints = PlayerPrefs.GetInt("Points", 0);
         m_storedCurrentLevel = CurrentLevel;
     }
 
@@ -79,7 +77,7 @@ public class StatsManager : Singleton<StatsManager>
 
     private void OnPointsEvent(PointsEvent e)
     {
-        m_totalPoints += m_event2PointsDict[e];
+        TotalPoints += m_event2PointsDict[e];
         SavePoints();
 
         CheckLevel();
@@ -87,7 +85,7 @@ public class StatsManager : Singleton<StatsManager>
 
     private void SavePoints()
     {
-        PlayerPrefs.SetInt("Points", m_totalPoints);
+        PlayerPrefs.SetInt("Points", TotalPoints);
     }
 
     private void CheckLevel()
@@ -98,24 +96,43 @@ public class StatsManager : Singleton<StatsManager>
             m_storedCurrentLevel = CurrentLevel;
 
             MessageManager.Instance.Show(
-                string.Format("You've gone up a level to {0}", m_levelNameDict[m_storedCurrentLevel]),
+                string.Format("You've gone up a level to {0}", CurrentLevel.Name),
                 "Awesome!"
             );
 
-            LogUtil.Write("Gone up to level: " + m_levelNameDict[m_storedCurrentLevel]);
+            LogUtil.Write("Gone up to level: " + CurrentLevel.Name);
         }
+    }
+}
+
+public struct Level : IEquatable<Level>
+{
+    public string Name { get; set; }
+    public int Points { get; set; }
+
+    public override bool Equals(object obj)
+    {
+        return obj is Level && Equals((Level)obj);
+    }
+
+    public bool Equals(Level other)
+    {
+        return Name == other.Name &&
+               Points == other.Points;
+    }
+
+    public static bool operator ==(Level level1, Level level2)
+    {
+        return level1.Equals(level2);
+    }
+
+    public static bool operator !=(Level level1, Level level2)
+    {
+        return !(level1 == level2);
     }
 }
 
 public enum PointsEvent
 {
     MET_ALIEN
-}
-
-public enum LevelType
-{
-    NONE,
-    LEVEL0,
-    LEVEL1,
-    LEVEL2
 }

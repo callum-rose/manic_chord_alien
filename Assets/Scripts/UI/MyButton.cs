@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 using CustomExtensions;
 using DG.Tweening;
 
-public class MyButton : Selectable
+public class MyButton : Selectable, IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     public delegate void ButtonEvent();
     public event ButtonEvent OnClick;
@@ -14,6 +14,7 @@ public class MyButton : Selectable
     protected RectTransform rectTransform;
 
     private bool m_isPointerInside;
+    private bool m_isDrag;
 
     protected override void Start()
     {
@@ -37,7 +38,7 @@ public class MyButton : Selectable
 
         rectTransform.DOLocalMoveZ(0, 0.05f);
 
-        if (m_isPointerInside)
+        if (m_isPointerInside && !m_isDrag)
         {
             OnClick?.Invoke();
         }
@@ -62,5 +63,23 @@ public class MyButton : Selectable
     public void ClearClickListeners()
     {
         OnClick = null;
+    }
+
+    public void OnInitializePotentialDrag(PointerEventData eventData)
+    {
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        m_isDrag = true;
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        m_isDrag = false;
     }
 }

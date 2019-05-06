@@ -68,8 +68,8 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         { 
             Coordinate coordinate = new Coordinate
             {
-                latitude = Input.location.lastData.latitude * Mathf.PI / 180,
-                longitude = Input.location.lastData.longitude * Mathf.PI / 180
+                latitude = Input.location.lastData.latitude,
+                longitude = Input.location.lastData.longitude
             };
 
             OnLocationUpdateEvent?.Invoke(coordinate);

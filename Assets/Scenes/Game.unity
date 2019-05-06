@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.44300547, g: 0.49219686, b: 0.5719259, a: 1}
+  m_IndirectSpecularColor: {r: 0.44300506, g: 0.49219638, b: 0.5719254, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -504,6 +504,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: ScheduleButton
       objectReference: {fileID: 0}
+    - target: {fileID: 5158196079409793230, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 619398287}
     - target: {fileID: 5559700022681334533, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -609,11 +614,6 @@ PrefabInstance:
       propertyPath: m_Pivot.y
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 5158196079409793230, guid: bfc6982b04b884d3cb760b8f007c087a,
-        type: 3}
-      propertyPath: m_TargetGraphic
-      value: 
-      objectReference: {fileID: 619398287}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.characterCount
@@ -1275,6 +1275,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: StatsButton
       objectReference: {fileID: 0}
+    - target: {fileID: 5158196079409793230, guid: bfc6982b04b884d3cb760b8f007c087a,
+        type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 1608633556}
     - target: {fileID: 5559700022681334533, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -1380,11 +1385,6 @@ PrefabInstance:
       propertyPath: m_Pivot.y
       value: 0.5
       objectReference: {fileID: 0}
-    - target: {fileID: 5158196079409793230, guid: bfc6982b04b884d3cb760b8f007c087a,
-        type: 3}
-      propertyPath: m_TargetGraphic
-      value: 
-      objectReference: {fileID: 1608633556}
     - target: {fileID: 8432575378235293087, guid: bfc6982b04b884d3cb760b8f007c087a,
         type: 3}
       propertyPath: m_textInfo.characterCount

@@ -74,6 +74,8 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
         View currentView = m_viewStack.Pop();
         UnloadView(currentView);
+
+        UnhideView(m_viewStack.Peek());
     }
 
     private void HideView(View view)
@@ -81,19 +83,28 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         if (view == View.NONE)
             return;
 
-        for (int i = 0; i < SceneManager.sceneCount; i++)
-        {
-            Scene scene = SceneManager.GetSceneAt(i);
-            if (scene.buildIndex == (int)view)
-            {
-                GameObject[] rootObjs = scene.GetRootGameObjects();
-                foreach (GameObject g in rootObjs)
-                    if (!g.tag.Equals("KeepActiveOnSceneChange"))
-                        g.SetActive(false);
+        int sceneIndex = GetSceneManagerIndexFor(view);
+        Scene scene = SceneManager.GetSceneAt(sceneIndex);
+            
+        GameObject[] rootObjs = scene.GetRootGameObjects();
+        foreach (GameObject g in rootObjs)
+            if (!g.tag.Equals("KeepActiveOnSceneChange"))
+                g.SetActive(false);
+    }
 
-                break;
-            }
-        }
+    private void UnhideView(View view)
+    {
+        if (view == View.NONE)
+            return;
+
+        int sceneIndex = GetSceneManagerIndexFor(view);
+        Scene scene = SceneManager.GetSceneAt(sceneIndex);
+
+        SceneManager.SetActiveScene(scene);
+
+        GameObject[] rootObjs = scene.GetRootGameObjects();
+        foreach (GameObject g in rootObjs)
+            g.SetActive(true);
     }
 
     private void LoadView(View view, ViewPassThroughData data)
@@ -125,6 +136,9 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         while (!m_hasLoadedScene)
             yield return null;
 
+        Scene loadedScene = SceneManager.GetSceneAt(GetSceneManagerIndexFor(view));
+        SceneManager.SetActiveScene(loadedScene);
+
         m_hasLoadedScene = false;
 
         // view loaded
@@ -139,6 +153,14 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
             case View.ALIEN:
                 FindObjectOfType<AlienSceneSetup>().Init(data);
+                break;
+
+            case View.FRIENDS:
+                FindObjectOfType<FriendsSetup>().Init(data);
+                break;
+
+            case View.INVENTORY:
+                FindObjectOfType<InventoryViewSetup>().Init(data);
                 break;
         }
     }
@@ -205,5 +227,6 @@ public enum View
     SCHEDULE = 2, 
     EVENT_INFO = 3,
     FRIENDS = 4,
-    ALIEN = 5
+    ALIEN = 5,
+    INVENTORY = 6
 }
