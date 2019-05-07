@@ -1,10 +1,29 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using CustomExtensions;
 
-public class HexTileObj : MonoBehaviour, IPoolable
+public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
 {
     public MeshRenderer MeshRnderer { get; private set; }
+
+    public HexTile DataObject { get; set; }
+
+    public void Setup(HexTile dataObj)
+    {
+        DataObject = dataObj;
+    }
+
+    public void AddObject(GameObject prefab)
+    {
+        GameObject newObject = Instantiate(prefab, transform);
+        newObject.transform.localPosition = Vector3.zero;
+    }
+
+    public void ClearObjects()
+    {
+        transform.DestroyAllChildren();
+    }
 
     private void Awake()
     {
@@ -18,6 +37,6 @@ public class HexTileObj : MonoBehaviour, IPoolable
 
     void IPoolable.Reset()
     {
-
+        DataObject = null;
     }
 }

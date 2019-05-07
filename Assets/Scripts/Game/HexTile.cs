@@ -1,12 +1,14 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
-public class HexTile 
+public class HexTile : IEquatable<HexTile>
 {
-    [SerializeField] public TileType Type;
-    [SerializeField] int UnconnectedSides;
+    public TileType type;
+    public int col, row;
+    public int unconnectedSides;
 
     public HexTileObj Obj { get; private set; }
         
@@ -14,9 +16,11 @@ public class HexTile
 
     public static readonly float hexWidthHeightRatio = 0.5f * Mathf.Sqrt(3);
 
-    public HexTile(TileType type)
+    public HexTile(int col, int row, TileType type)
     {
-        Type = type;
+        this.col = col;
+        this.row = row;
+        this.type = type;
     }
 
     public void SetObj(HexTileObj obj)
@@ -34,18 +38,57 @@ public class HexTile
 
     public void SetSideAsUnconnected(HexSide side)
     {
-        UnconnectedSides = (1 << (int)side) | UnconnectedSides;
+        unconnectedSides = (1 << (int)side) | unconnectedSides;
     }
 
     public override string ToString()
     {
-        return string.Format("{0}, exists = {1}", Type, Exists);
+        return string.Format("{0}, exists = {1}", type, Exists);
+    }
+
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as HexTile);
+    }
+
+    public bool Equals(HexTile other)
+    {
+        return other != null &&
+               type == other.type &&
+               col == other.col &&
+               row == other.row &&
+               unconnectedSides == other.unconnectedSides;
+    }
+
+    public override int GetHashCode()
+    {
+        var hashCode = 734744931;
+        hashCode = hashCode * -1521134295 + type.GetHashCode();
+        hashCode = hashCode * -1521134295 + col.GetHashCode();
+        hashCode = hashCode * -1521134295 + row.GetHashCode();
+        hashCode = hashCode * -1521134295 + unconnectedSides.GetHashCode();
+        return hashCode;
+    }
+
+    public static bool operator ==(HexTile tile1, HexTile tile2)
+    {
+        return EqualityComparer<HexTile>.Default.Equals(tile1, tile2);
+    }
+
+    public static bool operator !=(HexTile tile1, HexTile tile2)
+    {
+        return !(tile1 == tile2);
     }
 }
 
 public enum TileType
 {
-    VOID, WATER, GRASS, DIRT
+    VOID, EMPTY, SMALL_FOLIAGE, BIG_FOLIAGE, ROCKS
+}
+
+public enum TileTheme
+{
+    GRASS, WATER, SAND // etc
 }
 
 public enum HexSide

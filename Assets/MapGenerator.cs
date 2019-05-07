@@ -127,9 +127,9 @@ public class MapGenerator : MonoBehaviour {
             {
                 Vector3 point = GetWorldHexPos(col, row);
                 if (Contains(point))
-                    hexTiles[col, row] = new HexTile(TileType.GRASS);
+                    hexTiles[col, row] = new HexTile(col, row, TileType.EMPTY);
                 else
-                    hexTiles[col, row] = new HexTile(TileType.VOID);
+                    hexTiles[col, row] = new HexTile(col, row, TileType.VOID);
             }
         }
 

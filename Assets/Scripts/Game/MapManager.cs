@@ -12,6 +12,9 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public float HexSize => m_mapData.HexSize;
 
+    public delegate void HexTilesEvent(List<HexTileObj> hexTileObjs);
+    public event HexTilesEvent OnNewHexTiles;
+
     private Transform m_mapContainerTrans;
 
     private MapData m_mapData;
@@ -58,13 +61,15 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public void ShowTerrainInBounds(CenterIntRect rect)
     {
+        List<HexTileObj> newHexTiles = new List<HexTileObj>();
+
         int width = m_mapData.GridWidth;
         int height = m_mapData.GridHeight;
         for (int row = 0; row < height; row++)
         {
             for (int col = 0; col < width; col++)
             {
-                if (m_mapData.Tiles[width * row + col].Type == TileType.VOID)
+                if (m_mapData.Tiles[width * row + col].type == TileType.VOID)
                     continue;
 
                 if (col < rect.LowerX || col > rect.UpperX || row < rect.LowerY || row > rect.UpperY)
@@ -82,11 +87,21 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                     // already placed
                     continue;
 
+                // get new tile
                 HexTileObj newTile = m_hexTilePool.Depool();
+                newTile.Setup(m_mapData.Tiles[width * row + col]);
+
                 PlaceTileAt(newTile, col, row);
                 m_mapData.Tiles[width * row + col].SetObj(newTile);
+
+                newHexTiles.Add(newTile);
             }
         }
+
+        if (newHexTiles.Count == 0)
+            return;
+
+        OnNewHexTiles?.Invoke(newHexTiles);
     }
 
     public bool GetHeightAt(Vector2 pos, out float y)
@@ -115,22 +130,7 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
         tile.MeshRnderer.GetPropertyBlock(m_block);
 
-        Color colour;
-        switch (m_mapData.Tiles[m_mapData.GridWidth * row + col].Type)
-        {
-            case TileType.WATER:
-                colour = waterCol;
-                break;
-            case TileType.GRASS:
-                colour = grassCol;
-                break;
-            case TileType.DIRT:
-                colour = dirtCol;
-                break;
-            default:
-                colour = new Color(1, 0, 0.534f);
-                break;
-        }
+        Color colour = grassCol;
         m_block.SetColor("_Colour", colour);
         tile.MeshRnderer.SetPropertyBlock(m_block);
     }
