@@ -10,6 +10,7 @@ public class GameSetup : SceneSetup {
     [SerializeField] MapManager mapManager;
     [SerializeField] MapBoundsController mapBoundsController;
     [SerializeField] AlienMapManager alienMapManager;
+    [SerializeField] SceneryPlacementManager sceneryPlacementManager;
 
     public override void Init(ViewPassThroughData data = null)
     {
@@ -18,6 +19,7 @@ public class GameSetup : SceneSetup {
         mapManager.Init();
         mapBoundsController.Init();
         alienMapManager.Init();
+        sceneryPlacementManager.Init();
 
         NotificationsManager.Instance.Init();
     }

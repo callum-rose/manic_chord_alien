@@ -147,9 +147,9 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
         switch (view)
         {
-            case View.GAME:
-                FindObjectOfType<GameSetup>().Init();
-                break;
+            //case View.GAME:
+                //FindObjectOfType<GameSetup>().Init();
+                //break;
 
             case View.ALIEN:
                 FindObjectOfType<AlienSceneSetup>().Init(data);

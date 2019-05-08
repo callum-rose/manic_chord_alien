@@ -373,7 +373,7 @@ GameObject:
   - component: {fileID: 413466543}
   - component: {fileID: 413466542}
   m_Layer: 0
-  m_Name: Plant
+  m_Name: Scenery
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -402,7 +402,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 413466540}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 97dd0b48d36f4426fac7d631015c4ce5, type: 3}
+  m_Script: {fileID: 11500000, guid: d5188b3ef2eaf473fb1acd44288d7837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &413466543
@@ -414,7 +414,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 413466540}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa621d43f31124559af89542f9d0b7b3, type: 3}
+  m_Script: {fileID: 11500000, guid: 87af914a191eb41649b541971d1cf057, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &470111632
@@ -1090,7 +1090,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1119588092}
-  m_LocalRotation: {x: 0.38268343, y: -1.9438445e-16, z: 4.692856e-16, w: 0.92387956}
+  m_LocalRotation: {x: 0.38268343, y: -1.9438443e-16, z: 4.692856e-16, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 10, z: -6.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
@@ -1331,6 +1331,7 @@ MonoBehaviour:
   mapManager: {fileID: 683578704}
   mapBoundsController: {fileID: 683578705}
   alienMapManager: {fileID: 1037848315}
+  sceneryPlacementManager: {fileID: 413466542}
 --- !u!1001 &1608633554
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1661,7 +1662,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2048342658}
-  m_LocalRotation: {x: 0.38268343, y: -1.9438445e-16, z: 4.692856e-16, w: 0.92387956}
+  m_LocalRotation: {x: 0.38268343, y: -1.9438443e-16, z: 4.692856e-16, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 10, z: -6.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []

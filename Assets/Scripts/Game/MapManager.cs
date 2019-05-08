@@ -14,6 +14,7 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public delegate void HexTilesEvent(List<HexTileObj> hexTileObjs);
     public event HexTilesEvent OnNewHexTiles;
+    public event HexTilesEvent OnPooledHexTiles;
 
     private Transform m_mapContainerTrans;
 
@@ -62,6 +63,7 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
     public void ShowTerrainInBounds(CenterIntRect rect)
     {
         List<HexTileObj> newHexTiles = new List<HexTileObj>();
+        List<HexTileObj> pooledHexTiles = new List<HexTileObj>();
 
         int width = m_mapData.GridWidth;
         int height = m_mapData.GridHeight;
@@ -79,6 +81,8 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                         // outside bounds
                         HexTileObj usedHexTileObj = m_mapData.Tiles[width * row + col].RemoveObj();
                         m_hexTilePool.Enpool(usedHexTileObj);
+
+                        pooledHexTiles.Add(usedHexTileObj);
                     }
                     continue;
                 }
@@ -98,10 +102,11 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
             }
         }
 
-        if (newHexTiles.Count == 0)
-            return;
+        if (newHexTiles.Count > 0)
+            OnNewHexTiles?.Invoke(newHexTiles);
 
-        OnNewHexTiles?.Invoke(newHexTiles);
+        if (pooledHexTiles.Count > 0)
+            OnPooledHexTiles?.Invoke(pooledHexTiles);
     }
 
     public bool GetHeightAt(Vector2 pos, out float y)

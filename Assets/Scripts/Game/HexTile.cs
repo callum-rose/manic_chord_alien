@@ -9,6 +9,7 @@ public class HexTile : IEquatable<HexTile>
     public TileType type;
     public int col, row;
     public int unconnectedSides;
+    public bool canAlienSpawn;
 
     public HexTileObj Obj { get; private set; }
         
@@ -20,7 +21,7 @@ public class HexTile : IEquatable<HexTile>
     {
         this.col = col;
         this.row = row;
-        this.type = type;
+        this.type = (TileType)UnityEngine.Random.Range(1, Enum.GetNames(typeof(TileType)).Length);
     }
 
     public void SetObj(HexTileObj obj)
@@ -81,16 +82,22 @@ public class HexTile : IEquatable<HexTile>
     }
 }
 
+[Serializable]
 public enum TileType
 {
-    VOID, EMPTY, SMALL_FOLIAGE, BIG_FOLIAGE, ROCKS
+    VOID, // no tile
+    EMPTY, // nothing in the tile
+    SMALL_FOLIAGE, BIG_FOLIAGE, 
+    SMALL_ROCK, BIG_ROCK
 }
 
+[Serializable]
 public enum TileTheme
 {
     GRASS, WATER, SAND // etc
 }
 
+[Serializable]
 public enum HexSide
 {
     TOP, TOP_RIGHT, BOTTOM_RIGHT, BOTTOM, BOTTOM_LEFT, TOP_LEFT

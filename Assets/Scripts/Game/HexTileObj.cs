@@ -5,6 +5,10 @@ using CustomExtensions;
 
 public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
 {
+    [SerializeField] Transform sceneryContainer;
+
+    public Transform SceneryContainer => sceneryContainer;
+
     public MeshRenderer MeshRnderer { get; private set; }
 
     public HexTile DataObject { get; set; }
@@ -14,16 +18,16 @@ public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
         DataObject = dataObj;
     }
 
-    public void AddObject(GameObject prefab)
-    {
-        GameObject newObject = Instantiate(prefab, transform);
-        newObject.transform.localPosition = Vector3.zero;
-    }
+    //public void AddObject(GameObject prefab)
+    //{
+    //    GameObject newObject = Instantiate(prefab, transform);
+    //    newObject.transform.localPosition = Vector3.zero;
+    //}
 
-    public void ClearObjects()
-    {
-        transform.DestroyAllChildren();
-    }
+    //public void ClearObjects()
+    //{
+    //    transform.DestroyAllChildren();
+    //}
 
     private void Awake()
     {
@@ -38,5 +42,7 @@ public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
     void IPoolable.Reset()
     {
         DataObject = null;
+
+        sceneryContainer.DestroyAllChildren();
     }
 }
