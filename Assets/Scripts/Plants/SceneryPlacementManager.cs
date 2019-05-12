@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using CustomExtensions;
 
-public class SceneryPlacementManager : MonoBehaviour
+public class SceneryPlacementManager : MonoBehaviour, IInitialisable
 {
     private Vector3[] m_inHexTilePlacementPoints;
 

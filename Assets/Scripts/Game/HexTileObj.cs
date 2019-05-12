@@ -6,8 +6,12 @@ using CustomExtensions;
 public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
 {
     [SerializeField] Transform sceneryContainer;
+    [SerializeField] Transform alienContainer;
 
     public Transform SceneryContainer => sceneryContainer;
+    public Transform AlienContainer => alienContainer;
+
+    public bool HasAlien => alienContainer.transform.childCount > 0;
 
     public MeshRenderer MeshRnderer { get; private set; }
 

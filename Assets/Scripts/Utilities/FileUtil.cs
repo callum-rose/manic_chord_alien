@@ -47,7 +47,7 @@ namespace Utils
         public static void SaveAsJsonToResources(string filename, object data)
         {
             // redirect 
-            SaveAsJson(persistantPath, filename, data);
+            SaveAsJson(resourcesPath, filename, data);
         }
 
         /// <summary>
@@ -114,7 +114,7 @@ namespace Utils
                 switch (mode)
                 {
                     case WriteMode.OVERWRITE:
-                        File.WriteAllText(filePath, ZipUtil.CompressToString(data));
+                        File.WriteAllText(filePath, data);
                         break;
                     case WriteMode.APPEND:
                         File.AppendAllText(filePath, data);
@@ -167,7 +167,6 @@ namespace Utils
             if (string.IsNullOrEmpty(dataString))
                 return default;
 
-            dataString = ZipUtil.Decompress(dataString);
             T dataObj;
             try
             {
@@ -201,7 +200,6 @@ namespace Utils
             if (dataString == null)
                 return default(T);
 
-            dataString = ZipUtil.Decompress(dataString);
             T dataObj;
             try
             {

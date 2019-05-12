@@ -7,19 +7,22 @@ using Utils;
 
 public class GameSetup : SceneSetup {
 
+    [Header("IInitialisables")]
     [SerializeField] MapManager mapManager;
     [SerializeField] MapBoundsController mapBoundsController;
-    [SerializeField] AlienMapManager alienMapManager;
+    [SerializeField] AlienShowManager alienShowManager;
+    [SerializeField] ProceduralAlienGenerator alienGenerator;
     [SerializeField] SceneryPlacementManager sceneryPlacementManager;
 
     public override void Init(ViewPassThroughData data = null)
     {
         LogUtil.Write();
 
-        mapManager.Init();
-        mapBoundsController.Init();
-        alienMapManager.Init();
-        sceneryPlacementManager.Init();
+        (mapManager as IInitialisable).Init();
+        (mapBoundsController as IInitialisable).Init();
+        (alienShowManager as IInitialisable).Init();
+        (alienGenerator as IInitialisable).Init();
+        (sceneryPlacementManager as IInitialisable).Init();
 
         NotificationsManager.Instance.Init();
     }

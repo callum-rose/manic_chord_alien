@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: rocks_a
-  m_Shader: {fileID: 4800000, guid: 3edccd019811a4a41b94f9b5dba0e4e2, type: 3}
+  m_Shader: {fileID: 4800000, guid: 9cb20c41720e99446a802105985aa6a8, type: 3}
   m_ShaderKeywords: _EMISSION
   m_LightmapFlags: 5
   m_EnableInstancingVariants: 0
@@ -19,6 +19,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _Albedo:
+        m_Texture: {fileID: 2800000, guid: 87907740e9747ce41902f52d8c50460f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _BumpMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}

@@ -10,11 +10,12 @@ public struct Alien : IJsonable, IEquatable<Alien>
     public string Name;
     public DateTime AppearTime ;
     public DateTime DisappearTime ;
-    public Coordinate coordinate;
     public Color Colour ;
     public AlienRace Race;
 
-    public Vector2 Position => MercatorUtil.FromGlobeToXY(coordinate);
+    //public HexTile Tile { get; set; }
+
+    //public Vector2 Position => MercatorUtil.FromGlobeToXY(coordinate);
 
     public bool CheckPropertiesValid()
     {
@@ -43,7 +44,16 @@ public struct Alien : IJsonable, IEquatable<Alien>
 
     public override string ToString()
     {
-        return string.Format("Alien {0}, Race {1}", Name, Race);
+        return string.Format("Alien {0}, Race {1}, Col {2}", Name, Race, Colour);
+    }
+
+    public override int GetHashCode()
+    {
+        var hashCode = 1404011459;
+        hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Name);
+        hashCode = hashCode * -1521134295 + EqualityComparer<Color>.Default.GetHashCode(Colour);
+        hashCode = hashCode * -1521134295 + Race.GetHashCode();
+        return hashCode;
     }
 
     public static bool operator ==(Alien alien1, Alien alien2)
@@ -60,6 +70,5 @@ public struct Alien : IJsonable, IEquatable<Alien>
 public enum AlienRace
 {
     EGG = 0, 
-    SLUG = 1, 
-    BLEE = 2
+    SLUG = 1
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using CustomExtensions;
 using Utils;
+using System.Linq;
 
 public class MapManager : Singleton<MapManager>, IInitialisable {
 
@@ -12,9 +13,13 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public float HexSize => m_mapData.HexSize;
 
-    public delegate void HexTilesEvent(List<HexTileObj> hexTileObjs);
-    public event HexTilesEvent OnNewHexTiles;
-    public event HexTilesEvent OnPooledHexTiles;
+    public delegate void HexTileObjEvent(List<HexTileObj> hexTileObjs);
+    public event HexTileObjEvent OnNewHexTiles;
+    public event HexTileObjEvent OnPooledHexTiles;
+
+    public delegate void HexTilesEvent(List<HexTile> hexTiles);
+    public event HexTilesEvent OnAllSpawnableTiles;
+    public event HexTilesEvent OnTilesShowingUpdate;
 
     private Transform m_mapContainerTrans;
 
@@ -35,7 +40,13 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
         m_mapData = FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
 
         if (m_mapData == null || !m_mapData.CheckPropertiesValid())
+        {
             LogUtil.WriteError("Map data invalid. " + m_mapData);
+            return;
+        }
+
+        List<HexTile> spawnablesTiles = m_mapData.Tiles.Where(t => t.canAlienSpawn).ToList();
+        OnAllSpawnableTiles?.Invoke(spawnablesTiles);
     }
 
     public Vector2 GetPosOnMapFromCoordinate(Coordinate coordinate)
@@ -65,6 +76,8 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
         List<HexTileObj> newHexTiles = new List<HexTileObj>();
         List<HexTileObj> pooledHexTiles = new List<HexTileObj>();
 
+        List<HexTile> currentTiles = new List<HexTile>();
+
         int width = m_mapData.GridWidth;
         int height = m_mapData.GridHeight;
         for (int row = 0; row < height; row++)
@@ -87,6 +100,8 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                     continue;
                 }
 
+                currentTiles.Add(m_mapData.Tiles[width * row + col]);
+
                 if (m_mapData.Tiles[width * row + col].Exists)
                     // already placed
                     continue;
@@ -101,6 +116,8 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                 newHexTiles.Add(newTile);
             }
         }
+
+        OnTilesShowingUpdate?.Invoke(currentTiles);
 
         if (newHexTiles.Count > 0)
             OnNewHexTiles?.Invoke(newHexTiles);

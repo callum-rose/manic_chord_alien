@@ -14,7 +14,7 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
     [SerializeField] List<Renderer> bodyRenderers;
     [SerializeField] List<Renderer> eyeRenderers;
 
-    public Vector2 Position { get; set; }
+    public Vector2 Position => transform.position.XZ2XY();
 
     public Alien DataObject { get; set; }
 
@@ -31,8 +31,6 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
     {
         DataObject = dataObj;
 
-        Position = MercatorUtil.FromGlobeToXY(DataObject.coordinate);
-
         name = "(Alien)" + DataObject.Name;
 
         MaterialPropertyBlock block = new MaterialPropertyBlock();
@@ -41,7 +39,7 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
         foreach (Renderer r in bodyRenderers)
         {
             r.GetPropertyBlock(block);
-            block.SetColor("_Colour", DataObject.Colour);
+            block.SetColor("_Color", DataObject.Colour);
             r.SetPropertyBlock(block);
         }
 

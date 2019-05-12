@@ -15,17 +15,17 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
     private void OnEnable()
     {
-        AlienMapManager.OnNearAlien += OnNearAlien;
+        AlienShowManager.OnNearAlien += OnNearAlien;
     }
 
     private void OnDisable()
     {
-        AlienMapManager.OnNearAlien -= OnNearAlien;
+        AlienShowManager.OnNearAlien -= OnNearAlien;
     }
 
     private void OnDestroy()
     {
-        AlienMapManager.OnNearAlien -= OnNearAlien;
+        AlienShowManager.OnNearAlien -= OnNearAlien;
     }
 
     public void Init()

@@ -21,7 +21,7 @@ public class HexTile : IEquatable<HexTile>
     {
         this.col = col;
         this.row = row;
-        this.type = (TileType)UnityEngine.Random.Range(1, Enum.GetNames(typeof(TileType)).Length);
+        this.type = type;
     }
 
     public void SetObj(HexTileObj obj)

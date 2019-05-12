@@ -102,6 +102,7 @@ inline void V_CW_TransformPointAndNormal(inout float4 vertex, inout float3 norma
 
 	vertex.xyz += mul((float3x3)unity_WorldToObject, transformedVertex);
 	normal = normalize(mul((float3x3)unity_WorldToObject, normalize(cross(v2 - v0, v1 - v0))));
+
 }
 
 inline void V_CW_TransformPointAndNormal(inout float4 vertex, inout float3 normal, float4 tangent)
