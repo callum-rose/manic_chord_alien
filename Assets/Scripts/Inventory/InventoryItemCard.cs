@@ -3,18 +3,18 @@ using System.Collections;
 using TMPro;
 using UnityEngine.UI;
 
-public class InventoryItemCard : MonoBehaviour, IDataObject<InventoryItem>
+public class InventoryItemCard : MonoBehaviour, IDataObject<InventoryItemAsset>
 {
     [SerializeField] TextMeshProUGUI nameText;
     [SerializeField] Image image;
 
-    public InventoryItem DataObject { get; set; }
+    public InventoryItemAsset DataObject { get; set; }
 
-    public void Setup(InventoryItem dataObj)
+    public void Setup(InventoryItemAsset dataObj)
     {
         DataObject = dataObj;
 
         nameText.text = DataObject.name;
-        image.sprite = InventoryManager.Instance.GetSpriteForItem(DataObject);
+        //image.sprite = DataObject.image;
     }
 }

@@ -7,5 +7,5 @@ using UnityEngine;
 public class AlienScriptableObject : ScriptableObject
 {
     public AlienObj alienPrefab;
-    public AlienRace race;
+    public Planet race;
 }

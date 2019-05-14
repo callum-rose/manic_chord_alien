@@ -23,6 +23,12 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
 #if UNITY_EDITOR
     private bool m_spoofLocationRoutineRunning;
+
+    private void OnValidate()
+    {
+        if (Application.isPlaying)
+            Init();
+    }
 #endif
 
     public void Init()

@@ -7,11 +7,13 @@ using Utils;
 [Serializable]
 public struct Alien : IJsonable, IEquatable<Alien>
 {
+    public int Id;
     public string Name;
     public DateTime AppearTime ;
     public DateTime DisappearTime ;
     public Color Colour ;
-    public AlienRace Race;
+    public Planet Planet;
+    public InventoryItem FavouriteItem;
 
     //public HexTile Tile { get; set; }
 
@@ -26,7 +28,6 @@ public struct Alien : IJsonable, IEquatable<Alien>
 
     public bool ShouldBeShownNow()
     {
-        return true;
         return AppearTime <= DateTime.Now && DateTime.Now <= DisappearTime;
     }
 
@@ -37,23 +38,17 @@ public struct Alien : IJsonable, IEquatable<Alien>
 
     public bool Equals(Alien other)
     {
-        return Name == other.Name &&
-               Colour.Equals(other.Colour) &&
-               Race == other.Race;
+        return Id == other.Id;
     }
 
     public override string ToString()
     {
-        return string.Format("Alien {0}, Race {1}, Col {2}", Name, Race, Colour);
+        return string.Format("Alien ID {3} -> Name: {0}, Planet: {1}, Col: {2}", Name, Planet, Colour, Id);
     }
 
     public override int GetHashCode()
     {
-        var hashCode = 1404011459;
-        hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Name);
-        hashCode = hashCode * -1521134295 + EqualityComparer<Color>.Default.GetHashCode(Colour);
-        hashCode = hashCode * -1521134295 + Race.GetHashCode();
-        return hashCode;
+        return 1118838623 + Id.GetHashCode();
     }
 
     public static bool operator ==(Alien alien1, Alien alien2)
@@ -67,7 +62,7 @@ public struct Alien : IJsonable, IEquatable<Alien>
     }
 }
 
-public enum AlienRace
+public enum Planet
 {
     EGG = 0, 
     SLUG = 1

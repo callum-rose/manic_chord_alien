@@ -21,7 +21,7 @@ public class Pool<T> where T : MonoBehaviour, IPoolable
     private int numCreated;
 
     // Parent transform to contain all pooled items
-    private Transform parent;
+    //private Transform parent;
 	
     // Name of objects in pool
 	private string nameT;
@@ -30,18 +30,18 @@ public class Pool<T> where T : MonoBehaviour, IPoolable
 	private PoolType type = PoolType.EXPANDABLE;
 
     // Main transform that all the pools will be a child of
-    private static Transform mainTranform;
+ //   private static Transform mainTranform;
 
- 	public static Transform MainTranform
-	{
-		get {
-			if (mainTranform == null)
-			{
-				mainTranform = new GameObject(typeof(T).Name + " Pool Container").transform;
-			}
-			return mainTranform;
-		}
-	}
+ //	public static Transform MainTranform
+	//{
+	//	get {
+	//		if (mainTranform == null)
+	//		{
+	//			mainTranform = new GameObject(typeof(T).Name + " Pool Container").transform;
+	//		}
+	//		return mainTranform;
+	//	}
+	//}
 
     /// <summary>
     /// Gets the number of objects in the pool
@@ -84,11 +84,11 @@ public class Pool<T> where T : MonoBehaviour, IPoolable
         pool = new List<T>();
 		outsidePool = new List<T>();
 
-        parent = new GameObject().transform;
-        parent.name = name;
+        //parent = new GameObject().transform;
+        //parent.name = name;
 
 		// Put parent into main
-		parent.SetParent(MainTranform);
+		//parent.SetParent(MainTranform);
 
 		// nameT is the first word in name
 		nameT = name.Split(' ')[0];
@@ -99,7 +99,7 @@ public class Pool<T> where T : MonoBehaviour, IPoolable
     /// </summary>
     public void Enpool(T obj)
     {
-        obj.transform.SetParent(parent);
+        //obj.transform.SetParent(parent);
         // Put item in pool
         pool.Add(obj);
 		// Remove item from outside pool
@@ -144,7 +144,7 @@ public class Pool<T> where T : MonoBehaviour, IPoolable
             pool.RemoveAt(itemIndex);
 
 			// Take out of parent object
-			obj.transform.SetParent(null);
+			//obj.transform.SetParent(null);
 			// Call the IResettable reset method
 			obj.Reset();
         }

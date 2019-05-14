@@ -55,11 +55,11 @@ namespace Utils
         /// </summary>
         public static void SaveAsJson(string directory, string filename, object data)
         {
-            if (!data.GetType().GetInterfaces().Contains(typeof(IJsonable)))
-            {
-                LogUtil.WriteError("Object " + data + "does not implement " + typeof(IJsonable));
-                return;
-            }
+            //if (!data.GetType().GetInterfaces().Contains(typeof(IJsonable)))
+            //{
+            //    LogUtil.WriteError("Object " + data + "does not implement " + typeof(IJsonable));
+            //    return;
+            //}
 
             string dataString = JsonUtility.ToJson(data);
             int initialByteSize = dataString.Length;
@@ -74,11 +74,11 @@ namespace Utils
 
         public static void AppendJson(string directory, string filename, object data)
         {
-            if (!data.GetType().GetInterfaces().Contains(typeof(IJsonable)))
-            {
-                LogUtil.WriteError("Object " + data + "does not implement " + typeof(IJsonable));
-                return;
-            }
+            //if (!data.GetType().GetInterfaces().Contains(typeof(IJsonable)))
+            //{
+            //    LogUtil.WriteError("Object " + data + "does not implement " + typeof(IJsonable));
+            //    return;
+            //}
 
             string dataString = JsonUtility.ToJson(data);
 
@@ -187,11 +187,11 @@ namespace Utils
         /// </summary>
         public static T LoadJson<T>(string directory, string filename)
         {
-            if (!typeof(T).GetInterfaces().Contains(typeof(IJsonable)))
-            {
-                LogUtil.WriteError("Type " + typeof(T) + " does not implement " + typeof(IJsonable));
-                return default(T);
-            }
+            //if (!typeof(T).GetInterfaces().Contains(typeof(IJsonable)))
+            //{
+            //    LogUtil.WriteError("Type " + typeof(T) + " does not implement " + typeof(IJsonable));
+            //    return default(T);
+            //}
 
             string dataString;
             if (!ReadText(directory, filename, out dataString))
@@ -222,11 +222,11 @@ namespace Utils
 
         public static List<T> LoadAppendedJsons<T>(string directory, string filename)
         {
-            if(!typeof(T).GetInterfaces().Contains(typeof(IJsonable)))
-            {
-                LogUtil.WriteError("Type " + typeof(T) + " does not implement " + typeof(IJsonable));
-                return null;
-            }
+            //if(!typeof(T).GetInterfaces().Contains(typeof(IJsonable)))
+            //{
+            //    LogUtil.WriteError("Type " + typeof(T) + " does not implement " + typeof(IJsonable));
+            //    return null;
+            //}
 
             string dataString;
             if (!ReadText(directory, filename, out dataString))

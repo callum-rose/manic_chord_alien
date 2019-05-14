@@ -48,11 +48,12 @@ class MapEditorWindow : EditorWindow
     private readonly Dictionary<TileType, Color> tileType2ColourDict = new Dictionary<TileType, Color>
     {
         { TileType.VOID, Color.clear },
-        { TileType.EMPTY, Color.green },
-        { TileType.SMALL_FOLIAGE, Color.cyan },
-        { TileType.BIG_FOLIAGE, Color.blue },
+        { TileType.EMPTY, Color.white },
+        { TileType.SMALL_FOLIAGE, new Color(0x75 / 255f, 0xE3 / 255f, 0x5A / 255f) },
+        { TileType.BIG_FOLIAGE, new Color(0x57 / 255f, 0xA4 / 255f, 0x44 / 255f) },
         { TileType.SMALL_ROCK, Color.gray },
-        { TileType.BIG_ROCK, Color.black }
+        { TileType.BIG_ROCK, Color.black },
+        { TileType.WATER, Color.blue }
     };
 
     [MenuItem("Window/Map Editor")]

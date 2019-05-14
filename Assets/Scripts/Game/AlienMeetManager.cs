@@ -15,17 +15,18 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
     private void OnEnable()
     {
-        AlienShowManager.OnNearAlien += OnNearAlien;
+        AlienObj.OnPlayerInteract += OnNearAlien;
     }
 
     private void OnDisable()
     {
-        AlienShowManager.OnNearAlien -= OnNearAlien;
+        AlienObj.OnPlayerInteract -= OnNearAlien;
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
-        AlienShowManager.OnNearAlien -= OnNearAlien;
+        base.OnDestroy();
+        AlienObj.OnPlayerInteract -= OnNearAlien;
     }
 
     public void Init()

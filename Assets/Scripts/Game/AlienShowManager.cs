@@ -8,9 +8,6 @@ using Utils;
 
 public class AlienShowManager : MonoBehaviour, IInitialisable {
     
-    public delegate void AlienEvent(AlienObj alien);
-    public static AlienEvent OnNearAlien;
-
     private List<Alien> m_allCurrentAliens = new List<Alien>();
 
     private List<AlienObj> m_existingAlienObjs = new List<AlienObj>();
@@ -19,23 +16,21 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
 
     private void OnEnable()
     {
-        PlayerLocation.OnPlayerTargetPosChangeEvent += CheckPlayerLocation;
         ProceduralAlienGenerator.Instance.OnNewAlien += OnNewAlien;
         MapManager.Instance.OnTilesShowingUpdate += OnNewHexTilesShown;
     }
 
     private void OnDisable()
     {
-        PlayerLocation.OnPlayerTargetPosChangeEvent -= CheckPlayerLocation;
         ProceduralAlienGenerator.Instance.OnNewAlien -= OnNewAlien;
         MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
     }
 
     private void OnDestroy()
     {
-        PlayerLocation.OnPlayerTargetPosChangeEvent -= CheckPlayerLocation;
         if (ProceduralAlienGenerator.Instance != null)
             ProceduralAlienGenerator.Instance.OnNewAlien -= OnNewAlien;
+
         if (MapManager.Instance != null)
             MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
     }
@@ -79,19 +74,6 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
         }
     }
 
-    private void CheckPlayerLocation(Vector2 location)
-    {
-        const float dist = 3;
-        foreach (AlienObj alienObj in m_existingAlienObjs)
-        {
-            if (Vector2.SqrMagnitude(location - alienObj.Position) < dist * dist)
-            {
-                // X meters from alien
-                OnNearAlien?.Invoke(alienObj);
-            }
-        }
-    }
-
     private void ShowAlien(Alien alien)
     {
         HexTile spawnableHexTile;
@@ -110,7 +92,7 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
             seedOffset++;
             loopCount++;
         }
-        while (spawnableHexTile.Obj.HasAlien && loopCount < loopLimit);
+        while (spawnableHexTile.Obj.HasAlienOrItem && loopCount < loopLimit);
 
         if (loopCount >= loopLimit)
         {

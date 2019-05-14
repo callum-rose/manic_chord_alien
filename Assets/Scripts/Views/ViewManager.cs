@@ -7,6 +7,8 @@ using System.Linq;
 
 public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
+    public View CurrentView => m_viewStack.Peek();
+
     private Stack<View> m_viewStack;
 
     private bool m_hasLoadedScene;
@@ -65,6 +67,8 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
         LoadView(view, data);
         m_viewStack.Push(view);
+
+        TransitionManager.Instance.Go();
     }
 
     public void BackView()
@@ -76,6 +80,8 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         UnloadView(currentView);
 
         UnhideView(m_viewStack.Peek());
+
+        TransitionManager.Instance.Go();
     }
 
     private void HideView(View view)

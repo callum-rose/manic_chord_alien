@@ -88,7 +88,8 @@ public enum TileType
     VOID, // no tile
     EMPTY, // nothing in the tile
     SMALL_FOLIAGE, BIG_FOLIAGE, 
-    SMALL_ROCK, BIG_ROCK
+    SMALL_ROCK, BIG_ROCK,
+    WATER
 }
 
 [Serializable]

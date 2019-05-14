@@ -18,13 +18,33 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
 
     public Alien DataObject { get; set; }
 
+    public delegate void PlayerInteractEvent(AlienObj alienObj);
+    public static PlayerInteractEvent OnPlayerInteract;
+
     private Animator m_animator;
+
+    private bool m_playerNear;
 
     void Start()
     {
         //StartCoroutine(BlinkRoutine());
 
         m_animator = GetComponent<Animator>();
+    }
+
+    private void OnEnable()
+    {
+        PlayerLocation.OnPlayerTargetPosChangeEvent += OnPlayerLocationUpdate;
+    }
+
+    private void OnDisable()
+    {
+        PlayerLocation.OnPlayerTargetPosChangeEvent -= OnPlayerLocationUpdate;
+    }
+
+    private void OnDestroy()
+    {
+        PlayerLocation.OnPlayerTargetPosChangeEvent -= OnPlayerLocationUpdate;
     }
 
     public void Setup(Alien dataObj)
@@ -85,8 +105,23 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
         }
     }
 
+    private void OnPlayerLocationUpdate(Vector2 position)
+    {
+        const float dist = 3;
+        m_playerNear = Vector2.SqrMagnitude(position - Position) < dist * dist;
+    }
+
     private void OnMouseUpAsButton()
     {
+        if (ViewManager.Instance.CurrentView == View.GAME)
+        {
+            if (m_playerNear)
+            {
+                OnPlayerInteract?.Invoke(this);
+                return;
+            }
+        }
+
         DoWaveAnim();
     }
 }

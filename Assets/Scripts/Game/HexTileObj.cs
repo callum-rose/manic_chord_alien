@@ -11,7 +11,7 @@ public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
     public Transform SceneryContainer => sceneryContainer;
     public Transform AlienContainer => alienContainer;
 
-    public bool HasAlien => alienContainer.transform.childCount > 0;
+    public bool HasAlienOrItem => alienContainer.transform.childCount > 0;
 
     public MeshRenderer MeshRnderer { get; private set; }
 

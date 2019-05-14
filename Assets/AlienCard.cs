@@ -40,7 +40,7 @@ public class AlienCard : MyButton, IDataObject<Alien> {
 
         // TODO image
         nameText.text = DataObject.Name;
-        raceText.text = DataObject.Race.ToString();
+        raceText.text = DataObject.Planet.ToString();
     }
 
     // ***********************

@@ -6,7 +6,7 @@ using Utils;
 
 public class AlienObjectManager : Singleton<AlienObjectManager>
 {
-    private Dictionary<AlienRace, AlienObj> race2PrefabDict;
+    private Dictionary<Planet, AlienObj> race2PrefabDict;
 
     private void Awake()
     {
@@ -22,13 +22,13 @@ public class AlienObjectManager : Singleton<AlienObjectManager>
 
     public AlienObj CreateAlienGameObject(Alien alien)
     {
-        if (!race2PrefabDict.ContainsKey(alien.Race))
+        if (!race2PrefabDict.ContainsKey(alien.Planet))
         {
             LogUtil.WriteError("No prefab avaiable for this race :/");
             return null;
         }
 
-        AlienObj newAlien = Instantiate(race2PrefabDict[alien.Race]);
+        AlienObj newAlien = Instantiate(race2PrefabDict[alien.Planet]);
         newAlien.Setup(alien);
 
         return newAlien;

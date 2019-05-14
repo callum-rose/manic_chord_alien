@@ -12,6 +12,8 @@ public class GameSetup : SceneSetup {
     [SerializeField] MapBoundsController mapBoundsController;
     [SerializeField] AlienShowManager alienShowManager;
     [SerializeField] ProceduralAlienGenerator alienGenerator;
+    [SerializeField] ItemShowManager itemShowManager;
+    [SerializeField] ProceduralItemGenerator itemGenerator;
     [SerializeField] SceneryPlacementManager sceneryPlacementManager;
 
     public override void Init(ViewPassThroughData data = null)
@@ -22,6 +24,8 @@ public class GameSetup : SceneSetup {
         (mapBoundsController as IInitialisable).Init();
         (alienShowManager as IInitialisable).Init();
         (alienGenerator as IInitialisable).Init();
+        (itemShowManager as IInitialisable).Init();
+        (itemGenerator as IInitialisable).Init();
         (sceneryPlacementManager as IInitialisable).Init();
 
         NotificationsManager.Instance.Init();

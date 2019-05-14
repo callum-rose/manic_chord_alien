@@ -30,7 +30,7 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
 
     private DateTime m_eventStartTime;
 
-    private readonly float m_generateAlienEveryXMins = 1;
+    private readonly float m_generateAlienEveryXMins = 5;
     private readonly TimeSpan m_alienLifeSpan = new TimeSpan(2, 0, 0);
 
     private int m_lastId;
@@ -90,16 +90,21 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
         string alienName = m_alienNamesList[alienId % m_alienNamesList.Count];
         Color alienColour = new HSBColor((float)alienId / 10 - alienId / 10, 0.8f, 1).ToColor();
 
-        AlienRace[] races = (AlienRace[])Enum.GetValues(typeof(AlienRace));
-        AlienRace alienRace = races[alienId % races.Length];
+        Planet[] races = (Planet[])Enum.GetValues(typeof(Planet));
+        Planet alienRace = races[alienId % races.Length];
+
+        InventoryItem[] items = (InventoryItem[])Enum.GetValues(typeof(InventoryItem));
+        InventoryItem alienItem = items[alienId % items.Length];
 
         return new Alien
         {
+            Id = alienId,
             Name = alienName,
             AppearTime = time,
             DisappearTime = time + m_alienLifeSpan,
             Colour = alienColour,
-            Race = alienRace
+            Planet = alienRace,
+            FavouriteItem = alienItem
         };
     }
 

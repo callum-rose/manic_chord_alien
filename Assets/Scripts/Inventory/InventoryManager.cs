@@ -5,93 +5,94 @@ using Utils;
 
 public class InventoryManager : Singleton<InventoryManager>
 {
-    private List<InventoryItem> m_items;
-
-    private InventoryItemScriptableObject[] m_allItemAssets;
+    private List<InventoryItem> m_ownedItems;
 
     private void Awake()
     {
-        m_allItemAssets = Resources.LoadAll<InventoryItemScriptableObject>("InventoryItemScriptableObjects");
-        
         Load();
     }
 
-    private void Update()
+    private void OnEnable()
     {
-        if (Input.GetKeyDown(KeyCode.I))
-        {
-            AddItem(
-                new InventoryItem
-                {
-                    name = "Banana",
-                    type = InventoryItemType.ITEM0
-                }
-            );
-        }
+        InventoryItemObj.OnPlayerInteract += OnNearItem;
+    }
+
+    private void OnDisable()
+    {
+        InventoryItemObj.OnPlayerInteract -= OnNearItem;
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        InventoryItemObj.OnPlayerInteract -= OnNearItem;
     }
 
     public int GetItemCount()
     {
-        return m_items.Count;
+        return m_ownedItems.Count;
     }
 
-    public List<InventoryItem> GetAllItems()
+    public List<InventoryItem> GetAllOwnedItems()
     {
-        return new List<InventoryItem>(m_items);
+        return new List<InventoryItem>(m_ownedItems);
+    }
+
+    public bool OwnsItem(InventoryItem item)
+    {
+        return m_ownedItems.Exists(i => i == item);
     }
 
     public void AddItem(InventoryItem item)
     {
-        m_items.Add(item);
+        m_ownedItems.Add(item);
 
         Save();
     }
 
     public bool RemoveItem(InventoryItem item)
     {
-        bool success = m_items.Remove(item);
+        bool success = m_ownedItems.Remove(item);
 
         Save();
 
         return success;
     }
 
-    public GameObject GetPrefabForItem(InventoryItem item)
+    private void OnNearItem(InventoryItemObj itemObj)
     {
-        InventoryItemScriptableObject o = m_allItemAssets.FirstOrDefault(i => i.item.type == item.type);
+        AddItem(itemObj.DataObject.item);
 
-        if (o == default)
-        {
-            LogUtil.WriteError("There is no asset for item of type " + item.type);
-            return null;
-        }
+        LogUtil.Write("Got item " + itemObj.DataObject.item);
 
-        return o.prefab;
-    }
-
-    public Sprite GetSpriteForItem(InventoryItem item)
-    {
-        InventoryItemScriptableObject o = m_allItemAssets.FirstOrDefault(i => i.item.type == item.type);
-
-        if (o == default)
-        {
-            LogUtil.WriteError("There is no asset for item of type " + item.type);
-            return null;
-        }
-
-        return o.image;
+        ViewManager.Instance.ShowView(View.INVENTORY);
     }
 
     private void Save()
     {
-        FileUtil.SaveAsJsonToPersistantData("Inventory", m_items);
+        if (m_ownedItems == null)
+            return;
+
+        Inventory inventory = new Inventory(m_ownedItems);
+
+        FileUtil.SaveAsJsonToPersistantData("inventory", inventory);
     }
 
     private void Load()
     {
-        m_items = FileUtil.LoadJsonFromResources<List<InventoryItem>>("Inventory");
+        m_ownedItems = FileUtil.LoadFromPersistantData<Inventory>("inventory").items;
 
-        if (m_items == null)
-            m_items = new List<InventoryItem>();
+        if (m_ownedItems == null)
+            m_ownedItems = new List<InventoryItem>();
+    }
+
+    public struct Inventory
+    {
+        public List<InventoryItem> items;
+
+        public Inventory(List<InventoryItem> items)
+        {
+            this.items = items;
+        }
     }
 }

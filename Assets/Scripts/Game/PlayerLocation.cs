@@ -7,9 +7,10 @@ using System.Linq;
 
 public class PlayerLocation : MonoBehaviour 
 {
+    [SerializeField] Transform playerTransform;
     [SerializeField] LayerMask terrainMask;
 
-    Vector2 Location => transform.position.XZ2XY();
+    Vector2 Location => playerTransform.position.XZ2XY();
 
     public delegate void PlayerLocationEvent(Vector2 position);
     public static event PlayerLocationEvent OnPlayerTargetPosChangeEvent;
@@ -60,7 +61,7 @@ public class PlayerLocation : MonoBehaviour
         Vector3 positionXYZ = position.XY2XZ();
         positionXYZ.y = (terrainYAroundCircle.Count > 0 ? terrainYAroundCircle.Max() : 0) + 0.5f;
 
-        transform.DOMove(positionXYZ, 1f).SetEase(Ease.InOutSine);
+        playerTransform.DOMove(positionXYZ, 1f).SetEase(Ease.InOutSine);
 
         m_prevTargetPosition = position;
     }
