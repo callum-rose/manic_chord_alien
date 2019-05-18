@@ -48,7 +48,7 @@ public struct Alien : IJsonable, IEquatable<Alien>
 
     public override int GetHashCode()
     {
-        return 1118838623 + Id.GetHashCode();
+        return 1118838623 + 100 * Id.GetHashCode();
     }
 
     public static bool operator ==(Alien alien1, Alien alien2)
@@ -65,5 +65,6 @@ public struct Alien : IJsonable, IEquatable<Alien>
 public enum Planet
 {
     EGG = 0, 
-    SLUG = 1
+    SLUG = 1,
+    WHISKERS = 2
 }

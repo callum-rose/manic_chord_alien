@@ -12,18 +12,18 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
 
     private List<AlienObj> m_existingAlienObjs = new List<AlienObj>();
 
-    private List<HexTile> m_shownTiles;
+    //private List<HexTile> m_shownTiles;
 
     private void OnEnable()
     {
         ProceduralAlienGenerator.Instance.OnNewAlien += OnNewAlien;
-        MapManager.Instance.OnTilesShowingUpdate += OnNewHexTilesShown;
+        //MapManager.Instance.OnTilesShowingUpdate += OnNewHexTilesShown;
     }
 
     private void OnDisable()
     {
         ProceduralAlienGenerator.Instance.OnNewAlien -= OnNewAlien;
-        MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
+        //MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
     }
 
     private void OnDestroy()
@@ -31,8 +31,8 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
         if (ProceduralAlienGenerator.Instance != null)
             ProceduralAlienGenerator.Instance.OnNewAlien -= OnNewAlien;
 
-        if (MapManager.Instance != null)
-            MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
+        //if (MapManager.Instance != null)
+        //    MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
     }
 
     public void Init()
@@ -70,7 +70,7 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
 
             shouldNotExistAliens.ForEach(HideAlien);
 
-            yield return new WaitForSeconds(10);
+            yield return new WaitForSeconds(1);
         }
     }
 
@@ -125,10 +125,10 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
         m_allCurrentAliens.Add(alien);
     }
 
-    private void OnNewHexTilesShown(List<HexTile> hexTiles)
-    {
-        m_shownTiles = hexTiles;
-    }
+    //private void OnNewHexTilesShown(List<HexTile> hexTiles)
+    //{
+    //    m_shownTiles = hexTiles;
+    //}
 
     //private void OnDrawGizmos()
     //{

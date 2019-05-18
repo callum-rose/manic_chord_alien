@@ -13,3 +13,8 @@ public class AlienPassThroughData : ViewPassThroughData
     public Alien alien;
     public View viewEnteredFrom;
 }
+
+public class InventoryPassThroughData : ViewPassThroughData
+{
+    public Item item;
+}

@@ -10,6 +10,9 @@ public class GameUIManager : MonoBehaviour {
 
     [SerializeField] Animator animator;
 
+    public delegate void GameUIEvent(View view);
+    public static event GameUIEvent OnViewButton;
+
     private void Awake()
     {
         playOrHomeButton.OnClick += GoGameOrHome;
@@ -39,16 +42,16 @@ public class GameUIManager : MonoBehaviour {
 
     private void GoGameOrHome()
     {
-        ViewManager.Instance.ShowView(View.INVENTORY);
+        OnViewButton?.Invoke(View.INVENTORY);
     }
 
     private void GoToStatsView()
     {
-        ViewManager.Instance.ShowView(View.FRIENDS);
+        OnViewButton?.Invoke(View.FRIENDS);
     }
 
     private void GoToScheduleView()
     {
-        ViewManager.Instance.ShowView(View.SCHEDULE);
+        OnViewButton?.Invoke(View.SCHEDULE);
     }
 }

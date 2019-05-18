@@ -31,6 +31,9 @@ public class AlienPositionManager : Singleton<AlienPositionManager>
 
     public HexTile GetProceeduralHexTileForAlien(Alien alien)
     {
+        if (m_spawnableTiles == null || m_spawnableTiles.Count == 0)
+            return default;
+
         int seed = alien.GetHashCode();
         UnityEngine.Random.InitState(seed);
 

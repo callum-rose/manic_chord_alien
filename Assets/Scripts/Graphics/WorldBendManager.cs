@@ -6,7 +6,7 @@ using VacuumShaders.CurvedWorld;
 [RequireComponent(typeof(CurvedWorld_Controller))]
 public class WorldBendManager : Singleton<WorldBendManager> 
 {
-    [SerializeField] Transform mainCam;
+    [SerializeField] Transform mainCamTransform;
     [SerializeField] Transform playerTransform;
 
     private CurvedWorld_Controller m_curvedWorldController;
@@ -29,7 +29,8 @@ public class WorldBendManager : Singleton<WorldBendManager>
     protected override void OnDestroy()
     {
         base.OnDestroy();
-        GameStateManager.Instance.OnStateChange -= OnGameStateChange;
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.OnStateChange -= OnGameStateChange;
     }
 
     private void OnGameStateChange(GameState state)
@@ -38,7 +39,13 @@ public class WorldBendManager : Singleton<WorldBendManager>
         {
             case GameState.PRE_GAME:
                 m_curvedWorldController.curvatureSize = 40;
-                m_curvedWorldController.pivotPoint = mainCam;
+                m_curvedWorldController.pivotPoint = mainCamTransform;
+                break;
+
+            case GameState.MET_ALIEN:
+            case GameState.VIEWING_ALIEN:
+            case GameState.VIEWING_FRIENDS:
+                m_curvedWorldController.curvatureSize = 0;
                 break;
 
             case GameState.MAIN:

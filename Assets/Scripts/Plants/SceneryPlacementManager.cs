@@ -97,12 +97,12 @@ public class SceneryPlacementManager : MonoBehaviour, IInitialisable
             Quaternion randRotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
 
             Random.InitState(seed + 3);
-            Vector3 randScale = Random.Range(0.8f, 1.2f) * Vector3.one;
+            float randScale = Random.Range(0.8f, 1.2f);
 
             GameObject plantObj = Instantiate(sceneryPrefab, h.SceneryContainer);
             plantObj.transform.localPosition = pos;
             plantObj.transform.rotation = randRotation;
-            plantObj.transform.localScale = randScale;
+            plantObj.transform.localScale *= randScale;
         }
     }
 

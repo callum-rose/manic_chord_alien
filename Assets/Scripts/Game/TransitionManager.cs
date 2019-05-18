@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
+using System;
 
 public class TransitionManager : Singleton<TransitionManager>
 {
@@ -19,29 +20,34 @@ public class TransitionManager : Singleton<TransitionManager>
         DontDestroyOnLoad(transitionCanvasObj);
     }
 
-    public void Go()
+    public void Go(Action midPointAction = null)
     {
         if (m_gradients.Length == 0)
             return;
 
-        transitionGradient.sprite = m_gradients[Random.Range(0, m_gradients.Length)];
+        transitionGradient.sprite = m_gradients[UnityEngine.Random.Range(0, m_gradients.Length)];
 
         StopAllCoroutines();
-        StartCoroutine(AnimateRoutine());
+        StartCoroutine(AnimateRoutine(midPointAction));
     }
 
-    private IEnumerator AnimateRoutine()
+    private IEnumerator AnimateRoutine(Action midPointAction)
     {
+        gradientMat.DOKill();
+
         gradientMat.SetFloat("_Value", 0);
         gradientMat.SetInt("_Invert", 1);
 
-        yield return gradientMat.DOFloat(1, "_Value", 0.6f).SetEase(Ease.Linear);
+        gradientMat.DOFloat(1, "_Value", 0.5f).SetEase(Ease.Linear);
+        yield return new WaitForSeconds(0.5f);
+
+        midPointAction?.Invoke();
 
         gradientMat.SetFloat("_Value", 0);
         gradientMat.SetInt("_Invert", 0);
 
         yield return new WaitForSeconds(0.25f);
 
-        yield return gradientMat.DOFloat(1, "_Value", 0.6f).SetEase(Ease.Linear);
+        yield return gradientMat.DOFloat(1, "_Value", 0.5f).SetEase(Ease.Linear);
     }
 }

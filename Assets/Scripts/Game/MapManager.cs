@@ -19,7 +19,7 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public delegate void HexTilesEvent(List<HexTile> hexTiles);
     public event HexTilesEvent OnAllSpawnableTiles;
-    public event HexTilesEvent OnTilesShowingUpdate;
+    //public event HexTilesEvent OnTilesShowingUpdate;
 
     private Transform m_mapContainerTrans;
 
@@ -73,17 +73,44 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public void ShowTerrainInBounds(CenterIntRect rect)
     {
+        // split this process over multiple frames
+        StartCoroutine(ShowTerrainInBoundsRoutine(rect));
+    }
+
+    private IEnumerator ShowTerrainInBoundsRoutine(CenterIntRect rect)
+    {
+        // num loops allowed per frame
+        const int perFrameLoopLimit = 5000;
+        int loopsThisFrame = 0;
+        int numFramesUsed = 0;
+
         List<HexTileObj> newHexTiles = new List<HexTileObj>();
-        List<HexTileObj> pooledHexTiles = new List<HexTileObj>();
+        List<HexTileObj> removedHexTiles = new List<HexTileObj>();
 
         List<HexTile> currentTiles = new List<HexTile>();
 
         int width = m_mapData.GridWidth;
         int height = m_mapData.GridHeight;
+        HexTileObj hexTileObj;
         for (int row = 0; row < height; row++)
         {
             for (int col = 0; col < width; col++)
             {
+                if (loopsThisFrame >= perFrameLoopLimit)
+                {
+                    // if frame limit exceeded then wait until next frame before continuing
+                    // send data that has been collected already to space out messages
+                    SendChangedHexTilesThenClear(ref newHexTiles, ref removedHexTiles);
+
+                    yield return null;
+
+                    numFramesUsed++;
+                    // reset
+                    loopsThisFrame = 0;
+                }
+
+                loopsThisFrame++;
+
                 if (m_mapData.Tiles[width * row + col].type == TileType.VOID)
                     continue;
 
@@ -92,10 +119,10 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                     if (m_mapData.Tiles[width * row + col].Exists)
                     {
                         // outside bounds
-                        HexTileObj usedHexTileObj = m_mapData.Tiles[width * row + col].RemoveObj();
-                        m_hexTilePool.Enpool(usedHexTileObj);
+                        hexTileObj = m_mapData.Tiles[width * row + col].RemoveObj();
+                        m_hexTilePool.Enpool(hexTileObj);
 
-                        pooledHexTiles.Add(usedHexTileObj);
+                        removedHexTiles.Add(hexTileObj);
                     }
                     continue;
                 }
@@ -107,23 +134,36 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                     continue;
 
                 // get new tile
-                HexTileObj newTile = m_hexTilePool.Depool();
-                newTile.Setup(m_mapData.Tiles[width * row + col]);
+                hexTileObj = m_hexTilePool.Depool();
+                hexTileObj.Setup(m_mapData.Tiles[width * row + col]);
 
-                PlaceTileAt(newTile, col, row);
-                m_mapData.Tiles[width * row + col].SetObj(newTile);
+                PlaceTileAt(hexTileObj, col, row);
+                m_mapData.Tiles[width * row + col].SetObj(hexTileObj);
 
-                newHexTiles.Add(newTile);
+                newHexTiles.Add(hexTileObj);
             }
         }
 
-        OnTilesShowingUpdate?.Invoke(currentTiles);
+        //OnTilesShowingUpdate?.Invoke(currentTiles);
 
-        if (newHexTiles.Count > 0)
-            OnNewHexTiles?.Invoke(newHexTiles);
+        SendChangedHexTilesThenClear(ref newHexTiles, ref removedHexTiles);
 
-        if (pooledHexTiles.Count > 0)
-            OnPooledHexTiles?.Invoke(pooledHexTiles);
+        //LogUtil.Write(string.Format("Used {0} frames", numFramesUsed));
+    }
+
+    private void SendChangedHexTilesThenClear(ref List<HexTileObj> newTiles, ref List<HexTileObj> removedTiles)
+    {
+        if (newTiles.Count > 0)
+        {
+            OnNewHexTiles?.Invoke(newTiles);
+            newTiles.Clear();
+        }
+
+        if (removedTiles.Count > 0)
+        {
+            OnPooledHexTiles?.Invoke(removedTiles);
+            removedTiles.Clear();
+        }
     }
 
     public bool GetHeightAt(Vector2 pos, out float y)

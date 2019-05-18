@@ -20,7 +20,8 @@ public class GameCameraManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        GameStateManager.Instance.OnStateChange -= OnGameStateChange;
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.OnStateChange -= OnGameStateChange;
     }
 
     private void OnGameStateChange(GameState state)

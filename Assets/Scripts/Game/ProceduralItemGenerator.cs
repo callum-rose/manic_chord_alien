@@ -13,10 +13,10 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
 
     private DateTime m_eventStartTime;
 
-    private readonly float m_generateItemEveryXMins = 5;
+    private readonly int m_generateItemEveryXSeconds = 30;
     private readonly TimeSpan m_itemLifeSpan = new TimeSpan(2, 0, 0);
 
-    private readonly InventoryItem[] m_allItems = (InventoryItem[])Enum.GetValues(typeof(InventoryItem));
+    private static readonly InventoryItem[] m_allItems = (InventoryItem[])Enum.GetValues(typeof(InventoryItem));
 
     private int m_lastId;
 
@@ -24,19 +24,20 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
     {
         m_eventStartTime = ScheduleManager.Instance.GetScheduledEvents().Min(e => e.StartTime).AddDays(-1);
 
-        float itemsOverLastLifeSpan = (float)m_itemLifeSpan.TotalMinutes / m_generateItemEveryXMins;
+        float itemsOverLastLifeSpan = (float)m_itemLifeSpan.TotalSeconds / m_generateItemEveryXSeconds;
 
         DateTime now = DateTime.Now;
         for (int i = 0; i <= itemsOverLastLifeSpan; i++)
         {
-            TimeSpan backSpan = new TimeSpan(0, Mathf.FloorToInt(m_generateItemEveryXMins * i), 0);
+            TimeSpan backSpan = new TimeSpan(0, 0, Mathf.FloorToInt(m_generateItemEveryXSeconds * i));
             DateTime backTime = now - backSpan;
 
             if (backTime < m_eventStartTime)
                 break;
 
-            Item newItem = Generate(backTime);
-            print(newItem);
+            int id = GetId(backTime);
+            Item newItem = GenerateFromId(id);
+            //print(newItem);
 
             OnNewItem?.Invoke(newItem);
         }
@@ -44,6 +45,23 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
         m_lastId = GetId(now);
 
         StartCoroutine(GenerateItemRoutine());
+    }
+
+    public Item GenerateFromTime(DateTime time)
+    {
+        int id = GetId(time);
+        return GenerateFromId(id);
+    }
+
+    public Item GenerateFromId(int id)
+    {
+        return new Item
+        {
+            Id = id,
+            item = m_allItems[id % m_allItems.Length],
+            AppearTime = GetTimeFromId(id),
+            DisappearTime = GetTimeFromId(id) + m_itemLifeSpan
+        };
     }
 
     private IEnumerator GenerateItemRoutine()
@@ -55,9 +73,10 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
             if (newId > m_lastId)
             {
                 // is time for next id
-                Item newItem = Generate(now);
+                int id = GetId(now);
+                Item newItem = GenerateFromId(id);
 
-                print(newItem);
+                //print(newItem);
 
                 OnNewItem?.Invoke(newItem);
 
@@ -68,25 +87,15 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
         }
     }
 
-    private Item Generate(DateTime time)
-    {
-        int itemId = GetId(time);
-
-        return new Item
-        {
-            Id = itemId,
-            item = m_allItems[itemId % m_allItems.Length]
-        };
-    }
-
     private int GetId(DateTime time)
     {
         TimeSpan timeSinceEventStart = time - m_eventStartTime;
+        return Mathf.FloorToInt((float)timeSinceEventStart.TotalSeconds / m_generateItemEveryXSeconds);
+    }
 
-        float minutesSinceStart = (float)timeSinceEventStart.TotalMinutes;
-
-        // the ID of the alien essentially
-        // base all the alien data off this
-        return Mathf.FloorToInt(minutesSinceStart / m_generateItemEveryXMins);
+    private DateTime GetTimeFromId(int id)
+    {
+        int secondsSinceStart = id * (int)m_generateItemEveryXSeconds;
+        return m_eventStartTime + new TimeSpan(0, 0, secondsSinceStart);
     }
 }

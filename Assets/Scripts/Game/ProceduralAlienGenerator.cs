@@ -30,7 +30,7 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
 
     private DateTime m_eventStartTime;
 
-    private readonly float m_generateAlienEveryXMins = 5;
+    private readonly float m_generateAlienEveryXSeconds = 30;
     private readonly TimeSpan m_alienLifeSpan = new TimeSpan(2, 0, 0);
 
     private int m_lastId;
@@ -39,19 +39,20 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
     {
         m_eventStartTime = ScheduleManager.Instance.GetScheduledEvents().Min(e => e.StartTime).AddDays(-1);
 
-        float aliensOverLastLifeSpan = (float)m_alienLifeSpan.TotalMinutes / m_generateAlienEveryXMins;
+        float aliensOverLastLifeSpan = (float)m_alienLifeSpan.TotalSeconds / m_generateAlienEveryXSeconds;
 
         DateTime now = DateTime.Now;
         for (int i = 0; i <= aliensOverLastLifeSpan; i++)
         {
-            TimeSpan backSpan = new TimeSpan(0, Mathf.FloorToInt(m_generateAlienEveryXMins * i), 0);
+            TimeSpan backSpan = new TimeSpan(0, 0, Mathf.FloorToInt(m_generateAlienEveryXSeconds * i));
             DateTime backTime = now - backSpan;
 
             if (backTime < m_eventStartTime)
                 break;
 
-            Alien newAlien = Generate(backTime);
-            print(newAlien);
+            int alienId = GetId(backTime);
+            Alien newAlien = Generate(alienId);
+            //print(newAlien);
 
             OnNewAlien?.Invoke(newAlien);
         }
@@ -70,7 +71,8 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
             if (newId > m_lastId)
             {
                 // is time for next id
-                Alien newAlien = Generate(now);
+                int alienId = GetId(now);
+                Alien newAlien = Generate(alienId);
 
                 print(newAlien);
 
@@ -83,25 +85,23 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
         }
     }
 
-    private Alien Generate(DateTime time)
+    private Alien Generate(int id)
     {
-        int alienId = GetId(time);
-
-        string alienName = m_alienNamesList[alienId % m_alienNamesList.Count];
-        Color alienColour = new HSBColor((float)alienId / 10 - alienId / 10, 0.8f, 1).ToColor();
+        string alienName = m_alienNamesList[id % m_alienNamesList.Count];
+        Color alienColour = new HSBColor((float)id / 10 - id / 10, 0.8f, 1).ToColor();
 
         Planet[] races = (Planet[])Enum.GetValues(typeof(Planet));
-        Planet alienRace = races[alienId % races.Length];
+        Planet alienRace = races[id % races.Length];
 
         InventoryItem[] items = (InventoryItem[])Enum.GetValues(typeof(InventoryItem));
-        InventoryItem alienItem = items[alienId % items.Length];
+        InventoryItem alienItem = items[id % items.Length];
 
         return new Alien
         {
-            Id = alienId,
+            Id = id,
             Name = alienName,
-            AppearTime = time,
-            DisappearTime = time + m_alienLifeSpan,
+            AppearTime = GetTimeFromId(id),
+            DisappearTime = GetTimeFromId(id) + m_alienLifeSpan,
             Colour = alienColour,
             Planet = alienRace,
             FavouriteItem = alienItem
@@ -112,10 +112,14 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
     {
         TimeSpan timeSinceEventStart = time - m_eventStartTime;
 
-        float minutesSinceStart = (float)timeSinceEventStart.TotalMinutes;
-
         // the ID of the alien essentially
         // base all the alien data off this
-        return Mathf.FloorToInt(minutesSinceStart / m_generateAlienEveryXMins);
+        return Mathf.FloorToInt((float)timeSinceEventStart.TotalSeconds / m_generateAlienEveryXSeconds);
+    }
+
+    private DateTime GetTimeFromId(int id)
+    {
+        int secondsSinceStart = id * (int)m_generateAlienEveryXSeconds;
+        return m_eventStartTime + new TimeSpan(0, 0, secondsSinceStart);
     }
 }

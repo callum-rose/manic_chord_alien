@@ -22,6 +22,8 @@ namespace Utils
             MethodBase callerMethod = stackFrame.GetMethod();
             Type callingClass = callerMethod.ReflectedType;
 
+            UnityEngine.Debug.Log(message);
+
             StringBuilder messageSB = new StringBuilder();
             messageSB.Append("[");
             messageSB.Append(TimeUtil.GetNiceDateFormat(DateTime.Now));
@@ -34,8 +36,6 @@ namespace Utils
             messageSB.Append(".");
             messageSB.Append(callerMethod.Name);
             messageSB.Append("()");
-
-            UnityEngine.Debug.Log(messageSB.ToString());
 
             if (withStackTrace)
             {

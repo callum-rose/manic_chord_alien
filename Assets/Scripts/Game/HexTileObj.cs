@@ -48,5 +48,6 @@ public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
         DataObject = null;
 
         sceneryContainer.DestroyAllChildren();
+        alienContainer.DestroyAllChildren();
     }
 }

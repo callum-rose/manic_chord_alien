@@ -31,6 +31,9 @@ public class ItemPositionManager : Singleton<ItemPositionManager>
 
     public HexTile GetProceeduralHexTileForItem(Item item)
     {
+        if (m_spawnableTiles == null || m_spawnableTiles.Count == 0)
+            return default;
+
         int seed = item.GetHashCode();
         UnityEngine.Random.InitState(seed);
 

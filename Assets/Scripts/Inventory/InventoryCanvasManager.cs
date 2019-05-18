@@ -22,12 +22,12 @@ public class InventoryCanvasManager : MonoBehaviour
             return;
         }
 
-        List<InventoryItem> items = InventoryManager.Instance.GetAllOwnedItems();
+        List<Item> items = InventoryManager.Instance.GetAllOwnedItems();
         
-        foreach (InventoryItem i in items)
+        foreach (Item i in items)
         {
             InventoryItemCard newCard = Instantiate(itemCardPrefab, itemsContainer);
-            InventoryItemAsset asset = ItemObjectManager.Instance.GetAssetForItem(i);
+            InventoryItemAsset asset = ItemObjectManager.Instance.GetAssetForItem(i.item);
             newCard.Setup(asset);
         }
     }

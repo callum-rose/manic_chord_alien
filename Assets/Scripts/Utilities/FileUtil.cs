@@ -137,7 +137,7 @@ namespace Utils
                 return;
             }
 
-            LogUtil.Write("Saved data to " + directory + filename);
+            LogUtil.Write("Saved data to " + directory + "/" + filename);
         }
 
         // ********************************

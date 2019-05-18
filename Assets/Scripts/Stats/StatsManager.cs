@@ -26,16 +26,18 @@ public class StatsManager : Singleton<StatsManager>
 
     private readonly Dictionary<PointsEvent, int> m_event2PointsDict = new Dictionary<PointsEvent, int>
     {
-        { PointsEvent.MET_ALIEN, 100 }
+        { PointsEvent.MET_ALIEN, 100 },
+        { PointsEvent.GOT_ITEM, 50 }
     };
 
     private readonly List<Level> m_levels = new List<Level>
     {
-        new Level { Name = "NONE", Points = 0 },
-        new Level { Name = "Level 1", Points = 100 },
-        new Level { Name = "Level 2", Points = 300 },
-        new Level { Name = "Level 3", Points = 700 },
-        new Level { Name = "Level 4", Points = 1200 },
+        new Level { Name = "Amateur UFOlogist", Points = 0 },
+        new Level { Name = "Martian Enthusiast", Points = 100 },
+        new Level { Name = "Alien Authority", Points = 300 },
+        new Level { Name = "‘Out Of This World’ Whizz-Kid", Points = 700 },
+        new Level { Name = "Space Specialist", Points = 1200 },
+        new Level { Name = "Extraterrestrial Expert", Points = 1800 }
     }.OrderBy(l => l.Points).ToList();
 
     public Level CurrentLevel => m_levels.LastOrDefault(l => l.Points <= TotalPoints);
@@ -58,11 +60,13 @@ public class StatsManager : Singleton<StatsManager>
     private void OnEnable()
     {
         AlienMeetManager.OnMetAlien += OnMetAlien;
+        InventoryManager.OnGotItem += OnGotItem;
     }
 
     private void OnDisable()
     {
         AlienMeetManager.OnMetAlien -= OnMetAlien;
+        InventoryManager.OnGotItem -= OnGotItem;
     }
 
     protected override void OnDestroy()
@@ -70,11 +74,17 @@ public class StatsManager : Singleton<StatsManager>
         base.OnDestroy();
 
         AlienMeetManager.OnMetAlien -= OnMetAlien;
+        InventoryManager.OnGotItem -= OnGotItem;
     }
 
     private void OnMetAlien(Alien alien)
     {
         OnPointsEvent(PointsEvent.MET_ALIEN);
+    }
+
+    private void OnGotItem(Item item)
+    {
+        OnPointsEvent(PointsEvent.GOT_ITEM);
     }
 
     private void OnPointsEvent(PointsEvent e)
@@ -136,5 +146,5 @@ public struct Level : IEquatable<Level>
 
 public enum PointsEvent
 {
-    MET_ALIEN
+    MET_ALIEN, GOT_ITEM
 }

@@ -7,7 +7,7 @@ using System.Linq;
 public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
     public delegate void MetAlienEvent(Alien alien);
-    public static MetAlienEvent OnMetAlien;
+    public static event MetAlienEvent OnMetAlien;
 
     private const string m_aliensMetFileName = "aliens_met";
 
@@ -62,11 +62,11 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
         LogUtil.Write("Met " + alienObj.DataObject);
 
-        AlienPassThroughData data = new AlienPassThroughData
-        {
-            alien = alienObj.DataObject
-        };
-        ViewManager.Instance.ShowView(View.ALIEN, data);
+        //AlienPassThroughData data = new AlienPassThroughData
+        //{
+        //    alien = alienObj.DataObject
+        //};
+        //ViewManager.Instance.ShowView(View.ALIEN, data);
     }
 
     private bool HasMetAlien(Alien alien)

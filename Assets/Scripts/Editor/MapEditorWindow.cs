@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEngine;
 using Utils;
 using UnityEngine.EventSystems;
+using CustomExtensions;
 
 class MapEditorWindow : EditorWindow
 {
@@ -14,15 +15,17 @@ class MapEditorWindow : EditorWindow
 
     private MapData mapData;
 
-    private float cellScale = 1;
+    private float cellScale = 0.5f;
 
-    private const float cellSpacing = 5;
+    private float cellSpacing = 3;
 
     private Texture2D hexTex;
+    private Texture2D realMapTex;
     private Material hexMaterial;
 
     private Vector2 scrollPos;
     private Vector2 lastMousePos;
+    private Rect bgMapUV = new Rect(0.192f, 0.02f, 0.47f, 0.96f);
 
     private EditorState state = EditorState.TYPE_SET;
 
@@ -36,12 +39,12 @@ class MapEditorWindow : EditorWindow
     private readonly Vector2Int[,] hexNeighbours = new Vector2Int[,]
     {
         {
-            new Vector2Int(+1,  1), new Vector2Int(+1, 0), new Vector2Int( 0, -1),
-            new Vector2Int(-1,  0), new Vector2Int( -1, +1), new Vector2Int(0, +1)
-        },
-        {
             new Vector2Int(+1, 0), new Vector2Int(1, -1), new Vector2Int(0, -1),
             new Vector2Int(-1, -1), new Vector2Int(-1, 0), new Vector2Int(0, +1)
+        },
+        {
+            new Vector2Int(+1,  1), new Vector2Int(+1, 0), new Vector2Int( 0, -1),
+            new Vector2Int(-1,  0), new Vector2Int( -1, +1), new Vector2Int(0, +1)
         }
     };
 
@@ -67,8 +70,9 @@ class MapEditorWindow : EditorWindow
     {
         mapData = Utils.FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
 
-        hexTex = Resources.LoadAll<Texture2D>("Editor")[0];
-        hexMaterial = Resources.LoadAll<Material>("Editor")[0];
+        hexTex = EditorGUIUtility.Load("hex.png") as Texture2D;
+        realMapTex = EditorGUIUtility.Load("hyde_park_map.jpg") as Texture2D;
+        hexMaterial = EditorGUIUtility.Load("HexMat.mat") as Material;
     }
 
     private void OnGUI()
@@ -82,20 +86,27 @@ class MapEditorWindow : EditorWindow
 
         GUILayout.BeginHorizontal();
 
-        GUILayout.Label("Map Scale");
-        cellScale = GUILayout.HorizontalSlider(cellScale, 0.01f, 2);
+        GUIStyle style = new GUIStyle();
+        style.alignment = TextAnchor.MiddleRight;
+
+        GUILayout.Label("Map Scale", style, GUILayout.Width(100));
+        cellScale = GUILayout.HorizontalSlider(cellScale, 0.01f, 1, GUILayout.MinWidth(200));
+
+        GUILayout.Label("Spacing", style, GUILayout.Width(100));
+        cellSpacing = GUILayout.HorizontalSlider(cellSpacing, 0, 40, GUILayout.MinWidth(200));
 
         GUILayout.Space(50);
 
-        GUIStyle style = new GUIStyle();
-        style.alignment = TextAnchor.MiddleRight;
-        GUILayout.Label("Mode:", style);
+        GUILayout.Label("Mode:", style, GUILayout.Width(100));
         GUI.backgroundColor = state == EditorState.TYPE_SET ? Color.blue : defaultUICol;
         if (GUILayout.Button("Set Tile Types"))
             state = EditorState.TYPE_SET;
         GUI.backgroundColor = state == EditorState.SPAWN_SET ? Color.blue : defaultUICol;
         if (GUILayout.Button("Set spawn areas"))
             state = EditorState.SPAWN_SET;
+        GUI.backgroundColor = state == EditorState.BG_MAP_SET ? Color.blue : defaultUICol;
+        if (GUILayout.Button("Set bg map"))
+            state = EditorState.BG_MAP_SET;
         GUI.backgroundColor = defaultUICol;
         GUILayout.EndHorizontal();
 
@@ -137,6 +148,14 @@ class MapEditorWindow : EditorWindow
             showTypeWithSpawn = GUILayout.Toggle(showTypeWithSpawn, "Show tile types");
             GUILayout.EndHorizontal();
         }
+        else if (state == EditorState.BG_MAP_SET)
+        {
+            GUILayout.BeginHorizontal();
+
+            bgMapUV = EditorGUILayout.RectField(bgMapUV);
+
+            GUILayout.EndHorizontal();
+        }
 
         GUILayout.BeginHorizontal();
         GUILayout.Label("Tile set brush", GUILayout.ExpandWidth(true));
@@ -172,15 +191,22 @@ class MapEditorWindow : EditorWindow
 
         // hexes
 
-        Rect lowestHexRect = GetRectForHex(0, 0);
-        Rect largestHexRect = GetRectForHex(mapData.GridWidth, mapData.GridHeight);
+        Rect lowestHexRect = GetRectForHex(0, mapData.GridHeight);
+        Rect largestHexRect = GetRectForHex(mapData.GridWidth, 0);
 
         float scrollWidth = largestHexRect.xMax - lowestHexRect.xMin;
         float scrollHeight = largestHexRect.yMax - lowestHexRect.yMin;
     
         scrollPos = GUI.BeginScrollView(new Rect(0, 100, position.width, position.height - 100), scrollPos, new Rect(0, 0, scrollWidth, scrollHeight));
 
-        for (int row = 0; row < mapData.GridHeight; row++)
+        // draw bg image
+        GUI.DrawTextureWithTexCoords(
+            new Rect(0, 0, scrollWidth, scrollHeight),
+            realMapTex,
+            bgMapUV
+        );
+
+        for (int row = mapData.GridHeight - 1; row >= 0; row--)
         {
             for (int col = 0; col < mapData.GridWidth; col++)
             {
@@ -274,22 +300,22 @@ class MapEditorWindow : EditorWindow
     {
         return new Rect(
             col * (hexTex.width * 0.866f + cellSpacing) * cellScale, 
-            ((row + (col % 2 == 0 ? 0.5f : 0))) * (hexTex.height + cellSpacing + 3) * cellScale, 
-            (hexTex.width + cellSpacing) * cellScale, 
-            (hexTex.height + cellSpacing) * cellScale
+            (((mapData.GridHeight - 1 - row) + (col % 2 == 0 ? 0.5f : 0))) * (hexTex.height + cellSpacing + 3) * cellScale, 
+            (hexTex.width) * cellScale, 
+            (hexTex.height) * cellScale
         );
     }
 
     private Vector2Int GetHexFromPos(Vector2 position)
     {
         int col = Mathf.FloorToInt(position.x / ((hexTex.width * 0.866f + cellSpacing) * cellScale));
-        int row = Mathf.FloorToInt(position.y / ((hexTex.height + cellSpacing + 3) * cellScale) - (col % 2 == 0 ? 0.5f : 0));
+        int row = mapData.GridHeight - 1 - Mathf.FloorToInt(position.y / ((hexTex.height + cellSpacing + 3) * cellScale) - (col % 2 == 0 ? 0.5f : 0));
 
         return new Vector2Int(col, row);
     }
 
     private enum EditorState
     {
-        TYPE_SET, SPAWN_SET 
+        TYPE_SET, SPAWN_SET, BG_MAP_SET
     }
 }

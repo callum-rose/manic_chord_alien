@@ -15,9 +15,9 @@ public class AlienObjectManager : Singleton<AlienObjectManager>
         // remove potential duplicate race entries
         // then put into a dictionary for fast lookup
         race2PrefabDict = aliens
-            .GroupBy(a => a.race)
+            .GroupBy(a => a.planet)
             .Select(g => g.First())
-            .ToDictionary(a => a.race, a => a.alienPrefab);
+            .ToDictionary(a => a.planet, a => a.alienPrefab);
     }
 
     public AlienObj CreateAlienGameObject(Alien alien)

@@ -25,7 +25,7 @@ public class AlienViewCanvasManager : MonoBehaviour, IDataObject<Alien>
         planetText.text = "Planet - " + DataObject.Planet.ToString().ToUpper();
         itemText.text = "Favourite Thing - " + DataObject.FavouriteItem.ToString().ToUpper();
 
-        if (InventoryManager.Instance.OwnsItem(DataObject.FavouriteItem))
+        if (InventoryManager.Instance.OwnsItemNonExact(DataObject.FavouriteItem))
         {
             giveItemButton.gameObject.SetActive(true);
             giveItemButton.Text = string.Format("Give {0} a{1} {2}",

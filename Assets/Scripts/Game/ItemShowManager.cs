@@ -12,18 +12,18 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
 
     private List<InventoryItemObj> m_existingItemObjs = new List<InventoryItemObj>();
 
-    private List<HexTile> m_shownTiles;
+    //private List<HexTile> m_shownTiles;
 
     private void OnEnable()
     {
         ProceduralItemGenerator.Instance.OnNewItem += OnNewItem;
-        MapManager.Instance.OnTilesShowingUpdate += OnNewHexTilesShown;
+        //MapManager.Instance.OnTilesShowingUpdate += OnNewHexTilesShown;
     }
 
     private void OnDisable()
     {
         ProceduralItemGenerator.Instance.OnNewItem -= OnNewItem;
-        MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
+        //MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
     }
 
     private void OnDestroy()
@@ -31,8 +31,8 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
         if (ProceduralItemGenerator.Instance != null)
             ProceduralItemGenerator.Instance.OnNewItem -= OnNewItem;
 
-        if (MapManager.Instance != null)
-            MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
+        //if (MapManager.Instance != null)
+        //    MapManager.Instance.OnTilesShowingUpdate -= OnNewHexTilesShown;
     }
 
     public void Init()
@@ -45,6 +45,11 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
     {
         while (true)
         {
+            // filter out items that have already been collected
+            m_allCurrentItems = m_allCurrentItems
+                .Where(i => !InventoryManager.Instance.OwnsItemExact(i))
+                .ToList();
+
             // check if items should be on map
             foreach (Item item in m_allCurrentItems)
             {
@@ -70,7 +75,7 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
 
             shouldNotExistItems.ForEach(HideItem);
 
-            yield return new WaitForSeconds(10);
+            yield return new WaitForSeconds(1);
         }
     }
 
@@ -125,10 +130,10 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
         m_allCurrentItems.Add(item);
     }
 
-    private void OnNewHexTilesShown(List<HexTile> hexTiles)
-    {
-        m_shownTiles = hexTiles;
-    }
+    //private void OnNewHexTilesShown(List<HexTile> hexTiles)
+    //{
+    //    m_shownTiles = hexTiles;
+    //}
 
     //private void OnDrawGizmos()
     //{

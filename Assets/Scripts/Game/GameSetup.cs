@@ -10,10 +10,11 @@ public class GameSetup : SceneSetup {
     [Header("IInitialisables")]
     [SerializeField] MapManager mapManager;
     [SerializeField] MapBoundsController mapBoundsController;
-    [SerializeField] AlienShowManager alienShowManager;
+    [SerializeField] InventoryManager inventoryManager;
     [SerializeField] ProceduralAlienGenerator alienGenerator;
-    [SerializeField] ItemShowManager itemShowManager;
+    [SerializeField] AlienShowManager alienShowManager;
     [SerializeField] ProceduralItemGenerator itemGenerator;
+    [SerializeField] ItemShowManager itemShowManager;
     [SerializeField] SceneryPlacementManager sceneryPlacementManager;
 
     public override void Init(ViewPassThroughData data = null)
@@ -26,6 +27,7 @@ public class GameSetup : SceneSetup {
         (alienGenerator as IInitialisable).Init();
         (itemShowManager as IInitialisable).Init();
         (itemGenerator as IInitialisable).Init();
+        (inventoryManager as IInitialisable).Init();
         (sceneryPlacementManager as IInitialisable).Init();
 
         NotificationsManager.Instance.Init();

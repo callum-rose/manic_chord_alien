@@ -17,7 +17,7 @@ public class ProceduralSceneryFactory : Singleton<ProceduralSceneryFactory>
         m_allBigRockPrefabs = Resources.LoadAll<GameObject>("Prefabs/Game/World/Scenery/BigRocks");
 
         m_allSmallPlantPrefabs = Resources.LoadAll<GameObject>("Prefabs/Game/World/Scenery/SmallPlants");
-        m_allBigPlantPrefabs = Resources.LoadAll<GameObject>("Prefabs/Game/World/Scenery/SmallPlants");
+        m_allBigPlantPrefabs = Resources.LoadAll<GameObject>("Prefabs/Game/World/Scenery/BigPlants");
     }
 
     public GameObject GetBigProceduralPlantPrefab(int seed)

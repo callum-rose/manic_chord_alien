@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Utils;
 
-public class InventoryManager : Singleton<InventoryManager>
+public class InventoryManager : Singleton<InventoryManager>, IInitialisable
 {
-    private List<InventoryItem> m_ownedItems;
+    public delegate void InventoryEvent(Item item);
+    public static event InventoryEvent OnGotItem;
 
-    private void Awake()
+    private List<Item> m_ownedItems;
+
+    public void Init()
     {
         Load();
     }
@@ -33,24 +36,29 @@ public class InventoryManager : Singleton<InventoryManager>
         return m_ownedItems.Count;
     }
 
-    public List<InventoryItem> GetAllOwnedItems()
+    public List<Item> GetAllOwnedItems()
     {
-        return new List<InventoryItem>(m_ownedItems);
+        return new List<Item>(m_ownedItems);
     }
 
-    public bool OwnsItem(InventoryItem item)
+    public bool OwnsItemNonExact(InventoryItem item)
+    {
+        return m_ownedItems.Exists(i => i.item == item);
+    }
+
+    public bool OwnsItemExact(Item item)
     {
         return m_ownedItems.Exists(i => i == item);
     }
 
-    public void AddItem(InventoryItem item)
+    public void AddItem(Item item)
     {
         m_ownedItems.Add(item);
 
         Save();
     }
 
-    public bool RemoveItem(InventoryItem item)
+    public bool RemoveItem(Item item)
     {
         bool success = m_ownedItems.Remove(item);
 
@@ -61,11 +69,11 @@ public class InventoryManager : Singleton<InventoryManager>
 
     private void OnNearItem(InventoryItemObj itemObj)
     {
-        AddItem(itemObj.DataObject.item);
+        AddItem(itemObj.DataObject);
 
         LogUtil.Write("Got item " + itemObj.DataObject.item);
 
-        ViewManager.Instance.ShowView(View.INVENTORY);
+        OnGotItem?.Invoke(itemObj.DataObject);
     }
 
     private void Save()
@@ -73,26 +81,28 @@ public class InventoryManager : Singleton<InventoryManager>
         if (m_ownedItems == null)
             return;
 
-        Inventory inventory = new Inventory(m_ownedItems);
+        Inventory inventory = new Inventory(m_ownedItems.Select(i => i.Id).ToList());
 
         FileUtil.SaveAsJsonToPersistantData("inventory", inventory);
     }
 
     private void Load()
     {
-        m_ownedItems = FileUtil.LoadFromPersistantData<Inventory>("inventory").items;
+        Inventory inventory = FileUtil.LoadFromPersistantData<Inventory>("inventory");
 
-        if (m_ownedItems == null)
-            m_ownedItems = new List<InventoryItem>();
-    }
+        if (inventory.items == null || inventory.items.Count == 0)
+            m_ownedItems = new List<Item>();
+
+        m_ownedItems = inventory.items.Select(i => ProceduralItemGenerator.Instance.GenerateFromId(i)).ToList();
+;    }
 
     public struct Inventory
     {
-        public List<InventoryItem> items;
+        public List<int> items;
 
-        public Inventory(List<InventoryItem> items)
+        public Inventory(List<int> itemIds)
         {
-            this.items = items;
+            this.items = itemIds;
         }
     }
 }

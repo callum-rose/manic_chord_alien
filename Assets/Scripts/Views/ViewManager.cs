@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Utils;
 using System.Linq;
+using System;
 
 public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
@@ -13,6 +14,17 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
     private bool m_hasLoadedScene;
     private bool m_hasUnloadedScene;
+
+    private readonly Dictionary<View, string> m_view2SceneNameDict = new Dictionary<View, string>
+    {
+        { View.NONE, "" },
+        { View.START, "Start" },
+        { View.GAME, "Game" },
+        { View.ALIEN, "Alien" },
+        { View.FRIENDS, "Friends" },
+        { View.INVENTORY, "Inventory" },
+        { View.SCHEDULE, "Schedule" },
+    };
 
     public void Init()
     {
@@ -55,6 +67,7 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
     public void ShowView(View view, ViewPassThroughData data = null)
     {
+
         if (m_viewStack.Count > 0)
         {
             if (view == m_viewStack.Peek())
@@ -67,8 +80,6 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
         LoadView(view, data);
         m_viewStack.Push(view);
-
-        TransitionManager.Instance.Go();
     }
 
     public void BackView()
@@ -80,8 +91,6 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         UnloadView(currentView);
 
         UnhideView(m_viewStack.Peek());
-
-        TransitionManager.Instance.Go();
     }
 
     private void HideView(View view)
@@ -133,7 +142,9 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
     {
         LogUtil.Write("Loading " + view);
 
-        AsyncOperation op = SceneManager.LoadSceneAsync((int)view, LoadSceneMode.Additive);
+        string sceneName = m_view2SceneNameDict[view];
+
+        AsyncOperation op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
         op.allowSceneActivation = true;
 
         while (!op.isDone)
@@ -175,15 +186,17 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
     {
         LogUtil.Write("Unloading " + view);
 
-        if (SceneManager.GetActiveScene().buildIndex == (int)view)
-        {
-            LogUtil.Write("Waiting for " + view + " scene to become inactive.");
+        string sceneName = m_view2SceneNameDict[view];
 
-            while (SceneManager.GetActiveScene().buildIndex == (int)view)
+        if (SceneManager.GetActiveScene().name == sceneName)
+        {
+            LogUtil.Write("Waiting for " + sceneName + " scene to become inactive.");
+
+            while (SceneManager.GetActiveScene().name == sceneName)
                 yield return null;
         }
 
-        AsyncOperation op = SceneManager.UnloadSceneAsync((int)view);
+        AsyncOperation op = SceneManager.UnloadSceneAsync(sceneName);
         while (!op.isDone)
             yield return null;
 
@@ -210,7 +223,7 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         for (int i = 0; i < SceneManager.sceneCount; i++)
         {
             Scene s = SceneManager.GetSceneAt(i);
-            if (s.buildIndex == (int)view)
+            if (s.name == m_view2SceneNameDict[view])
                 return i;
         }
         return -1;
@@ -227,12 +240,12 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 /// </summary>
 public enum View
 {
-    NONE = -1,
-    START = 0,
-    GAME = 1, 
-    SCHEDULE = 2, 
-    EVENT_INFO = 3,
-    FRIENDS = 4,
-    ALIEN = 5,
-    INVENTORY = 6
+    NONE,
+    START,
+    GAME, 
+    SCHEDULE, 
+    //EVENT_INFO = 3,
+    FRIENDS,
+    ALIEN,
+    INVENTORY
 }

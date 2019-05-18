@@ -7,9 +7,11 @@ using UnityEngine.EventSystems;
 
 public class AlienCard : MyButton, IDataObject<Alien> {
 
-    [SerializeField] Image image;
     [SerializeField] TextMeshProUGUI nameText;
     [SerializeField] TextMeshProUGUI raceText;
+
+    public delegate void AlienCardEvent(Alien alien);
+    public static event AlienCardEvent OnCardPress;
 
     public Alien DataObject { get; set; }
 
@@ -38,9 +40,15 @@ public class AlienCard : MyButton, IDataObject<Alien> {
     {
         DataObject = dataObj;
 
-        // TODO image
         nameText.text = DataObject.Name;
         raceText.text = DataObject.Planet.ToString();
+
+        // make model
+        AlienObj newAlienObj = AlienObjectManager.Instance.CreateAlienGameObject(DataObject);
+        newAlienObj.transform.SetParent(transform);
+        newAlienObj.transform.localPosition = Vector3.back * 50;
+        newAlienObj.transform.localRotation = Quaternion.Euler(0, 90, 0);
+        newAlienObj.transform.localScale = Vector3.one * 50;
     }
 
     // ***********************
@@ -49,13 +57,6 @@ public class AlienCard : MyButton, IDataObject<Alien> {
 
     private void ShowAlienView()
     {
-        ViewManager.Instance.ShowView(
-            View.ALIEN,
-            new AlienPassThroughData
-            {
-                alien = DataObject,
-                viewEnteredFrom = View.FRIENDS
-            }
-        );
+        OnCardPress?.Invoke(DataObject);
     }
 }
