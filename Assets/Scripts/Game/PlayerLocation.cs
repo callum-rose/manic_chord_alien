@@ -25,16 +25,19 @@ public class PlayerLocation : MonoBehaviour
     private void OnEnable()
     {
         DeviceLocationManager.OnLocationUpdateEvent += OnLocationUpdate;
+        GameStateManager.OnStateChange += OnGameStateChange;
     }
 
     private void OnDisable()
     {
         DeviceLocationManager.OnLocationUpdateEvent -= OnLocationUpdate;
+        GameStateManager.OnStateChange -= OnGameStateChange;
     }
 
     private void OnDestroy()
     {
         DeviceLocationManager.OnLocationUpdateEvent -= OnLocationUpdate;
+        GameStateManager.OnStateChange -= OnGameStateChange;
     }
 
     private void Move(Vector2 position)
@@ -71,5 +74,16 @@ public class PlayerLocation : MonoBehaviour
         Vector2 mapPos = MapManager.Instance.GetPosOnMapFromCoordinate(coordinate);
 
         Move(mapPos);
+    }
+
+    private void OnGameStateChange(GameState state, GameState prevState)
+    {
+        switch (state)
+        {
+            case GameState.MAIN:
+                // jump to pos
+                playerTransform.position = m_prevTargetPosition.XY2XZ();
+                break;
+        }
     }
 }

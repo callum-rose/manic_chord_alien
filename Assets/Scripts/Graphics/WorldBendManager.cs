@@ -18,22 +18,21 @@ public class WorldBendManager : Singleton<WorldBendManager>
 
     private void OnEnable()
     {
-        GameStateManager.Instance.OnStateChange += OnGameStateChange;
+        GameStateManager.OnStateChange += OnGameStateChange;
     }
 
     private void OnDisable()
     {
-        GameStateManager.Instance.OnStateChange -= OnGameStateChange;
+        GameStateManager.OnStateChange -= OnGameStateChange;
     }
 
     protected override void OnDestroy()
     {
         base.OnDestroy();
-        if (GameStateManager.Instance != null)
-            GameStateManager.Instance.OnStateChange -= OnGameStateChange;
+        GameStateManager.OnStateChange -= OnGameStateChange;
     }
 
-    private void OnGameStateChange(GameState state)
+    private void OnGameStateChange(GameState state, GameState prevState)
     {
         switch (state)
         {
@@ -45,6 +44,8 @@ public class WorldBendManager : Singleton<WorldBendManager>
             case GameState.MET_ALIEN:
             case GameState.VIEWING_ALIEN:
             case GameState.VIEWING_FRIENDS:
+            case GameState.VIEWING_INVENTORY:
+            case GameState.VIEWING_SCHEDULE:
                 m_curvedWorldController.curvatureSize = 0;
                 break;
 

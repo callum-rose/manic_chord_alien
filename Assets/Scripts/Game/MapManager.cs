@@ -4,6 +4,7 @@ using UnityEngine;
 using CustomExtensions;
 using Utils;
 using System.Linq;
+using DG.Tweening;
 
 public class MapManager : Singleton<MapManager>, IInitialisable {
 
@@ -120,7 +121,11 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                     {
                         // outside bounds
                         hexTileObj = m_mapData.Tiles[width * row + col].RemoveObj();
-                        m_hexTilePool.Enpool(hexTileObj);
+
+                        hexTileObj.DOKill();
+                        //hexTileObj.transform.DOScale(0, 0.25f)
+                        //  .OnComplete(() => 
+                        m_hexTilePool.Enpool(hexTileObj);//);
 
                         removedHexTiles.Add(hexTileObj);
                     }
@@ -186,6 +191,11 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
     {
         tile.name = string.Format("Tile [{0},{1}]", row, col);
         tile.transform.SetParent(m_mapContainerTrans);
+
+        //tile.DOKill();
+        //tile.transform.localScale = Vector3.zero;
+        //tile.transform.DOScale(m_mapData.HexSize, 0.25f);
+
         tile.transform.localScale = Vector3.one * m_mapData.HexSize;
 
         tile.transform.position = GetTilePosFromGrid(col, row);

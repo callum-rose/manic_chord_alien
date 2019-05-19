@@ -5,26 +5,25 @@ using Cinemachine;
 
 public class GameCameraManager : MonoBehaviour
 {
-    [SerializeField] CinemachineVirtualCamera mainCam;
-    [SerializeField] CinemachineVirtualCamera preGamePanCam;
+    [SerializeField] CinemachineVirtualCameraBase mainCam;
+    [SerializeField] CinemachineVirtualCameraBase preGamePanCam;
 
     private void OnEnable()
     {
-        GameStateManager.Instance.OnStateChange += OnGameStateChange;
+        GameStateManager.OnStateChange += OnGameStateChange;
     }
 
     private void OnDisable()
     {
-        GameStateManager.Instance.OnStateChange -= OnGameStateChange;
+        GameStateManager.OnStateChange -= OnGameStateChange;
     }
 
     private void OnDestroy()
     {
-        if (GameStateManager.Instance != null)
-            GameStateManager.Instance.OnStateChange -= OnGameStateChange;
+        GameStateManager.OnStateChange -= OnGameStateChange;
     }
 
-    private void OnGameStateChange(GameState state)
+    private void OnGameStateChange(GameState state, GameState prevState)
     {
         switch (state)
         {

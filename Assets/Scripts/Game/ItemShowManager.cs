@@ -62,6 +62,9 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
                         ShowItem(item);
             }
 
+            // filter destroyed ones
+            m_existingItemObjs = m_existingItemObjs.Where(i => i != null).ToList();
+
             // check if they should not
             List<InventoryItemObj> shouldNotExistItems = new List<InventoryItemObj>();
             foreach (InventoryItemObj itemObj in m_existingItemObjs)
@@ -105,9 +108,10 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
             return;
         }
 
-        InventoryItemObj newItemObj = ItemObjectManager.Instance.CreateAlienGameObject(item);
+        InventoryItemObj newItemObj = ItemObjectManager.Instance.CreateItemGameObject(item, true);
 
-        newItemObj.transform.position = spawnableHexTile.Obj.transform.position + Vector3.up * 2;
+        newItemObj.transform.SetParent(spawnableHexTile.Obj.AlienContainer);
+        newItemObj.transform.position = Vector3.up * 2;
         newItemObj.transform.localScale = Vector3.one * 0.6f;
 
         m_existingItemObjs.Add(newItemObj);

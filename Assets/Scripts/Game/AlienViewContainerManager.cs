@@ -10,7 +10,7 @@ public class AlienViewContainerManager : MonoBehaviour, IDataObject<Alien>
     {
         DataObject = dataObj;
 
-        AlienObj alienObject = AlienObjectManager.Instance.CreateAlienGameObject(DataObject);
+        AlienObj alienObject = AlienObjectManager.Instance.CreateAlienGameObject(DataObject, true);
 
         alienObject.transform.SetParent(transform);
         alienObject.transform.localPosition = Vector3.zero;

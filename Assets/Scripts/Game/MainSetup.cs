@@ -12,6 +12,7 @@ public class MainSetup : MonoBehaviour
     private void Start()
     {
         Application.targetFrameRate = 60;
+        Input.simulateMouseWithTouches = true;
 
         deviceLocationManager.Init();
         alienMeetManager.Init();

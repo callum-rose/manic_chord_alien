@@ -42,6 +42,11 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
         return new List<Alien>(m_aliensMet);
     }
 
+    public bool HasMetAlien(Alien alien)
+    {
+        return m_aliensMet.Exists(a => a == alien);
+    }
+
     private List<string> ProcessText(string text)
     {
         const string tag = "<json>";
@@ -67,13 +72,5 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
         //    alien = alienObj.DataObject
         //};
         //ViewManager.Instance.ShowView(View.ALIEN, data);
-    }
-
-    private bool HasMetAlien(Alien alien)
-    {
-        foreach (Alien a in m_aliensMet)
-            if (alien.Equals(a))
-                return true;
-        return false;
     }
 }

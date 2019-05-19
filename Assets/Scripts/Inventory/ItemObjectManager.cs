@@ -6,6 +6,8 @@ using Utils;
 
 public class ItemObjectManager : Singleton<ItemObjectManager>
 {
+    [SerializeField] Transform shadowPrefab;
+
     private Dictionary<InventoryItem, InventoryItemAsset> m_item2AssetDict;
 
     private void Awake()
@@ -31,7 +33,7 @@ public class ItemObjectManager : Singleton<ItemObjectManager>
         return m_item2AssetDict[item];
     }
 
-    public InventoryItemObj CreateAlienGameObject(Item item)
+    public InventoryItemObj CreateItemGameObject(Item item, bool withShadow)
     {
         if (!m_item2AssetDict.ContainsKey(item.item))
         {
@@ -49,6 +51,9 @@ public class ItemObjectManager : Singleton<ItemObjectManager>
         // forgot to put this component on in the editor
         InventoryItemObj newItem = Instantiate(asset.prefab).AddComponent<InventoryItemObj>();
         newItem.Setup(item);
+
+        if (withShadow)
+            Instantiate(shadowPrefab, newItem.transform);
 
         return newItem;
     }

@@ -34,11 +34,10 @@ public class NavBarManager : MonoBehaviour
 
     private void OnBackButton()
     {
-        ViewManager.Instance.BackView();
+        GameStateManager.Instance.BackState();
     }
 
     private void OnNextButton()
     {
-        ViewManager.Instance.BackView();
     }
 }

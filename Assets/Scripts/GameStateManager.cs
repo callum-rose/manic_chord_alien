@@ -1,13 +1,14 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 public class GameStateManager : Singleton<GameStateManager>
 {
-    public GameState m_currentState;
+    public delegate void GameStateEvent(GameState state, GameState lastState);
+    public static event GameStateEvent OnStateChange;
 
-    public delegate void GameStateEvent(GameState state);
-    public event GameStateEvent OnStateChange;
+    private Stack<GameState> m_prevStates = new Stack<GameState>();
 
     public readonly Dictionary<GameState, View> m_gameStateAssociatedViewDict = new Dictionary<GameState, View>
     {
@@ -64,19 +65,17 @@ public class GameStateManager : Singleton<GameStateManager>
             SetState(GameState.PRE_GAME);
     }
 
-    //private void OnValidate()
-    //{
-    //    if (Application.isPlaying)
-    //        SetState(m_currentState);
-    //}
-
-    private void SetState(GameState newState)
+    public void SetState(GameState newState)
     {
-        void Action()
-        {
-            m_currentState = newState;
+        GameState prevState = GameState.NONE;
+        if (m_prevStates.Count > 0)
+            prevState = m_prevStates.Peek();
 
-            OnStateChange?.Invoke(m_currentState);
+        m_prevStates.Push(newState);
+
+        Action action = () =>
+        {
+            OnStateChange?.Invoke(newState, prevState);
 
             View requiredView = m_gameStateAssociatedViewDict[newState];
             if (ViewManager.Instance.CurrentView == requiredView)
@@ -84,9 +83,33 @@ public class GameStateManager : Singleton<GameStateManager>
                 return;
 
             ViewManager.Instance.ShowView(requiredView, m_toViewData);
-        }
+        };
 
-        TransitionManager.Instance.Go(Action);
+        TransitionManager.Instance.Go(action);
+    }
+
+    public void BackState()
+    {
+        if (m_prevStates.Count <= 1)
+            return;
+
+        // remove current state
+        GameState prevState = m_prevStates.Pop();
+        GameState toState = m_prevStates.Peek();
+
+        Action action = () =>
+        {
+            OnStateChange?.Invoke(toState, prevState);
+
+            View requiredView = m_gameStateAssociatedViewDict[toState];
+            if (ViewManager.Instance.CurrentView == requiredView)
+                // no view change required
+                return;
+
+            ViewManager.Instance.BackView();
+        };
+
+        TransitionManager.Instance.Go(action);
     }
 
     private void OnMetAlien(Alien alien)
@@ -141,6 +164,7 @@ public class GameStateManager : Singleton<GameStateManager>
 
 public enum GameState
 {
+    NONE,
     PRE_GAME, MAIN,
     MET_ALIEN, GOT_ITEM,
     VIEWING_FRIENDS, VIEWING_ALIEN,

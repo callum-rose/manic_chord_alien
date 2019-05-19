@@ -6,6 +6,8 @@ using Utils;
 
 public class AlienObjectManager : Singleton<AlienObjectManager>
 {
+    [SerializeField] Transform shadowPrefab;
+
     private Dictionary<Planet, AlienObj> race2PrefabDict;
 
     private void Awake()
@@ -20,7 +22,7 @@ public class AlienObjectManager : Singleton<AlienObjectManager>
             .ToDictionary(a => a.planet, a => a.alienPrefab);
     }
 
-    public AlienObj CreateAlienGameObject(Alien alien)
+    public AlienObj CreateAlienGameObject(Alien alien, bool withShadow)
     {
         if (!race2PrefabDict.ContainsKey(alien.Planet))
         {
@@ -30,6 +32,9 @@ public class AlienObjectManager : Singleton<AlienObjectManager>
 
         AlienObj newAlien = Instantiate(race2PrefabDict[alien.Planet]);
         newAlien.Setup(alien);
+
+        if (withShadow)
+            Instantiate(shadowPrefab, newAlien.transform);
 
         return newAlien;
     }

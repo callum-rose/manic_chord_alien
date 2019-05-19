@@ -15,8 +15,11 @@ public class PlayerUfoAnimator : MonoBehaviour
         innerContainer.Rotate(Vector3.up, 1, Space.Self);
 
         // tilt outside
-        Vector3 speed = transform.position - m_lastPos;
-        transform.up = Vector3.up + speed.SetY(0) * 0.5f;
+        //Vector3 speed = transform.position - m_lastPos;
+        //transform.up = Vector3.up + speed.SetY(0) * 0.5f;
+
+        // bob
+        innerContainer.localPosition = Vector3.up * (0.5f + 0.25f * (1 + Mathf.Cos(Time.time)));
 
         // set last pos
         m_lastPos = transform.position;

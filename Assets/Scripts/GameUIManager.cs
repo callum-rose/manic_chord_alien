@@ -1,0 +1,82 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using System;
+using DG.Tweening;
+
+public class GameUIManager : MonoBehaviour {
+
+    [SerializeField] MyButton aliensButton, inventoryButton, scheduleButton;
+
+    [SerializeField] Animator animator;
+
+    public delegate void GameUIEvent(View view);
+    public static event GameUIEvent OnViewButton;
+
+    private void Awake()
+    {
+        aliensButton.OnClick += GoToFriends;
+        inventoryButton.OnClick += GoToInventory;
+        scheduleButton.OnClick += GoToScheduleView;
+    }
+
+    private void OnEnable()
+    {
+        DeviceLocationManager.OnLocationServices += OnLocationServiceUpdate;
+        GameStateManager.OnStateChange += OnStateChange;
+    }
+
+    private void OnDisable()
+    {
+        DeviceLocationManager.OnLocationServices -= OnLocationServiceUpdate;
+        GameStateManager.OnStateChange -= OnStateChange;
+    }
+
+    private void OnDestroy()
+    {
+        DeviceLocationManager.OnLocationServices -= OnLocationServiceUpdate;
+        GameStateManager.OnStateChange -= OnStateChange;
+    }
+
+    private void OnLocationServiceUpdate(bool enabled)
+    {
+        animator.SetBool("in_game", enabled);
+    }
+
+    private void GoToInventory()
+    {
+        OnViewButton?.Invoke(View.INVENTORY);
+    }
+
+    private void GoToFriends()
+    {
+        OnViewButton?.Invoke(View.FRIENDS);
+    }
+
+    private void GoToScheduleView()
+    {
+        OnViewButton?.Invoke(View.SCHEDULE);
+    }
+
+    private void OnStateChange(GameState state, GameState lastState)
+    {
+        switch (lastState)
+        {
+            case GameState.VIEWING_FRIENDS:
+                aliensButton.transform.localScale = Vector3.one * 1.2f;
+                aliensButton.transform.DOScale(1, 0.25f).From();
+                break;
+
+            case GameState.VIEWING_INVENTORY:
+                inventoryButton.transform.localScale = Vector3.one * 1.2f;
+                inventoryButton.transform.DOScale(1, 0.25f).From();
+                break;
+
+            case GameState.VIEWING_SCHEDULE:
+                scheduleButton.transform.localScale = Vector3.one * 1.2f;
+                scheduleButton.transform.DOScale(1, 0.25f).From();
+                break;
+        }
+    }
+}

@@ -107,7 +107,7 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
 
     private void OnPlayerLocationUpdate(Vector2 position)
     {
-        const float dist = 3;
+        const float dist = 8;
         m_playerNear = Vector2.SqrMagnitude(position - Position) < dist * dist;
     }
 

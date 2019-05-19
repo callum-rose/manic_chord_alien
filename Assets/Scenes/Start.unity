@@ -219,6 +219,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b62317a1e9ece4e778fa5cf7ea1d4743, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  shadowPrefab: {fileID: 4452744406973765765, guid: 1ff5743d73b801a43b3084d25d118be1,
+    type: 3}
 --- !u!1 &93030672
 GameObject:
   m_ObjectHideFlags: 0
@@ -736,6 +738,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e79ddbdb2b35a5549a724c1a8d696da0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  shadowPrefab: {fileID: 4452744406973765765, guid: 1ff5743d73b801a43b3084d25d118be1,
+    type: 3}
 --- !u!1 &1716701808
 GameObject:
   m_ObjectHideFlags: 0
