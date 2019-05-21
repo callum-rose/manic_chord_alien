@@ -6,7 +6,7 @@ using System.Linq;
 
 public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
-    public delegate void MetAlienEvent(Alien alien);
+    public delegate void MetAlienEvent(AlienObj alien);
     public static event MetAlienEvent OnMetAlien;
 
     private const string m_aliensMetFileName = "aliens_met";
@@ -61,7 +61,7 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
         FileUtil.AppendJsonToResources(m_aliensMetFileName, alienObj.DataObject);
 
-        OnMetAlien?.Invoke(alienObj.DataObject);
+        OnMetAlien?.Invoke(alienObj);
 
         m_aliensMet.Add(alienObj.DataObject);
 

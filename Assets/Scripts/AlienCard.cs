@@ -8,7 +8,8 @@ using UnityEngine.EventSystems;
 public class AlienCard : MyButton, IDataObject<Alien> {
 
     [SerializeField] TextMeshProUGUI nameText;
-    [SerializeField] TextMeshProUGUI raceText;
+    [SerializeField] TextMeshProUGUI planetText;
+    [SerializeField] TextMeshProUGUI itemText;
 
     public delegate void AlienCardEvent(Alien alien);
     public static event AlienCardEvent OnCardPress;
@@ -41,7 +42,8 @@ public class AlienCard : MyButton, IDataObject<Alien> {
         DataObject = dataObj;
 
         nameText.text = DataObject.Name;
-        raceText.text = DataObject.Planet.ToString();
+        itemText.text = DataObject.Planet.ToString();
+        itemText.text = ItemObjectManager.Instance.GetAssetForItem(DataObject.FavouriteItem).name;
 
         // make model
         AlienObj newAlienObj = AlienObjectManager.Instance.CreateAlienGameObject(DataObject, false);
@@ -49,6 +51,11 @@ public class AlienCard : MyButton, IDataObject<Alien> {
         newAlienObj.transform.localPosition = Vector3.back * 50;
         newAlienObj.transform.localRotation = Quaternion.Euler(0, 90, 0);
         newAlienObj.transform.localScale = Vector3.one * 50;
+    }
+
+    public void SetFavouriteItemState(bool doesHave)
+    {
+        itemText.fontStyle = doesHave ? FontStyles.Strikethrough : FontStyles.Normal;
     }
 
     // ***********************

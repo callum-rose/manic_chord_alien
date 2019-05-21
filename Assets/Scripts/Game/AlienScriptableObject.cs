@@ -8,4 +8,5 @@ public class AlienScriptableObject : ScriptableObject
 {
     public AlienObj alienPrefab;
     public Planet planet;
+    public float rotationOffset;
 }

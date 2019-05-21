@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using Utils;
 
 public class AlienViewCanvasManager : MonoBehaviour, IDataObject<Alien>
 {
@@ -21,22 +22,42 @@ public class AlienViewCanvasManager : MonoBehaviour, IDataObject<Alien>
 
         navBarManager.SetTitle("");
 
+        InventoryItemAsset asset = ItemObjectManager.Instance.GetAssetForItem(DataObject.FavouriteItem);
+
         nameText.text = DataObject.Name;
         planetText.text = "Planet - " + DataObject.Planet.ToString().ToUpper();
-        itemText.text = "Favourite Thing - " + DataObject.FavouriteItem.ToString().ToUpper();
+        itemText.text = "Likes - " + asset.name;
 
-        if (InventoryManager.Instance.OwnsItemNonExact(DataObject.FavouriteItem))
+        if (AlienItemManager.Instance.HasAlienBeenGivenItem(DataObject))
+            itemText.fontStyle = FontStyles.Strikethrough;
+
+        giveItemButton.gameObject.SetActive(false);
+
+        if (!AlienItemManager.Instance.HasAlienBeenGivenItem(DataObject))
         {
-            giveItemButton.gameObject.SetActive(true);
-            giveItemButton.Text = string.Format("Give {0} a{1} {2}",
-                DataObject.Name,
-                new List<char> { 'a', 'e', 'i', 'o', 'u' }.Contains(DataObject.FavouriteItem.ToString()[0]) ? "n" : "",
-                DataObject.FavouriteItem
-            );
+            if (InventoryManager.Instance.OwnsItemNonExact(DataObject.FavouriteItem))
+            {
+                giveItemButton.gameObject.SetActive(true);
+                giveItemButton.Text = string.Format("Give {0} a{1} {2} from your inventory?",
+                    DataObject.Name,
+                    new List<char> { 'a', 'e', 'i', 'o', 'u' }.Contains(DataObject.FavouriteItem.ToString()[0]) ? "n" : "",
+                    asset.name
+                );
+
+                giveItemButton.OnClick += () => GiveItem(asset.GetItem());
+            }
         }
-        else
-        {
-            giveItemButton.gameObject.SetActive(false);
-        }
+    }
+
+    private void GiveItem(Item item)
+    {
+        if (!InventoryManager.Instance.RemoveItem(item))
+            LogUtil.WriteError("No idea here");
+
+        AlienItemManager.Instance.AlienGivenItem(DataObject);
+
+        itemText.fontStyle = FontStyles.Strikethrough;
+
+        giveItemButton.gameObject.SetActive(false);
     }
 }

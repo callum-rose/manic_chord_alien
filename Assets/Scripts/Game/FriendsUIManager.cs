@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using CustomExtensions;
 using TMPro;
+using Utils;
 
 public class FriendsUIManager : MonoBehaviour
 {
@@ -19,18 +20,29 @@ public class FriendsUIManager : MonoBehaviour
     [SerializeField] RectTransform alienCardContainer;
     [SerializeField] TextMeshProUGUI noFriendsText;
 
+    private List<AlienCard> m_cards = new List<AlienCard>();
+
     public void Init()
     {
         SetupLevel();
 
         SetupMetAliens();
+
+        AlienItemManager.OnAlienGotItem += OnAlienGotItem;
+    }
+
+    private void OnDestroy()
+    {
+        AlienItemManager.OnAlienGotItem -= OnAlienGotItem;
     }
 
     private void SetupLevel()
     {
         currentLevelText.text = StatsManager.Instance.CurrentLevel.Name;
 
-        currentLevelNumText.text = StatsManager.Instance.CurrentLevelNum.ToString();
+        currentLevelNumText.text = string.Format("<size=100>Lvl </size>{0}",
+            StatsManager.Instance.CurrentLevelNum
+        );
 
         pointsToText.text = string.Format(
             "You need {0} points to be a {1}",
@@ -62,6 +74,22 @@ public class FriendsUIManager : MonoBehaviour
         {
             AlienCard newCard = Instantiate(alienCardPrefab, alienCardContainer);
             newCard.Setup(a);
+
+            bool hasItemAlready = AlienItemManager.Instance.HasAlienBeenGivenItem(a);
+            newCard.SetFavouriteItemState(hasItemAlready);
         }
+    }
+
+    private void OnAlienGotItem(Alien alien)
+    {
+        AlienCard card = m_cards.Find(ac => ac.DataObject == alien);
+
+        if (card == null)
+        {
+            LogUtil.WriteError("Can't find card");
+            return;
+        }
+
+        card.SetFavouriteItemState(true);
     }
 }

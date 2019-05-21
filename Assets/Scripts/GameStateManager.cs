@@ -5,10 +5,15 @@ using System;
 
 public class GameStateManager : Singleton<GameStateManager>
 {
-    public delegate void GameStateEvent(GameState state, GameState lastState);
-    public static event GameStateEvent OnStateChange;
+    public delegate void GameStateChangeEvent(GameState state, GameState lastState);
+    public static event GameStateChangeEvent OnStateChange;
+
+    public delegate void GameStateLoadedEvent(GameState state);
+    public static event GameStateLoadedEvent OnGameStateLoaded;
 
     private Stack<GameState> m_prevStates = new Stack<GameState>();
+
+    private GameState m_loadingGameState;
 
     public readonly Dictionary<GameState, View> m_gameStateAssociatedViewDict = new Dictionary<GameState, View>
     {
@@ -36,6 +41,7 @@ public class GameStateManager : Singleton<GameStateManager>
         InventoryManager.OnGotItem += OnGotItem;
         AlienCard.OnCardPress += OnAlienCardPressed;
         GameUIManager.OnViewButton += OnGameUIButtonPressed;
+        ViewManager.OnViewLoaded += OnViewLoaded;
     }
 
     private void OnDisable()
@@ -45,6 +51,7 @@ public class GameStateManager : Singleton<GameStateManager>
         InventoryManager.OnGotItem -= OnGotItem;
         AlienCard.OnCardPress -= OnAlienCardPressed;
         GameUIManager.OnViewButton -= OnGameUIButtonPressed;
+        ViewManager.OnViewLoaded -= OnViewLoaded;
     }
 
     protected override void OnDestroy()
@@ -55,6 +62,7 @@ public class GameStateManager : Singleton<GameStateManager>
         InventoryManager.OnGotItem -= OnGotItem;
         AlienCard.OnCardPress -= OnAlienCardPressed;
         GameUIManager.OnViewButton -= OnGameUIButtonPressed;
+        ViewManager.OnViewLoaded -= OnViewLoaded;
     }
 
     private void DeviceLocationManager_OnLocationServices(bool enabled)
@@ -73,14 +81,19 @@ public class GameStateManager : Singleton<GameStateManager>
 
         m_prevStates.Push(newState);
 
+        m_loadingGameState = newState;
+
         Action action = () =>
         {
             OnStateChange?.Invoke(newState, prevState);
 
             View requiredView = m_gameStateAssociatedViewDict[newState];
             if (ViewManager.Instance.CurrentView == requiredView)
+            {
                 // no view change required
+                OnGameStateLoaded(m_prevStates.Peek());
                 return;
+            }
 
             ViewManager.Instance.ShowView(requiredView, m_toViewData);
         };
@@ -97,14 +110,19 @@ public class GameStateManager : Singleton<GameStateManager>
         GameState prevState = m_prevStates.Pop();
         GameState toState = m_prevStates.Peek();
 
+        m_loadingGameState = toState;
+
         Action action = () =>
         {
             OnStateChange?.Invoke(toState, prevState);
 
             View requiredView = m_gameStateAssociatedViewDict[toState];
             if (ViewManager.Instance.CurrentView == requiredView)
+            {
                 // no view change required
+                OnGameStateLoaded(m_prevStates.Peek());
                 return;
+            }
 
             ViewManager.Instance.BackView();
         };
@@ -112,11 +130,11 @@ public class GameStateManager : Singleton<GameStateManager>
         TransitionManager.Instance.Go(action);
     }
 
-    private void OnMetAlien(Alien alien)
+    private void OnMetAlien(AlienObj alien)
     {
         m_toViewData = new AlienPassThroughData
         {
-            alien = alien,
+            alien = alien.DataObject,
             viewEnteredFrom = ViewManager.Instance.CurrentView
         };
 
@@ -160,6 +178,10 @@ public class GameStateManager : Singleton<GameStateManager>
         }
     }
 
+    private void OnViewLoaded(View view)
+    {
+        OnGameStateLoaded(m_prevStates.Peek());
+    }
 }
 
 public enum GameState

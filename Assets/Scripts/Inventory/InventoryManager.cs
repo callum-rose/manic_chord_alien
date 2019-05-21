@@ -60,11 +60,16 @@ public class InventoryManager : Singleton<InventoryManager>, IInitialisable
 
     public bool RemoveItem(Item item)
     {
-        bool success = m_ownedItems.Remove(item);
+        Item firstItemInList = m_ownedItems.FirstOrDefault(i => i.item == item.item);
+
+        if (firstItemInList == default)
+            return false;
+
+        m_ownedItems.Remove(firstItemInList);
 
         Save();
 
-        return success;
+        return true;
     }
 
     private void OnNearItem(InventoryItemObj itemObj)

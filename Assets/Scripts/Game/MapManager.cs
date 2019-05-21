@@ -123,9 +123,10 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                         hexTileObj = m_mapData.Tiles[width * row + col].RemoveObj();
 
                         hexTileObj.DOKill();
-                        //hexTileObj.transform.DOScale(0, 0.25f)
-                        //  .OnComplete(() => 
-                        m_hexTilePool.Enpool(hexTileObj);//);
+                        //hexTileObj.transform.DOLocalMoveY(-5, 0.25f)
+                        //    .SetRelative()
+                        //    .OnComplete(() => 
+                        m_hexTilePool.Enpool(hexTileObj);
 
                         removedHexTiles.Add(hexTileObj);
                     }

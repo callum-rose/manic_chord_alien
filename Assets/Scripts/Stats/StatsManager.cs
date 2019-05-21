@@ -7,6 +7,11 @@ using System;
 
 public class StatsManager : Singleton<StatsManager>
 {
+    public delegate void LevelEvent(Level level);
+    public static LevelEvent OnLevelChange;
+
+    private Queue<ScoreData> m_pointsToAnimateQueue = new Queue<ScoreData>();
+
 #if UNITY_EDITOR
     [SerializeField] int fakeScore;
 
@@ -32,19 +37,19 @@ public class StatsManager : Singleton<StatsManager>
 
     private readonly List<Level> m_levels = new List<Level>
     {
-        new Level { Name = "Amateur UFOlogist", Points = 0 },
-        new Level { Name = "Martian Enthusiast", Points = 100 },
-        new Level { Name = "Alien Authority", Points = 300 },
-        new Level { Name = "‘Out Of This World’ Whizz-Kid", Points = 700 },
-        new Level { Name = "Space Specialist", Points = 1200 },
-        new Level { Name = "Extraterrestrial Expert", Points = 1800 }
-    }.OrderBy(l => l.Points).ToList();
+        new Level { Number = 1, Name = "Amateur UFOlogist", Points = 0 },
+        new Level { Number = 2, Name = "Martian Enthusiast", Points = 100 },
+        new Level { Number = 3, Name = "Alien Authority", Points = 300 },
+        new Level { Number = 4, Name = "‘Out Of This World’ Whizz-Kid", Points = 700 },
+        new Level { Number = 5, Name = "Space Specialist", Points = 1200 },
+        new Level { Number = 6, Name = "Extraterrestrial Expert", Points = 1800 }
+    };
 
     public Level CurrentLevel => m_levels.LastOrDefault(l => l.Points <= TotalPoints);
 
     public Level NextLevel => m_levels.FirstOrDefault(l => l.Points > TotalPoints);
 
-    public int CurrentLevelNum => m_levels.FindIndex(l => l == CurrentLevel);
+    public int CurrentLevelNum => CurrentLevel.Number;
 
     public int GetPointsToNextLevel()
     {
@@ -61,12 +66,14 @@ public class StatsManager : Singleton<StatsManager>
     {
         AlienMeetManager.OnMetAlien += OnMetAlien;
         InventoryManager.OnGotItem += OnGotItem;
+        GameStateManager.OnGameStateLoaded += OnGameStateLoad;
     }
 
     private void OnDisable()
     {
         AlienMeetManager.OnMetAlien -= OnMetAlien;
         InventoryManager.OnGotItem -= OnGotItem;
+        GameStateManager.OnGameStateLoaded -= OnGameStateLoad;
     }
 
     protected override void OnDestroy()
@@ -75,11 +82,20 @@ public class StatsManager : Singleton<StatsManager>
 
         AlienMeetManager.OnMetAlien -= OnMetAlien;
         InventoryManager.OnGotItem -= OnGotItem;
+        GameStateManager.OnGameStateLoaded -= OnGameStateLoad;
     }
 
-    private void OnMetAlien(Alien alien)
+    private void OnMetAlien(AlienObj alien)
     {
         OnPointsEvent(PointsEvent.MET_ALIEN);
+
+        ScoreData data = new ScoreData
+        {
+            pointsEvent = PointsEvent.MET_ALIEN,
+            transformPos = alien.transform.position
+        };
+
+        m_pointsToAnimateQueue.Enqueue(data);
     }
 
     private void OnGotItem(Item item)
@@ -112,13 +128,45 @@ public class StatsManager : Singleton<StatsManager>
                 "Awesome!"
             );
 
+            OnLevelChange?.Invoke(CurrentLevel);
+
             LogUtil.Write("Gone up to level: " + CurrentLevel.Name);
         }
+    }
+
+    private void OnGameStateLoad(GameState state)
+    {
+        if (state != GameState.MAIN)
+            return;
+
+        StartCoroutine(AnimateQueuedScoresRoutine());
+    }
+
+    private IEnumerator AnimateQueuedScoresRoutine()
+    {
+        while (m_pointsToAnimateQueue.Count > 0)
+        {
+            ScoreData score = m_pointsToAnimateQueue.Dequeue();
+
+            PointsCanvas.Instance.ShowScore(
+                m_event2PointsDict[score.pointsEvent],
+                score.transformPos
+            );
+
+            yield return new WaitForSeconds(1);
+        }
+    }
+
+    private struct ScoreData
+    {
+        public PointsEvent pointsEvent;
+        public Vector3 transformPos;
     }
 }
 
 public struct Level : IEquatable<Level>
 {
+    public int Number { get; set; }
     public string Name { get; set; }
     public int Points { get; set; }
 

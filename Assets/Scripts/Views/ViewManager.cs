@@ -10,6 +10,9 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
     public View CurrentView => m_viewStack.Peek();
 
+    public delegate void ViewEvent(View view);
+    public static ViewEvent OnViewLoaded;
+
     private Stack<View> m_viewStack;
 
     private bool m_hasLoadedScene;
@@ -180,6 +183,8 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
                 FindObjectOfType<InventoryViewSetup>().Init(data);
                 break;
         }
+
+        OnViewLoaded?.Invoke(view);
     }
 
     private IEnumerator UnloadViewRoutine(View view)

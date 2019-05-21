@@ -4,10 +4,12 @@ using UnityEngine;
 using UnityEngine.UI;
 using System;
 using DG.Tweening;
+using TMPro;
 
 public class GameUIManager : MonoBehaviour {
 
     [SerializeField] MyButton aliensButton, inventoryButton, scheduleButton;
+    [SerializeField] TextMeshProUGUI levelText;
 
     [SerializeField] Animator animator;
 
@@ -25,18 +27,23 @@ public class GameUIManager : MonoBehaviour {
     {
         DeviceLocationManager.OnLocationServices += OnLocationServiceUpdate;
         GameStateManager.OnStateChange += OnStateChange;
+        StatsManager.OnLevelChange += OnLevelChange;
+
+        levelText.text = StatsManager.Instance.CurrentLevel.Number.ToString();
     }
 
     private void OnDisable()
     {
         DeviceLocationManager.OnLocationServices -= OnLocationServiceUpdate;
         GameStateManager.OnStateChange -= OnStateChange;
+        StatsManager.OnLevelChange -= OnLevelChange;
     }
 
     private void OnDestroy()
     {
         DeviceLocationManager.OnLocationServices -= OnLocationServiceUpdate;
         GameStateManager.OnStateChange -= OnStateChange;
+        StatsManager.OnLevelChange -= OnLevelChange;
     }
 
     private void OnLocationServiceUpdate(bool enabled)
@@ -78,5 +85,10 @@ public class GameUIManager : MonoBehaviour {
                 scheduleButton.transform.DOScale(1, 0.25f).From();
                 break;
         }
+    }
+
+    private void OnLevelChange(Level level)
+    {
+        levelText.text = level.Number.ToString();
     }
 }

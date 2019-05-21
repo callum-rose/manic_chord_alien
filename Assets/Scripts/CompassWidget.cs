@@ -10,6 +10,7 @@ public class CompassWidget : MonoBehaviour
     private void Awake()
     {
         DeviceLocationManager.OnLocationServices += OnLocationServices;
+        DeviceLocationManager.OnCompassUpdateEvent += OnCompassEvent;
 
         gameObject.SetActive(false);
     }
@@ -17,22 +18,16 @@ public class CompassWidget : MonoBehaviour
     private void OnDestroy()
     {
         DeviceLocationManager.OnLocationServices -= OnLocationServices;
-    }
-
-    private void Update()
-    {
-#if UNITY_EDITOR
-        float heading = Time.time / 10;
-#else
-        float accuracy = Input.compass.trueHeading;
-#endif
-
-        if (Mathf.Abs(heading - pointerTransform.localRotation.z) > 5)
-            pointerTransform.DOBlendableLocalRotateBy(new Vector3(0, 0, heading), 0.5f, RotateMode.FastBeyond360);
+        DeviceLocationManager.OnCompassUpdateEvent -= OnCompassEvent;
     }
 
     private void OnLocationServices(bool enabled)
     {
         gameObject.SetActive(enabled);
+    }
+
+    private void OnCompassEvent(float heading)
+    {
+        pointerTransform.DOBlendableLocalRotateBy(new Vector3(0, 0, heading * Mathf.PI / 180), 0.5f, RotateMode.FastBeyond360);
     }
 }

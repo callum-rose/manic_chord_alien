@@ -8,6 +8,9 @@ public class AlienViewCamManager : MonoBehaviour
     [SerializeField] CinemachineDollyCart dollyCart;
     [SerializeField] CinemachineMixingCamera mixCam;
 
+    private readonly float touchRotateFactor = 360f / Screen.width;
+    private readonly float touchZoomFactor = 2f / Screen.height;
+
     private void Start()
     {
         mixCam.SetWeight(0, 1);
@@ -23,7 +26,7 @@ public class AlienViewCamManager : MonoBehaviour
             yield return null;
 
         CinemachineVirtualCameraBase dollyCam = mixCam.ChildCameras[0];
-        CinemachineVirtualCameraBase freeCam = mixCam.ChildCameras[1];
+        CinemachineFreeLook freeCam = mixCam.ChildCameras[1].GetComponent<CinemachineFreeLook>();
 
         freeCam.enabled = false;
 
@@ -43,7 +46,12 @@ public class AlienViewCamManager : MonoBehaviour
 
             // wait for no input
             while (Input.touchCount > 0)
+            {
+                freeCam.m_Heading.m_Bias += Input.touches[0].deltaPosition.x * touchRotateFactor;
+                freeCam.m_YAxis.Value += Input.touches[0].deltaPosition.y * touchZoomFactor;
+
                 yield return null;
+            }
 
             // has no input, move to normal cam
             yield return StartCoroutine(MixCams(1, 0));

@@ -74,5 +74,13 @@ namespace CustomExtensions
             float magRatio = magnitude / oldMagnitude;
             return vector * magRatio;
         }
+
+        public static Vector2 Rotate(this Vector2 vector, float angle)
+        {
+            float c = Mathf.Cos(angle);
+            float s = Mathf.Sin(angle);
+
+            return new Vector2(vector.x * c + vector.y * -s, vector.x * s + vector.y * c);
+        }
     }
 }
