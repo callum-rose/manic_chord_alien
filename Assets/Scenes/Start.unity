@@ -514,6 +514,7 @@ GameObject:
   m_Component:
   - component: {fileID: 929252922}
   - component: {fileID: 929252923}
+  - component: {fileID: 929252924}
   m_Layer: 0
   m_Name: Location
   m_TagString: Untagged
@@ -550,6 +551,18 @@ MonoBehaviour:
   doSpoofCoordinates: 1
   spoofLatitude: 53.81072
   spoofLongitude: -1.5611621
+--- !u!114 &929252924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 929252921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00c51d9541cc07447a723caa8503f329, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1195851823
 GameObject:
   m_ObjectHideFlags: 0

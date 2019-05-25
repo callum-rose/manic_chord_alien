@@ -18,10 +18,6 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
     public event HexTileObjEvent OnNewHexTiles;
     public event HexTileObjEvent OnPooledHexTiles;
 
-    public delegate void HexTilesEvent(List<HexTile> hexTiles);
-    public event HexTilesEvent OnAllSpawnableTiles;
-    //public event HexTilesEvent OnTilesShowingUpdate;
-
     private Transform m_mapContainerTrans;
 
     private MapData m_mapData;
@@ -46,8 +42,23 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
             return;
         }
 
-        List<HexTile> spawnablesTiles = m_mapData.Tiles.Where(t => t.canAlienSpawn).ToList();
-        OnAllSpawnableTiles?.Invoke(spawnablesTiles);
+        // get all spawnable tiles
+        List<HexTile> spawnableTiles = m_mapData.Tiles.Where(t => t.canAlienSpawn).ToList();
+        // split them up between the item and alien position generators so they don't get any conflicts
+        List<HexTile> tilesForAliens = new List<HexTile>();
+        List<HexTile> tilesForItems = new List<HexTile>();
+        for (int i = 0; i < spawnableTiles.Count; i++)
+        {
+            if (i % 2 == 0)
+                // give to aliens
+                tilesForAliens.Add(spawnableTiles[i]);
+            else
+                // give to items
+                tilesForItems.Add(spawnableTiles[i]);
+        }
+
+        AlienPositionManager.Instance.SetSpawnableTiles(tilesForAliens);
+        ItemPositionManager.Instance.SetSpawnableTiles(tilesForItems);
     }
 
     public Vector2 GetPosOnMapFromCoordinate(Coordinate coordinate)

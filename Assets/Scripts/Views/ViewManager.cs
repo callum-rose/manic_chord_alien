@@ -12,6 +12,7 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
     public delegate void ViewEvent(View view);
     public static ViewEvent OnViewLoaded;
+    public static ViewEvent OnViewActivated;
 
     private Stack<View> m_viewStack;
 
@@ -41,12 +42,14 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.sceneUnloaded += OnSceneUnloaded;
+        SceneManager.activeSceneChanged += OnActiveSceneChanged;
     }
 
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
     }
 
     protected override void OnDestroy()
@@ -55,6 +58,7 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -68,9 +72,13 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         m_hasUnloadedScene = true;
     }
 
+    void OnActiveSceneChanged(Scene prevScene, Scene nextScene)
+    {
+        OnViewActivated?.Invoke(CurrentView);
+    }
+
     public void ShowView(View view, ViewPassThroughData data = null)
     {
-
         if (m_viewStack.Count > 0)
         {
             if (view == m_viewStack.Peek())
@@ -123,6 +131,8 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         GameObject[] rootObjs = scene.GetRootGameObjects();
         foreach (GameObject g in rootObjs)
             g.SetActive(true);
+
+        OnViewLoaded?.Invoke(view);
     }
 
     private void LoadView(View view, ViewPassThroughData data)

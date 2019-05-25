@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using DG.Tweening;
 
 [ExecuteInEditMode]
 public class ProgressBar : MonoBehaviour
@@ -15,7 +16,7 @@ public class ProgressBar : MonoBehaviour
     {
         this.progress = progress;
 
-        UpdateBar();
+        progressBar.localScale = new Vector3(progress, 1);
     }
 
     public void SetProgress(float progress, float lowerBound, float upperBound)
@@ -23,13 +24,15 @@ public class ProgressBar : MonoBehaviour
         SetProgress((progress - lowerBound) / (upperBound - lowerBound));
     }
 
-    private void OnValidate()
+    public void SetProgress(float progress, float duration)
     {
-        UpdateBar();
+        this.progress = progress;
+
+        progressBar.DOScaleX(progress, duration);
     }
 
-    private void UpdateBar()
+    public void SetProgress(float progress, float lowerBound, float upperBound, float duration)
     {
-        progressBar.localScale = new Vector3(progress, 1);
+        SetProgress((progress - lowerBound) / (upperBound - lowerBound), duration);
     }
 }

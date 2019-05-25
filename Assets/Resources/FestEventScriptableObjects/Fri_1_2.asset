@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08e0d85cd5a464486b2210cc6eb46243, type: 3}
+  m_Name: Fri_1_2
+  m_EditorClassIdentifier: 
+  name: Chapter 2
+  startTime: 26 July 2019 15:10:00
+  duration: 30
+  stageId: 0
+  description: 

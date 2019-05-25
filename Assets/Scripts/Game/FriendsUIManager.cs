@@ -7,54 +7,29 @@ using Utils;
 
 public class FriendsUIManager : MonoBehaviour
 {
-    [Header("Level")]
-
-    [SerializeField] TextMeshProUGUI currentLevelText;
-    [SerializeField] TextMeshProUGUI currentLevelNumText;
-    [SerializeField] TextMeshProUGUI pointsToText;
-    [SerializeField] ProgressBar progressBar;
-
-    [Header("Aliens Met")]
-
+    [SerializeField] LevelPanel levelPanel;
+    [Space]
     [SerializeField] AlienCard alienCardPrefab;
     [SerializeField] RectTransform alienCardContainer;
     [SerializeField] TextMeshProUGUI noFriendsText;
 
     private List<AlienCard> m_cards = new List<AlienCard>();
 
+    private void Awake()
+    {
+        AlienItemManager.OnAlienGotItem += OnAlienGotItem;
+    }
+
     public void Init()
     {
-        SetupLevel();
+        levelPanel.Init();
 
         SetupMetAliens();
-
-        AlienItemManager.OnAlienGotItem += OnAlienGotItem;
     }
 
     private void OnDestroy()
     {
         AlienItemManager.OnAlienGotItem -= OnAlienGotItem;
-    }
-
-    private void SetupLevel()
-    {
-        currentLevelText.text = StatsManager.Instance.CurrentLevel.Name;
-
-        currentLevelNumText.text = string.Format("<size=100>Lvl </size>{0}",
-            StatsManager.Instance.CurrentLevelNum
-        );
-
-        pointsToText.text = string.Format(
-            "You need {0} points to be a {1}",
-            StatsManager.Instance.GetPointsToNextLevel(),
-            StatsManager.Instance.NextLevel.Name
-        );
-
-        progressBar.SetProgress(
-            StatsManager.Instance.TotalPoints,
-            StatsManager.Instance.CurrentLevel.Points,
-            StatsManager.Instance.NextLevel.Points
-        );
     }
 
     private void SetupMetAliens()

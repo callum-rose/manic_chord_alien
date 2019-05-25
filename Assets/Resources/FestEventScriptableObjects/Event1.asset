@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08e0d85cd5a464486b2210cc6eb46243, type: 3}
   m_Name: Event1
   m_EditorClassIdentifier: 
-  name: Event 1
-  startTime: 6 May 2019 14:30:00
+  name: Dummy Event
+  startTime: 25 May 2019 12:00:00
   duration: 120
   stageId: 1
   description: Test description

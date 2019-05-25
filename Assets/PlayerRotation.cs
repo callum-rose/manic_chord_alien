@@ -20,17 +20,17 @@ public class PlayerRotation : MonoBehaviour
 
     private void OnEnable()
     {
-        DeviceLocationManager.OnCompassUpdateEvent += OnDeviceRotationUpdate;
+        DeviceOrientationManager.OnCompassUpdateEvent += OnDeviceRotationUpdate;
     }
 
     private void OnDisable()
     {
-        DeviceLocationManager.OnCompassUpdateEvent -= OnDeviceRotationUpdate;
+        DeviceOrientationManager.OnCompassUpdateEvent -= OnDeviceRotationUpdate;
     }
 
     private void OnDestroy()
     {
-        DeviceLocationManager.OnCompassUpdateEvent -= OnDeviceRotationUpdate;
+        DeviceOrientationManager.OnCompassUpdateEvent -= OnDeviceRotationUpdate;
     }
 
     private void OnDeviceRotationUpdate(float yAngle)

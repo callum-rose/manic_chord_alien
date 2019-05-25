@@ -6,7 +6,6 @@ namespace CustomExtensions
 {
     public static class ListExtensions
     {
-
         public static List<T> Shuffle<T>(this List<T> list)
         {
             Random rnd = new Random();

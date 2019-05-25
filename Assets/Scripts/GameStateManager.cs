@@ -11,6 +11,8 @@ public class GameStateManager : Singleton<GameStateManager>
     public delegate void GameStateLoadedEvent(GameState state);
     public static event GameStateLoadedEvent OnGameStateLoaded;
 
+    public GameState CurrentState => m_prevStates.Peek();
+
     private Stack<GameState> m_prevStates = new Stack<GameState>();
 
     private GameState m_loadingGameState;

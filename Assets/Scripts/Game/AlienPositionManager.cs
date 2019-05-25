@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using CustomExtensions;
 
 public class AlienPositionManager : Singleton<AlienPositionManager>
 {
@@ -12,37 +9,17 @@ public class AlienPositionManager : Singleton<AlienPositionManager>
     private List<HexTile> m_spawnableTiles;
     private List<HexTile> m_tilesHoldingAlien = new List<HexTile>();
 
-    private void OnEnable()
-    {
-        MapManager.Instance.OnAllSpawnableTiles += OnAllSpawnableTiles;
-    }
-
-    private void OnDisable()
-    {
-        MapManager.Instance.OnAllSpawnableTiles -= OnAllSpawnableTiles;
-    }
-
-    protected override void OnDestroy()
-    {
-        base.OnDestroy();
-        if (MapManager.Instance != null)
-            MapManager.Instance.OnAllSpawnableTiles -= OnAllSpawnableTiles;
-    }
-
     public HexTile GetProceeduralHexTileForAlien(Alien alien)
     {
         if (m_spawnableTiles == null || m_spawnableTiles.Count == 0)
             return default;
 
-        int seed = alien.GetHashCode();
-        UnityEngine.Random.InitState(seed);
-
-        int seededIndex = UnityEngine.Random.Range(0, m_spawnableTiles.Count);
-        return m_spawnableTiles[seededIndex];
+        int index = alien.Id % m_spawnableTiles.Count;
+        return m_spawnableTiles[index];
     }
 
-    private void OnAllSpawnableTiles(List<HexTile> hexTileObjs)
+    public void SetSpawnableTiles(List<HexTile> hexTileObjs)
     {
-        m_spawnableTiles = hexTileObjs;
+        m_spawnableTiles = hexTileObjs.Shuffle();
     }
 }

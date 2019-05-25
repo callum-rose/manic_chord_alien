@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
-using UnityEngine.SceneManagement;
+using Utils;
 
 public class MainSetup : MonoBehaviour
 {
@@ -11,6 +11,8 @@ public class MainSetup : MonoBehaviour
 
     private void Start()
     {
+        LogUtil.Write("\nAPP START v: " + Application.version);
+
         Application.targetFrameRate = 60;
         Input.simulateMouseWithTouches = true;
 

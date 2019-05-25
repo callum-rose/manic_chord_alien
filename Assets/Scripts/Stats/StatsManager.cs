@@ -10,6 +10,9 @@ public class StatsManager : Singleton<StatsManager>
     public delegate void LevelEvent(Level level);
     public static LevelEvent OnLevelChange;
 
+    public delegate void PointsEvent(PointEvent e);
+    public static PointsEvent OnGotPoints;
+
     private Queue<ScoreData> m_pointsToAnimateQueue = new Queue<ScoreData>();
 
 #if UNITY_EDITOR
@@ -29,10 +32,11 @@ public class StatsManager : Singleton<StatsManager>
 
     private Level m_storedCurrentLevel;
 
-    private readonly Dictionary<PointsEvent, int> m_event2PointsDict = new Dictionary<PointsEvent, int>
+    private readonly Dictionary<PointEvent, int> m_event2PointsDict = new Dictionary<PointEvent, int>
     {
-        { PointsEvent.MET_ALIEN, 100 },
-        { PointsEvent.GOT_ITEM, 50 }
+        { PointEvent.MET_ALIEN, 100 },
+        { PointEvent.GOT_ITEM, 50 },
+        { PointEvent.GAVE_ALIEN_ITEM, 50 }
     };
 
     private readonly List<Level> m_levels = new List<Level>
@@ -65,6 +69,7 @@ public class StatsManager : Singleton<StatsManager>
     private void OnEnable()
     {
         AlienMeetManager.OnMetAlien += OnMetAlien;
+        AlienItemManager.OnAlienGotItem += OnAlienGotItem;
         InventoryManager.OnGotItem += OnGotItem;
         GameStateManager.OnGameStateLoaded += OnGameStateLoad;
     }
@@ -72,6 +77,7 @@ public class StatsManager : Singleton<StatsManager>
     private void OnDisable()
     {
         AlienMeetManager.OnMetAlien -= OnMetAlien;
+        AlienItemManager.OnAlienGotItem -= OnAlienGotItem;
         InventoryManager.OnGotItem -= OnGotItem;
         GameStateManager.OnGameStateLoaded -= OnGameStateLoad;
     }
@@ -81,31 +87,45 @@ public class StatsManager : Singleton<StatsManager>
         base.OnDestroy();
 
         AlienMeetManager.OnMetAlien -= OnMetAlien;
+        AlienItemManager.OnAlienGotItem -= OnAlienGotItem;
         InventoryManager.OnGotItem -= OnGotItem;
         GameStateManager.OnGameStateLoaded -= OnGameStateLoad;
     }
 
+    public int GetPointsForEvent(PointEvent e)
+    {
+        return m_event2PointsDict[e];
+    }
+
     private void OnMetAlien(AlienObj alien)
     {
-        OnPointsEvent(PointsEvent.MET_ALIEN);
+        OnPointsEvent(PointEvent.MET_ALIEN);
 
-        ScoreData data = new ScoreData
-        {
-            pointsEvent = PointsEvent.MET_ALIEN,
-            transformPos = alien.transform.position
-        };
+        //ScoreData data = new ScoreData
+        //{
+        //    pointsEvent = PointsEvent.MET_ALIEN,
+        //    transformPos = alien.transform.position
+        //};
 
-        m_pointsToAnimateQueue.Enqueue(data);
+        //m_pointsToAnimateQueue.Enqueue(data);
+    }
+
+    private void OnAlienGotItem(Alien alien)
+    {
+        OnPointsEvent(PointEvent.GAVE_ALIEN_ITEM);
     }
 
     private void OnGotItem(Item item)
     {
-        OnPointsEvent(PointsEvent.GOT_ITEM);
+        OnPointsEvent(PointEvent.GOT_ITEM);
     }
 
-    private void OnPointsEvent(PointsEvent e)
+    private void OnPointsEvent(PointEvent e)
     {
         TotalPoints += m_event2PointsDict[e];
+
+        OnGotPoints?.Invoke(e);
+
         SavePoints();
 
         CheckLevel();
@@ -122,11 +142,6 @@ public class StatsManager : Singleton<StatsManager>
         {
             // gone up a level
             m_storedCurrentLevel = CurrentLevel;
-
-            MessageManager.Instance.Show(
-                string.Format("You've gone up a level to {0}", CurrentLevel.Name),
-                "Awesome!"
-            );
 
             OnLevelChange?.Invoke(CurrentLevel);
 
@@ -159,7 +174,7 @@ public class StatsManager : Singleton<StatsManager>
 
     private struct ScoreData
     {
-        public PointsEvent pointsEvent;
+        public PointEvent pointsEvent;
         public Vector3 transformPos;
     }
 }
@@ -192,7 +207,7 @@ public struct Level : IEquatable<Level>
     }
 }
 
-public enum PointsEvent
+public enum PointEvent
 {
-    MET_ALIEN, GOT_ITEM
+    MET_ALIEN, GOT_ITEM, GAVE_ALIEN_ITEM
 }

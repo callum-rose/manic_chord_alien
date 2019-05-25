@@ -52,15 +52,9 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
 
             // check if items should be on map
             foreach (Item item in m_allCurrentItems)
-            {
-                HexTile itemTile = ItemPositionManager.Instance.GetProceeduralHexTileForItem(item);
-
-                if (itemTile.Exists)
-                    // tile is being shown
-                    if (m_existingItemObjs.Find(io => io.DataObject.Id == item.Id) == null)
-                        // alien not on map
-                        ShowItem(item);
-            }
+                if (m_existingItemObjs.Find(io => io.DataObject.Id == item.Id) == null)
+                    // alien not on map
+                    ShowItem(item);
 
             // filter destroyed ones
             m_existingItemObjs = m_existingItemObjs.Where(i => i != null).ToList();
@@ -84,36 +78,27 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
 
     private void ShowItem(Item item)
     {
-        HexTile spawnableHexTile;
+        HexTile spawnableHexTile = ItemPositionManager.Instance.GetProceeduralHexTileForItem(item);
 
-        int seedOffset = 0;
-        const int loopLimit = 100;
-        int loopCount = 0;
-        do
+        if (!spawnableHexTile.Exists)
+            // tile not in view so just don't bother with this one yet
+            return;
+
+        if (spawnableHexTile.Obj.HasAlienOrItem)
         {
-            spawnableHexTile = ItemPositionManager.Instance.GetProceeduralHexTileForItem(item);
-
-            if (!spawnableHexTile.Exists)
-                // tile not in view so just don't bother with this one yet
-                return;
-
-            seedOffset++;
-            loopCount++;
-        }
-        while (spawnableHexTile.Obj.HasAlienOrItem && loopCount < loopLimit);
-
-        if (loopCount >= loopLimit)
-        {
-            LogUtil.WriteError("No available hex tile was found to spawn an item");
+            // hopefully this won't happen
+            LogUtil.WriteError("Can't spawn this item because the hex tile is already populated");
             return;
         }
 
+        // create item object
         InventoryItemObj newItemObj = ItemObjectManager.Instance.CreateItemGameObject(item, true);
 
         newItemObj.transform.SetParent(spawnableHexTile.Obj.AlienContainer);
         newItemObj.transform.position = Vector3.up * 2;
         newItemObj.transform.localScale = Vector3.one * 0.6f;
 
+        // record
         m_existingItemObjs.Add(newItemObj);
     }
 

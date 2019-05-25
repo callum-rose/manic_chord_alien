@@ -13,22 +13,17 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
     public delegate void LocationEvent(Coordinate coordinate);
     public static event LocationEvent OnLocationUpdateEvent;
 
-    public delegate void CompassEvent(float yAngle);
-    public static event CompassEvent OnCompassUpdateEvent;
-
     public delegate void LocationServicesEvent(bool enabled);
     public static event LocationServicesEvent OnLocationServices;
 
     private const float m_locationUpdateWait = 1;
-    private const float m_compassUpdateWait = 1;
 
     private bool m_locationServiceActive;
+
     private bool m_locationRoutineRunning;
-    private bool m_compassRoutineRunning;
 
 #if UNITY_EDITOR
-    private bool m_spoofLocationRoutineRunning;
-    private bool m_spoofCompassRoutineRunning;
+    public static bool m_spoofLocationRoutineRunning;
 
     private void OnValidate()
     {
@@ -72,8 +67,6 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         OnLocationServices?.Invoke(m_locationServiceActive && Input.location.isEnabledByUser);
 
-        StartCoroutine(UpdateCompassRoutine());
-
         while (m_locationServiceActive && Input.location.isEnabledByUser
 #if UNITY_EDITOR
              && !doSpoofCoordinates
@@ -85,6 +78,8 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
                 latitude = Input.location.lastData.latitude,
                 longitude = Input.location.lastData.longitude
             };
+
+            LogUtil.Write($"h: +-{Input.location.lastData.horizontalAccuracy}");
 
             OnLocationUpdateEvent?.Invoke(coordinate);
                 
@@ -99,32 +94,6 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         m_locationRoutineRunning = false;
     }
 
-    private IEnumerator UpdateCompassRoutine()
-    {
-        if (m_compassRoutineRunning)
-        {
-            //LogUtil.WriteWarning("Spoof Update Location Routine already running");
-            yield break;
-        }
-
-        LogUtil.WriteWarning("Starting compass service");
-        m_compassRoutineRunning = true;
-
-        while (m_locationServiceActive && Input.location.isEnabledByUser
-#if UNITY_EDITOR
-             && !doSpoofCoordinates
-#endif
-        )
-        {
-            OnCompassUpdateEvent?.Invoke(Input.compass.trueHeading);
-
-            yield return new WaitForSeconds(m_compassUpdateWait);
-        }
-
-        LogUtil.WriteWarning("Stopping compass service");
-        m_compassRoutineRunning = false;
-    }
-
 #if UNITY_EDITOR
     private IEnumerator UpdateSpoofLocationRoutine()
     {
@@ -134,14 +103,12 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
             yield break;
         }
 
-        LogUtil.WriteWarning("Starting spoof location service");
+        LogUtil.Write("Starting spoof location service");
         m_spoofLocationRoutineRunning = true;
 
         yield return new WaitForSeconds(2);
 
         OnLocationServices?.Invoke(true);
-
-        StartCoroutine(UpdateSpoofCompassRoutine());
 
         StartCoroutine(UpdateSpoofValuesRoutine());
 
@@ -160,7 +127,7 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         OnLocationServices?.Invoke(false);
 
-        LogUtil.WriteWarning("Stopping spoof location service");
+        LogUtil.Write("Stopping spoof location service");
         m_spoofLocationRoutineRunning = false;
     }
 
@@ -180,28 +147,6 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
             yield return null;
         }
-    }
-
-    private IEnumerator UpdateSpoofCompassRoutine()
-    {
-        if (m_spoofCompassRoutineRunning)
-        {
-            //LogUtil.WriteWarning("Spoof Update Location Routine already running");
-            yield break;
-        }
-
-        LogUtil.WriteWarning("Starting spoof compass service");
-        m_spoofCompassRoutineRunning = true;
-
-        while (doSpoofCoordinates)
-        {
-            OnCompassUpdateEvent?.Invoke(Time.time);
-
-            yield return new WaitForSeconds(m_compassUpdateWait);
-        }
-
-        LogUtil.WriteWarning("Stopping spoof compass service");
-        m_spoofCompassRoutineRunning = false;
     }
 #endif
 

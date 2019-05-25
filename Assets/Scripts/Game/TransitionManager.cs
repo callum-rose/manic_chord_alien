@@ -33,13 +33,15 @@ public class TransitionManager : Singleton<TransitionManager>
 
     private IEnumerator AnimateRoutine(Action midPointAction)
     {
+        const float length = 0.2f;
+
         gradientMat.DOKill();
 
         gradientMat.SetFloat("_Value", 0);
         gradientMat.SetInt("_Invert", 1);
 
-        gradientMat.DOFloat(1, "_Value", 0.5f).SetEase(Ease.Linear);
-        yield return new WaitForSeconds(0.5f);
+        gradientMat.DOFloat(1, "_Value", length).SetEase(Ease.Linear);
+        yield return new WaitForSeconds(length);
 
         midPointAction?.Invoke();
 
@@ -48,6 +50,6 @@ public class TransitionManager : Singleton<TransitionManager>
 
         yield return new WaitForSeconds(0.25f);
 
-        yield return gradientMat.DOFloat(1, "_Value", 0.5f).SetEase(Ease.Linear);
+        yield return gradientMat.DOFloat(1, "_Value", length).SetEase(Ease.Linear);
     }
 }

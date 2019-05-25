@@ -50,17 +50,18 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
     {
         while (true)
         {
+            // if not on game view then don't bother
+            if (ViewManager.Instance.CurrentView != View.GAME)
+            {
+                yield return new WaitForSeconds(1);
+                continue;
+            }
+
             // check if aliens should be on map
             foreach (Alien alien in m_allCurrentAliens)
-            {
-                HexTile alienTile = AlienPositionManager.Instance.GetProceeduralHexTileForAlien(alien);
-
-                if (alienTile.Exists)
-                    // tile is being shown
-                    if (m_existingAlienObjs.Find(ao => ao.DataObject == alien) == null)
-                        // alien not on map
-                        ShowAlien(alien);
-            }
+                if (m_existingAlienObjs.Find(ao => ao.DataObject == alien) == null)
+                    // alien not on map
+                    ShowAlien(alien);
 
             // check for alien references that have been destroyed
             m_existingAlienObjs = m_existingAlienObjs
@@ -98,33 +99,22 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
 
     private void ShowAlien(Alien alien)
     {
-        HexTile spawnableHexTile;
+        HexTile spawnableHexTile = AlienPositionManager.Instance.GetProceeduralHexTileForAlien(alien);
 
-        int seedOffset = 0;
-        const int loopLimit = 100;
-        int loopCount = 0;
-        do
+        if (!spawnableHexTile.Exists)
+            // tile not in view so just don't bother with this one
+            return;
+
+        if (spawnableHexTile.Obj.HasAlienOrItem)
         {
-            spawnableHexTile = AlienPositionManager.Instance.GetProceeduralHexTileForAlien(alien);
-
-            if (!spawnableHexTile.Exists)
-                // tile not in view so just don't bother with this one yet
-                return;
-
-            seedOffset++;
-            loopCount++;
-        }
-        while (spawnableHexTile.Obj.HasAlienOrItem && loopCount < loopLimit);
-
-        if (loopCount >= loopLimit)
-        {
-            LogUtil.WriteError("No available hex tile was found to spawn an alien");
+            // hopefully this won't happen
+            LogUtil.WriteError("Can't spawn this alien because the hex tile is already populated");
             return;
         }
 
-        // check if alien is brand new
         if (!AlienMeetManager.Instance.HasMetAlien(alien))
-        {
+        {        
+            // alien is brand new
             if (!m_alien2ParticleEffectDict.ContainsKey(alien))
             {
                 // add particle effect too
@@ -138,14 +128,17 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
         // remove scenery in hex
         spawnableHexTile.Obj.SceneryContainer.DestroyAllChildren();
 
+        // create alien object
         AlienObj newAlienObj = AlienObjectManager.Instance.CreateAlienGameObject(alien, true);
 
         newAlienObj.transform.SetParent(spawnableHexTile.Obj.AlienContainer, true);
         newAlienObj.transform.localPosition = Vector3.zero;
         newAlienObj.transform.rotation = Quaternion.Euler(0, UnityEngine.Random.Range(0, 360), 0);
 
+        // animate
         newAlienObj.transform.DOScale(0, 0.25f).From();
 
+        // record
         m_existingAlienObjs.Add(newAlienObj);
     }
 
@@ -160,23 +153,8 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
         Destroy(alienObj.gameObject);
     }
 
-
     private void OnNewAlien(Alien alien)
     {
         m_allCurrentAliens.Add(alien);
     }
-
-    //private void OnNewHexTilesShown(List<HexTile> hexTiles)
-    //{
-    //    m_shownTiles = hexTiles;
-    //}
-
-    //private void OnDrawGizmos()
-    //{
-    //    foreach (Alien alien in allAliens)
-    //    {
-    //        Gizmos.color = alien.Colour;
-    //        Gizmos.DrawSphere(alien.Position.XY2XZ(), 3);
-    //    }
-    //}
 }
