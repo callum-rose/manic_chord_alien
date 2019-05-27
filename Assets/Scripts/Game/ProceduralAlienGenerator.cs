@@ -5,28 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using Utils;
 
 public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IInitialisable
 {
     public delegate void AlienEvent(Alien alien);
     public event AlienEvent OnNewAlien;
 
-    // TODO
-    private List<string> m_alienNamesList = new List<string>
-    {
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "1a",
-        "2a",
-        "3a",
-        "4a",
-        "5a",
-        "6a",
-    };
+    private List<string> m_alienNamesList;
 
     private DateTime m_eventStartTime;
 
@@ -34,6 +20,22 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
     private readonly TimeSpan m_alienLifeSpan = new TimeSpan(2, 0, 0);
 
     private int m_lastId;
+
+    private void Awake()
+    {
+        string text;
+        if (FileUtil.ReadTextFromResouces("alien_names", out text))
+        {
+            m_alienNamesList = text
+                .Split(new char[] { '\n', '\r', ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Distinct()
+                .ToList();
+        }
+        else
+        {
+            LogUtil.WriteError("No names");
+        }
+    }
 
     public void Init()
     {

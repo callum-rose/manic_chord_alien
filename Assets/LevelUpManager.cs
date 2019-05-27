@@ -68,13 +68,23 @@ public class LevelUpManager : MonoBehaviour
         // queue points event to be shown later 
         m_undisplayedPointsEvents.Enqueue(e);
 
-        m_actionQueue.Enqueue(
-            () =>
-            {
-                LevelCanvasManager lcm = Instantiate(levelCanvasManagerPrefab);
-                lcm.Setup(m_undisplayedPointsEvents);
-                m_undisplayedPointsEvents.Clear();
-            }
-        );
+        switch (e)
+        {
+            case PointEvent.MET_ALIEN:
+            case PointEvent.GAVE_ALIEN_ITEM:
+                m_actionQueue.Enqueue(ShowLevelUpPanel);
+                break;
+
+            case PointEvent.GOT_ITEM:
+                ShowLevelUpPanel();
+                break;
+        }
+    }
+
+    private void ShowLevelUpPanel()
+    {
+        LevelCanvasManager lcm = Instantiate(levelCanvasManagerPrefab);
+        lcm.Setup(m_undisplayedPointsEvents);
+        m_undisplayedPointsEvents.Clear();
     }
 }

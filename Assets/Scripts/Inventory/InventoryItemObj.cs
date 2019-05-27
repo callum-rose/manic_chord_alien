@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 using CustomExtensions;
+using DG.Tweening;
 
 [RequireComponent(typeof(Collider))]
 public class InventoryItemObj : MonoBehaviour, IDataObject<Item>
@@ -43,7 +44,17 @@ public class InventoryItemObj : MonoBehaviour, IDataObject<Item>
     private void OnMouseUpAsButton()
     {
         if (ViewManager.Instance.CurrentView == View.GAME)
+        {
             if (m_playerNear)
+            {
                 OnPlayerInteract?.Invoke(this);
+
+                GetComponent<Rotator>().enabled = false;
+
+                Sequence seq = DOTween.Sequence();
+                seq.Append(transform.DOMoveY(20, 2).SetEase(Ease.InQuad).SetRelative());
+                seq.Join(transform.DORotate(new Vector3(0, 1000, 0), 2).SetEase(Ease.InQuad).SetRelative());
+            }
+        }
     }
 }

@@ -91,12 +91,15 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
             return;
         }
 
+        // remove scenery in hex
+        spawnableHexTile.Obj.SceneryContainer.DestroyAllChildren();
+
         // create item object
         InventoryItemObj newItemObj = ItemObjectManager.Instance.CreateItemGameObject(item, true);
 
         newItemObj.transform.SetParent(spawnableHexTile.Obj.AlienContainer);
-        newItemObj.transform.position = Vector3.up * 2;
-        newItemObj.transform.localScale = Vector3.one * 0.6f;
+        newItemObj.transform.localPosition = Vector3.up;
+        newItemObj.transform.localScale = Vector3.one * 2 / spawnableHexTile.Obj.transform.localScale.x;
 
         // record
         m_existingItemObjs.Add(newItemObj);
@@ -118,18 +121,4 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
     {
         m_allCurrentItems.Add(item);
     }
-
-    //private void OnNewHexTilesShown(List<HexTile> hexTiles)
-    //{
-    //    m_shownTiles = hexTiles;
-    //}
-
-    //private void OnDrawGizmos()
-    //{
-    //    foreach (Alien alien in allAliens)
-    //    {
-    //        Gizmos.color = alien.Colour;
-    //        Gizmos.DrawSphere(alien.Position.XY2XZ(), 3);
-    //    }
-    //}
 }

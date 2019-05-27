@@ -44,6 +44,8 @@ public class PlayerLocation : MonoBehaviour
     {
         if (m_prevTargetPosition == position)
             return;
+
+        print(string.Format("{0}, {1}", MapManager.Instance.ConvertWorld2GridPos(position).x, MapManager.Instance.ConvertWorld2GridPos(position).y));
             
         OnPlayerTargetPosChangeEvent?.Invoke(position);
 

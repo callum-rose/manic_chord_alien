@@ -22,7 +22,7 @@ public class GameStateManager : Singleton<GameStateManager>
         { GameState.PRE_GAME, View.GAME },
         { GameState.MAIN, View.GAME },
         { GameState.MET_ALIEN, View.ALIEN },
-        { GameState.GOT_ITEM, View.INVENTORY },
+        { GameState.GOT_ITEM, View.GAME },
         { GameState.VIEWING_FRIENDS, View.FRIENDS },
         { GameState.VIEWING_ALIEN, View.ALIEN },
         { GameState.VIEWING_INVENTORY, View.INVENTORY },
@@ -40,7 +40,7 @@ public class GameStateManager : Singleton<GameStateManager>
     {
         DeviceLocationManager.OnLocationServices += DeviceLocationManager_OnLocationServices;
         AlienMeetManager.OnMetAlien += OnMetAlien;
-        InventoryManager.OnGotItem += OnGotItem;
+        //InventoryManager.OnGotItem += OnGotItem;
         AlienCard.OnCardPress += OnAlienCardPressed;
         GameUIManager.OnViewButton += OnGameUIButtonPressed;
         ViewManager.OnViewLoaded += OnViewLoaded;
@@ -50,7 +50,7 @@ public class GameStateManager : Singleton<GameStateManager>
     {
         DeviceLocationManager.OnLocationServices -= DeviceLocationManager_OnLocationServices;
         AlienMeetManager.OnMetAlien -= OnMetAlien;
-        InventoryManager.OnGotItem -= OnGotItem;
+        //InventoryManager.OnGotItem -= OnGotItem;
         AlienCard.OnCardPress -= OnAlienCardPressed;
         GameUIManager.OnViewButton -= OnGameUIButtonPressed;
         ViewManager.OnViewLoaded -= OnViewLoaded;
@@ -61,7 +61,7 @@ public class GameStateManager : Singleton<GameStateManager>
         base.OnDestroy();
         DeviceLocationManager.OnLocationServices -= DeviceLocationManager_OnLocationServices;
         AlienMeetManager.OnMetAlien -= OnMetAlien;
-        InventoryManager.OnGotItem -= OnGotItem;
+        //InventoryManager.OnGotItem -= OnGotItem;
         AlienCard.OnCardPress -= OnAlienCardPressed;
         GameUIManager.OnViewButton -= OnGameUIButtonPressed;
         ViewManager.OnViewLoaded -= OnViewLoaded;
@@ -143,15 +143,15 @@ public class GameStateManager : Singleton<GameStateManager>
         SetState(GameState.MET_ALIEN);
     }
 
-    private void OnGotItem(Item item)
-    {
-        m_toViewData = new InventoryPassThroughData
-        {
-            item = item
-        };
+    //private void OnGotItem(Item item)
+    //{
+    //    m_toViewData = new InventoryPassThroughData
+    //    {
+    //        item = item
+    //    };
 
-        SetState(GameState.GOT_ITEM);
-    }
+    //    SetState(GameState.GOT_ITEM);
+    //}
 
     private void OnAlienCardPressed(Alien alien)
     {

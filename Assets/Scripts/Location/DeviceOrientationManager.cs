@@ -85,6 +85,7 @@ public class DeviceOrientationManager : MonoBehaviour
 
         LogUtil.Write(3);
 
+        Input.compass.enabled = true;
 
         StartCoroutine(FilterCompassRoutine());
         StartCoroutine(CompassBroadcastRoutine());
@@ -101,15 +102,13 @@ public class DeviceOrientationManager : MonoBehaviour
         LogUtil.Write("Starting compass service");
         m_compassBroadcastRoutineRunning = true;
 
-        Input.compass.enabled = true;
-
         while (m_locationServiceActive && Input.compass.enabled && Input.location.isEnabledByUser
 #if UNITY_EDITOR
              && !DeviceLocationManager.m_spoofLocationRoutineRunning
 #endif
         )
         {
-            OnCompassUpdateEvent?.Invoke(Input.compass.trueHeading);
+            OnCompassUpdateEvent?.Invoke(m_filteredHeading);
 
             LogUtil.Write(m_filteredHeading % 360);
 
@@ -139,7 +138,10 @@ public class DeviceOrientationManager : MonoBehaviour
         )
         {
             // add new value
-            m_headingDataPoints.Enqueue(Time.time);
+            m_headingDataPoints.Enqueue(Input.compass.trueHeading);
+
+            if (m_headingDataPoints.Count < MaxDataPoints)
+                continue;
 
             // remove old values
             while (m_headingDataPoints.Count > MaxDataPoints)
@@ -153,6 +155,8 @@ public class DeviceOrientationManager : MonoBehaviour
 
             // set
             m_filteredHeading = weightedDataPoints.Sum();
+
+            yield return null;
         }
 
         m_compassRoutineRunning = false;

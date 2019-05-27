@@ -28,6 +28,7 @@ public class GameUIManager : MonoBehaviour {
         DeviceLocationManager.OnLocationServices += OnLocationServiceUpdate;
         GameStateManager.OnStateChange += OnStateChange;
         StatsManager.OnLevelChange += OnLevelChange;
+        InventoryManager.OnGotItem += OnGotItem;
 
         levelText.text = StatsManager.Instance.CurrentLevel.Number.ToString();
     }
@@ -37,6 +38,7 @@ public class GameUIManager : MonoBehaviour {
         DeviceLocationManager.OnLocationServices -= OnLocationServiceUpdate;
         GameStateManager.OnStateChange -= OnStateChange;
         StatsManager.OnLevelChange -= OnLevelChange;
+        InventoryManager.OnGotItem -= OnGotItem;
     }
 
     private void OnDestroy()
@@ -44,6 +46,7 @@ public class GameUIManager : MonoBehaviour {
         DeviceLocationManager.OnLocationServices -= OnLocationServiceUpdate;
         GameStateManager.OnStateChange -= OnStateChange;
         StatsManager.OnLevelChange -= OnLevelChange;
+        InventoryManager.OnGotItem -= OnGotItem;
     }
 
     private void OnLocationServiceUpdate(bool enabled)
@@ -90,5 +93,10 @@ public class GameUIManager : MonoBehaviour {
     private void OnLevelChange(Level level)
     {
         levelText.text = level.Number.ToString();
+    }
+
+    private void OnGotItem(Item item)
+    {
+        inventoryButton.transform.DOPunchScale(Vector3.one * 0.5f, 1);
     }
 }

@@ -272,7 +272,7 @@ namespace Utils
 
         public static bool ReadTextFromResouces(string filename, out string text)
         {
-            return ReadText(persistantPath, filename, out text);
+            return ReadText(resourcesPath, filename, out text);
         }
 
         public static bool ReadText(string directory, string filename, out string text)
