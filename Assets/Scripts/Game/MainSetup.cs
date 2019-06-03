@@ -4,6 +4,7 @@ using Utils;
 
 public class MainSetup : MonoBehaviour
 {
+    [SerializeField] private SettingsManager settingsManager;
     [SerializeField] private DeviceLocationManager deviceLocationManager;
     [SerializeField] private AlienMeetManager alienMeetManager;
     [SerializeField] private ViewManager uiManager;
@@ -16,9 +17,10 @@ public class MainSetup : MonoBehaviour
         Application.targetFrameRate = 60;
         Input.simulateMouseWithTouches = true;
 
-        deviceLocationManager.Init();
-        alienMeetManager.Init();
-        uiManager.Init();
-        easyMobileInitialiser.Init();
+        (settingsManager as IInitialisable).Init();
+        (deviceLocationManager as IInitialisable).Init();
+        (alienMeetManager as IInitialisable).Init();
+        (uiManager as IInitialisable).Init();
+        (easyMobileInitialiser as IInitialisable).Init();
     }
 }

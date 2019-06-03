@@ -28,6 +28,7 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         { View.FRIENDS, "Friends" },
         { View.INVENTORY, "Inventory" },
         { View.SCHEDULE, "Schedule" },
+        { View.SETTINGS, "Settings" },
     };
 
     public void Init()
@@ -262,5 +263,6 @@ public enum View
     //EVENT_INFO = 3,
     FRIENDS,
     ALIEN,
-    INVENTORY
+    INVENTORY,
+    SETTINGS
 }

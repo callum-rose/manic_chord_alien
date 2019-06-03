@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using EasyMobile;
 
-public class EasyMobileInitialiser : MonoBehaviour {
+public class EasyMobileInitialiser : MonoBehaviour, IInitialisable {
 
     public void Init()
     {

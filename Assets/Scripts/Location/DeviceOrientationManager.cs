@@ -108,7 +108,7 @@ public class DeviceOrientationManager : MonoBehaviour
 #endif
         )
         {
-            OnCompassUpdateEvent?.Invoke(m_filteredHeading);
+            OnCompassUpdateEvent?.Invoke(Input.compass.trueHeading);
 
             LogUtil.Write(m_filteredHeading % 360);
 

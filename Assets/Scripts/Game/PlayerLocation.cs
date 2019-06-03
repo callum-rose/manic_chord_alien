@@ -45,7 +45,7 @@ public class PlayerLocation : MonoBehaviour
         if (m_prevTargetPosition == position)
             return;
 
-        print(string.Format("{0}, {1}", MapManager.Instance.ConvertWorld2GridPos(position).x, MapManager.Instance.ConvertWorld2GridPos(position).y));
+        //print(string.Format("{0}, {1}", MapManager.Instance.ConvertWorld2GridPos(position).x, MapManager.Instance.ConvertWorld2GridPos(position).y));
             
         OnPlayerTargetPosChangeEvent?.Invoke(position);
 
@@ -66,7 +66,10 @@ public class PlayerLocation : MonoBehaviour
         Vector3 positionXYZ = position.XY2XZ();
         positionXYZ.y = (terrainYAroundCircle.Count > 0 ? terrainYAroundCircle.Max() : 0) + 0.5f;
 
-        playerTransform.DOMove(positionXYZ, 1f).SetEase(Ease.InOutSine);
+        if (SettingsManager.SpoofLocation)
+            playerTransform.position = positionXYZ;
+        else
+            playerTransform.DOMove(positionXYZ, 1f).SetEase(Ease.InOutSine);
 
         m_prevTargetPosition = position;
     }

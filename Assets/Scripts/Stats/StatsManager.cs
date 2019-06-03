@@ -41,12 +41,13 @@ public class StatsManager : Singleton<StatsManager>
 
     private readonly List<Level> m_levels = new List<Level>
     {
-        new Level { Number = 1, Name = "Amateur UFOlogist", Points = 0 },
-        new Level { Number = 2, Name = "Martian Enthusiast", Points = 100 },
-        new Level { Number = 3, Name = "Alien Authority", Points = 300 },
-        new Level { Number = 4, Name = "‘Out Of This World’ Whizz-Kid", Points = 700 },
-        new Level { Number = 5, Name = "Space Specialist", Points = 1200 },
-        new Level { Number = 6, Name = "Extraterrestrial Expert", Points = 1800 }
+        new Level { Number = 0, Name = "Rookie", Points = 0 },
+        new Level { Number = 1, Name = "Amateur UFOlogist", Points = 100 },
+        new Level { Number = 2, Name = "Martian Enthusiast", Points = 300 },
+        new Level { Number = 3, Name = "Alien Authority", Points = 600 },
+        new Level { Number = 4, Name = "‘Out Of This World’ Whizz-Kid", Points = 1000 },
+        new Level { Number = 5, Name = "Space Specialist", Points = 1500 },
+        new Level { Number = 6, Name = "Extraterrestrial Expert", Points = 2100 }
     };
 
     public Level CurrentLevel => m_levels.LastOrDefault(l => l.Points <= TotalPoints);
@@ -54,6 +55,8 @@ public class StatsManager : Singleton<StatsManager>
     public Level NextLevel => m_levels.FirstOrDefault(l => l.Points > TotalPoints);
 
     public int CurrentLevelNum => CurrentLevel.Number;
+
+    public bool IsAtMaxLevel => TotalPoints >= m_levels.Last().Points;
 
     public int GetPointsToNextLevel()
     {

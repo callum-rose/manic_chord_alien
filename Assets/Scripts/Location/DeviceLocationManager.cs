@@ -5,11 +5,6 @@ using CustomExtensions;
 
 public class DeviceLocationManager : MonoBehaviour, IInitialisable
 {
-#if UNITY_EDITOR
-    [SerializeField] private bool doSpoofCoordinates;
-    [SerializeField] private float spoofLatitude, spoofLongitude;
-#endif
-
     public delegate void LocationEvent(Coordinate coordinate);
     public static event LocationEvent OnLocationUpdateEvent;
 
@@ -22,9 +17,9 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     private bool m_locationRoutineRunning;
 
-#if UNITY_EDITOR
     public static bool m_spoofLocationRoutineRunning;
 
+#if UNITY_EDITOR
     private void OnValidate()
     {
         if (Application.isPlaying)
@@ -34,13 +29,11 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     public void Init()
     {
-#if UNITY_EDITOR
-        if (doSpoofCoordinates)
+        if (SettingsManager.SpoofLocation)
         {
             StartCoroutine(UpdateSpoofLocationRoutine());
         }
         else
-#endif
         if (Input.location.isEnabledByUser)
         {
             StartCoroutine(UpdateLocationRoutine());
@@ -67,11 +60,7 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         OnLocationServices?.Invoke(m_locationServiceActive && Input.location.isEnabledByUser);
 
-        while (m_locationServiceActive && Input.location.isEnabledByUser
-#if UNITY_EDITOR
-             && !doSpoofCoordinates
-#endif
-        )
+        while (m_locationServiceActive && Input.location.isEnabledByUser && SettingsManager.SpoofLocation)
         { 
             Coordinate coordinate = new Coordinate
             {
@@ -94,7 +83,6 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         m_locationRoutineRunning = false;
     }
 
-#if UNITY_EDITOR
     private IEnumerator UpdateSpoofLocationRoutine()
     {
         if (m_spoofLocationRoutineRunning)
@@ -112,17 +100,17 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         StartCoroutine(UpdateSpoofValuesRoutine());
 
-        while (doSpoofCoordinates)
+        while (SettingsManager.SpoofLocation)
         {
             Coordinate coordinate = new Coordinate
             {
-                latitude = spoofLatitude,
-                longitude = spoofLongitude
+                latitude = SettingsManager.SpoofLatitude,
+                longitude = SettingsManager.SpoofLongitude
             };
 
             OnLocationUpdateEvent?.Invoke(coordinate);
 
-            yield return new WaitForSeconds(m_locationUpdateWait);
+            yield return null;
         }
 
         OnLocationServices?.Invoke(false);
@@ -133,22 +121,21 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     private IEnumerator UpdateSpoofValuesRoutine()
     {
-        while (doSpoofCoordinates)
+        while (SettingsManager.SpoofLocation)
         {
             if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
-                spoofLongitude += 0.0001f * Time.deltaTime;
+                SettingsManager.SpoofLongitude += 0.0001f * Time.deltaTime;
             else if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
-                spoofLongitude -= 0.0001f * Time.deltaTime;
+                SettingsManager.SpoofLongitude -= 0.0001f * Time.deltaTime;
 
             if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
-                spoofLatitude += 0.0001f * Time.deltaTime;
+                SettingsManager.SpoofLatitude += 0.0001f * Time.deltaTime;
             else if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S))
-                spoofLatitude -= 0.0001f * Time.deltaTime;
+                SettingsManager.SpoofLatitude -= 0.0001f * Time.deltaTime;
 
             yield return null;
         }
     }
-#endif
 
     private IEnumerator InitialiseLocationServiceRoutine()
     {

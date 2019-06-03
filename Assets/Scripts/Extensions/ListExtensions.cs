@@ -6,9 +6,9 @@ namespace CustomExtensions
 {
     public static class ListExtensions
     {
-        public static List<T> Shuffle<T>(this List<T> list)
+        public static List<T> Shuffle<T>(this List<T> list, int? seed = null)
         {
-            Random rnd = new Random();
+            Random rnd = seed.HasValue ? new Random(seed.Value) : new Random();
             return list.OrderBy(item => rnd.Next()).ToList();
         }
 

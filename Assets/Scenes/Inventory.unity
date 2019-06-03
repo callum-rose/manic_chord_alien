@@ -933,12 +933,12 @@ MonoBehaviour:
   m_Padding:
     m_Left: 0
     m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
+    m_Top: 50
+    m_Bottom: 50
   m_ChildAlignment: 1
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 300, y: 360}
+  m_CellSize: {x: 350, y: 360}
   m_Spacing: {x: 50, y: 50}
   m_Constraint: 0
   m_ConstraintCount: 2
@@ -1253,13 +1253,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2047454826}
-  m_LocalRotation: {x: 0.4178126, y: -0.32759255, z: 0.06725579, w: 0.84474397}
+  m_LocalRotation: {x: 0.298847, y: -0.1742464, z: 0.08357922, w: 0.9345284}
   m_LocalPosition: {x: -11.413379, y: 8.817085, z: 96.91989}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 1
-  m_LocalEulerAnglesHint: {x: 48.586002, y: -48.741, z: -14.008}
+  m_LocalEulerAnglesHint: {x: 35.993, y: -19.924002, z: 3.69}
 --- !u!1001 &2067821906
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1418,7 +1418,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.41176474, g: 0.41176474, b: 0.41176474, a: 1}
+  m_Color: {r: 0.33333334, g: 0, b: 0.56078434, a: 1}
   m_RaycastTarget: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
