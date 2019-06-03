@@ -5,39 +5,43 @@ using Utils;
 
 public class SettingsManager : MonoBehaviour, IInitialisable
 {
-    public static bool SpoofLocation
+    public delegate void SettingsEvent();
+    public static event SettingsEvent OnSettingChange;
+
+    public static bool DoSpoofLocation
     {
         get => m_spoofLocation;
         set
         {
-            m_spoofLocation = value;
-            PlayerPrefs.SetInt(m_setting2KeyDict[Setting.SPOOF_LOCATION], value ? 1 : 0);
+            if (value != m_spoofLocation)
+            {
+                m_spoofLocation = value;
+                PlayerPrefs.SetInt(m_setting2KeyDict[Setting.SPOOF_LOCATION], value ? 1 : 0);
+
+                OnSettingChange?.Invoke();
+            }
         }
     }
 
-    public static float SpoofLatitude
+    public static Coordinate SpoofCoordinate
     {
-        get => m_spoofLatitude;
+        get => m_spoofCoordinate;
         set
         {
-            m_spoofLatitude = value;
-            PlayerPrefs.SetFloat(m_setting2KeyDict[Setting.SPOOF_LATITUDE], value);
-        }
-    }
+            if (value != m_spoofCoordinate)
+            {
+                m_spoofCoordinate = value;
 
-    public static float SpoofLongitude
-    {
-        get => m_spoofLongitude;
-        set
-        {
-            m_spoofLongitude = value;
-            PlayerPrefs.SetFloat(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], value);
+                PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], value.ToString());
+                PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], value.ToString());
+
+                OnSettingChange?.Invoke();
+            }
         }
     }
 
     private static bool m_spoofLocation;
-    private static float m_spoofLatitude = 53.810614f;
-    private static float m_spoofLongitude = -1.561274f;
+    private static Coordinate m_spoofCoordinate;
 
     private static Dictionary<Setting, string> m_setting2KeyDict = new Dictionary<Setting, string>
     {
@@ -57,8 +61,9 @@ public class SettingsManager : MonoBehaviour, IInitialisable
     {
         m_spoofLocation = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.SPOOF_LOCATION], 0) == 1;
 
-        m_spoofLatitude = PlayerPrefs.GetFloat(m_setting2KeyDict[Setting.SPOOF_LATITUDE], 0f);
-        m_spoofLongitude = PlayerPrefs.GetFloat(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], 0f);
+        double lat = double.Parse(PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], "53.810614"));
+        double lon = double.Parse(PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], "-1.561274"));
+        m_spoofCoordinate = new Coordinate(lat, lon);
     }
 
     private enum Setting

@@ -1,5 +1,5 @@
 ﻿using UnityEngine;
-using CustomExtensions;
+using System;
 
 namespace Utils
 {
@@ -10,24 +10,23 @@ namespace Utils
         /// </summary>
         /// <param name="latitude">Latitude in degrees.</param>
         /// <param name="longitude">Longitude in degrees.</param>
-        public static Vector2 FromGlobeToXY(float latitude, float longitude)
+        public static Vector2 FromGlobeToXY(double latitude, double longitude)
         {
             // convert to radians
             latitude = latitude * Mathf.PI / 180;
             longitude = longitude * Mathf.PI / 180;
 
             // in meters
-            const float worldRadius = 6367000;
-            const float worldCircumference = 2 * Mathf.PI * worldRadius;
+            const double worldRadius = 6367000.0;
             // the reference meridian in radians i.e. Greenwich
-            const float longitude0 = 0;
-            const float a = Mathf.PI / 4;
+            const double longitude0 = 0;
+            const double a = Mathf.PI / 4;
 
             // mercator projection formula
-            float x = worldRadius * (longitude - longitude0);
-            float y = worldRadius * Mathf.Log(Mathf.Tan(a + latitude / 2));
+            double x = worldRadius * (longitude - longitude0);
+            double y = worldRadius * Math.Log(Math.Tan(a + latitude / 2));
 
-            return new Vector2(x, y);
+            return new Vector2((float)x, (float)y);
         }
 
         /// <summary>

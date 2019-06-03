@@ -4,16 +4,16 @@ using System;
 [System.Serializable]
 public struct Coordinate : IEquatable<Coordinate>
 {
-    [SerializeField] public float latitude, longitude, altitude;
+    [SerializeField] public double latitude, longitude, altitude;
 
-    public Coordinate (float latitude, float longitude)
+    public Coordinate (double latitude, double longitude)
     {
         this.latitude = latitude;
         this.longitude = longitude;
         this.altitude = 0;
     }
 
-    public Coordinate(float latitude, float longitude, float altitude)
+    public Coordinate(double latitude, double longitude, double altitude)
     {
         this.latitude = latitude;
         this.longitude = longitude;
@@ -40,6 +40,16 @@ public struct Coordinate : IEquatable<Coordinate>
     public static bool operator !=(Coordinate coordinate1, Coordinate coordinate2)
     {
         return !(coordinate1 == coordinate2);
+    }
+
+    public static Coordinate operator +(Coordinate coordinate1, Coordinate coordinate2)
+    {
+        return new Coordinate(coordinate1.latitude + coordinate2.latitude, coordinate1.longitude + coordinate2.longitude);
+    }
+
+    public static Coordinate operator -(Coordinate coordinate1, Coordinate coordinate2)
+    {
+        return new Coordinate(coordinate1.latitude - coordinate2.latitude, coordinate1.longitude - coordinate2.longitude);
     }
 
     public override string ToString()

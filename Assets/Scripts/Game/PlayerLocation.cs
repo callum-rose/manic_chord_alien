@@ -66,7 +66,7 @@ public class PlayerLocation : MonoBehaviour
         Vector3 positionXYZ = position.XY2XZ();
         positionXYZ.y = (terrainYAroundCircle.Count > 0 ? terrainYAroundCircle.Max() : 0) + 0.5f;
 
-        if (SettingsManager.SpoofLocation)
+        if (SettingsManager.DoSpoofLocation)
             playerTransform.position = positionXYZ;
         else
             playerTransform.DOMove(positionXYZ, 1f).SetEase(Ease.InOutSine);

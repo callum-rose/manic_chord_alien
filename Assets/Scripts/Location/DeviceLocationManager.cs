@@ -19,6 +19,26 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     public static bool m_spoofLocationRoutineRunning;
 
+    private void OnEnable()
+    {
+        SettingsManager.OnSettingChange += SettingsManager_OnSettingChange;
+    }
+
+    private void OnDisable()
+    {
+        SettingsManager.OnSettingChange -= SettingsManager_OnSettingChange;
+    }
+
+    private void OnDestroy()
+    {
+        SettingsManager.OnSettingChange -= SettingsManager_OnSettingChange;
+    }
+
+    private void SettingsManager_OnSettingChange()
+    {
+        Init();
+    }
+
 #if UNITY_EDITOR
     private void OnValidate()
     {
@@ -29,12 +49,11 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     public void Init()
     {
-        if (SettingsManager.SpoofLocation)
+        if (SettingsManager.DoSpoofLocation)
         {
             StartCoroutine(UpdateSpoofLocationRoutine());
         }
-        else
-        if (Input.location.isEnabledByUser)
+        else if (Input.location.isEnabledByUser)
         {
             StartCoroutine(UpdateLocationRoutine());
         }
@@ -60,7 +79,7 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         OnLocationServices?.Invoke(m_locationServiceActive && Input.location.isEnabledByUser);
 
-        while (m_locationServiceActive && Input.location.isEnabledByUser && SettingsManager.SpoofLocation)
+        while (m_locationServiceActive && Input.location.isEnabledByUser && SettingsManager.DoSpoofLocation)
         { 
             Coordinate coordinate = new Coordinate
             {
@@ -100,15 +119,9 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         StartCoroutine(UpdateSpoofValuesRoutine());
 
-        while (SettingsManager.SpoofLocation)
+        while (SettingsManager.DoSpoofLocation)
         {
-            Coordinate coordinate = new Coordinate
-            {
-                latitude = SettingsManager.SpoofLatitude,
-                longitude = SettingsManager.SpoofLongitude
-            };
-
-            OnLocationUpdateEvent?.Invoke(coordinate);
+            OnLocationUpdateEvent?.Invoke(SettingsManager.SpoofCoordinate);
 
             yield return null;
         }
@@ -121,17 +134,19 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     private IEnumerator UpdateSpoofValuesRoutine()
     {
-        while (SettingsManager.SpoofLocation)
+        while (SettingsManager.DoSpoofLocation)
         {
+            Coordinate velCoord = new Coordinate();
+
             if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
-                SettingsManager.SpoofLongitude += 0.0001f * Time.deltaTime;
+                SettingsManager.SpoofCoordinate += new Coordinate(0, 0.0001f * Time.deltaTime);
             else if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
-                SettingsManager.SpoofLongitude -= 0.0001f * Time.deltaTime;
+                SettingsManager.SpoofCoordinate -= new Coordinate(0, 0.0001f * Time.deltaTime);
 
             if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
-                SettingsManager.SpoofLatitude += 0.0001f * Time.deltaTime;
+                SettingsManager.SpoofCoordinate += new Coordinate(0.0001f * Time.deltaTime, 0);
             else if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S))
-                SettingsManager.SpoofLatitude -= 0.0001f * Time.deltaTime;
+                SettingsManager.SpoofCoordinate -= new Coordinate(0.0001f * Time.deltaTime, 0);
 
             yield return null;
         }

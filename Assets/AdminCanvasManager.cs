@@ -13,22 +13,27 @@ public class AdminCanvasManager : MonoBehaviour
 
     private void DPad_OnPress(DPad.Direction direction)
     {
-        const float dist = 0.00001f;
+        const double dist = 0.000001;
 
+        Coordinate velCoord;
         switch(direction)
         {
             case DPad.Direction.UP:
-                SettingsManager.SpoofLatitude += dist / 2;
+                velCoord = new Coordinate(dist / 2, 0);
                 break;
             case DPad.Direction.RIGHT:
-                SettingsManager.SpoofLongitude += dist;
+                velCoord = new Coordinate(0, dist);
                 break;
             case DPad.Direction.DOWN:
-                SettingsManager.SpoofLatitude -= dist / 2;
+                velCoord = new Coordinate(-dist / 2, 0);
                 break;
             case DPad.Direction.LEFT:
-                SettingsManager.SpoofLongitude -= dist;
+                velCoord = new Coordinate(0, -dist);
+                break;
+            default:
+                velCoord = new Coordinate();
                 break;
         }
+        SettingsManager.SpoofCoordinate += velCoord;
     }
 }

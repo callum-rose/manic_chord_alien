@@ -11,16 +11,23 @@ public class SettingsCanvasManager : MonoBehaviour
 
     private void Awake()
     {
-        spoofLocationToggle.onValueChanged.AddListener(isOn => SettingsManager.SpoofLocation = isOn);
+        spoofLocationToggle.onValueChanged.AddListener(isOn => SettingsManager.DoSpoofLocation = isOn);
 
-        latitudeInputField.onValueChanged.AddListener(text => SettingsManager.SpoofLatitude = float.Parse(text));
-        longitudeInputField.onValueChanged.AddListener(text => SettingsManager.SpoofLongitude = float.Parse(text));
+        latitudeInputField.onValueChanged.AddListener(s => ParseTextToCoord());
+        longitudeInputField.onValueChanged.AddListener(s => ParseTextToCoord());
     }
 
     private void Start()
     {
-        spoofLocationToggle.isOn = SettingsManager.SpoofLocation;
-        latitudeInputField.text = SettingsManager.SpoofLatitude.ToString();
-        longitudeInputField.text = SettingsManager.SpoofLongitude.ToString();
+        spoofLocationToggle.isOn = SettingsManager.DoSpoofLocation;
+        latitudeInputField.text = SettingsManager.SpoofCoordinate.latitude.ToString();
+        longitudeInputField.text = SettingsManager.SpoofCoordinate.longitude.ToString();
+    }
+
+    private void ParseTextToCoord()
+    {
+        double lat = double.Parse(latitudeInputField.text);
+        double lon = double.Parse(longitudeInputField.text);
+        SettingsManager.SpoofCoordinate = new Coordinate(lat, lon);
     }
 }
