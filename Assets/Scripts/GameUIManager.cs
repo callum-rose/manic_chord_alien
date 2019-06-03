@@ -8,7 +8,7 @@ using TMPro;
 
 public class GameUIManager : MonoBehaviour {
 
-    [SerializeField] MyButton aliensButton, inventoryButton, scheduleButton;
+    [SerializeField] MyButton aliensButton, inventoryButton, scheduleButton, settingsButton;
     [SerializeField] TextMeshProUGUI levelText;
 
     [SerializeField] Animator animator;
@@ -21,6 +21,7 @@ public class GameUIManager : MonoBehaviour {
         aliensButton.OnClick += GoToFriends;
         inventoryButton.OnClick += GoToInventory;
         scheduleButton.OnClick += GoToScheduleView;
+        settingsButton.OnClick += SettingsButton_OnClick;
     }
 
     private void OnEnable()
@@ -67,6 +68,11 @@ public class GameUIManager : MonoBehaviour {
     private void GoToScheduleView()
     {
         OnViewButton?.Invoke(View.SCHEDULE);
+    }
+
+    private void SettingsButton_OnClick()
+    {
+        OnViewButton?.Invoke(View.SETTINGS);
     }
 
     private void OnStateChange(GameState state, GameState lastState)

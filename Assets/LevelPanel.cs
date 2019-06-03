@@ -29,6 +29,12 @@ public class LevelPanel : MonoBehaviour
             StatsManager.Instance.NextLevel.Name
         );
 
+        if (StatsManager.Instance.IsAtMaxLevel)
+        {
+            progressBar.gameObject.SetActive(false);
+            return;
+        }
+
         progressBar.SetProgress(
             StatsManager.Instance.TotalPoints,
             StatsManager.Instance.CurrentLevel.Points,

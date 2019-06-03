@@ -5,13 +5,26 @@ using Cinemachine;
 using DG.Tweening;
 using CustomExtensions;
 
-public class GameCameraManager : MonoBehaviour
+public class GameCameraManager : MonoBehaviour, IInitialisable
 {
     [SerializeField] CinemachineFreeLook mainCam;
     [SerializeField] CinemachineVirtualCameraBase preGamePanCam;
+    [SerializeField] Transform playerTrans;
+
+    private Transform lookTrans;
 
     private readonly float touchRotateFactor = 360f / Screen.width;
     private readonly float touchZoomFactor = 2f / Screen.height;
+
+    public void Init()
+    {
+        lookTrans = new GameObject().transform;
+        lookTrans.position = playerTrans.position;
+        lookTrans.forward = playerTrans.forward;
+
+        mainCam.Follow = lookTrans;
+        mainCam.m_Heading.m_Definition = CinemachineOrbitalTransposer.Heading.HeadingDefinition.TargetForward;
+    }
 
     private void OnEnable()
     {
@@ -28,23 +41,21 @@ public class GameCameraManager : MonoBehaviour
         GameStateManager.OnStateChange -= OnGameStateChange;
     }
 
-    private void Update()
+    private void LateUpdate()
     {
+        lookTrans.position = playerTrans.position;
+
         if (Input.touchCount == 0)
         {
+            lookTrans.forward = playerTrans.forward;
+
             mainCam.m_Heading.m_Bias += (Input.compass.trueHeading - mainCam.m_Heading.m_Bias) / 10;
-            //mainCam.m_YAxis.m_InputAxisValue = 0;
+
             return;
         }
 
-        //float swipeAngle = Mathf.PI / 4;
-        //if (Input.touches[0].deltaPosition.magnitude > 10)
-        //    swipeAngle = Mathf.Atan(Input.touches[0].deltaPosition.y / Input.touches[0].deltaPosition.x);
-
-        //if (swipeAngle < Mathf.PI * 0.4f)
-            mainCam.m_Heading.m_Bias += Input.touches[0].deltaPosition.x * touchRotateFactor;
-        //if (swipeAngle > Mathf.PI * 0.1f)
-            mainCam.m_YAxis.Value += Input.touches[0].deltaPosition.y * touchZoomFactor;
+        mainCam.m_Heading.m_Bias += Input.touches[0].deltaPosition.x * touchRotateFactor;
+        mainCam.m_YAxis.Value += Input.touches[0].deltaPosition.y * touchZoomFactor;
     }
 
     private void OnGameStateChange(GameState state, GameState prevState)

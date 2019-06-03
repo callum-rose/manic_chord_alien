@@ -27,6 +27,7 @@ public class GameStateManager : Singleton<GameStateManager>
         { GameState.VIEWING_ALIEN, View.ALIEN },
         { GameState.VIEWING_INVENTORY, View.INVENTORY },
         { GameState.VIEWING_SCHEDULE, View.SCHEDULE },
+        { GameState.IN_SETTINGS, View.SETTINGS }
     };
 
     private ViewPassThroughData m_toViewData;
@@ -177,6 +178,9 @@ public class GameStateManager : Singleton<GameStateManager>
             case View.SCHEDULE:
                 SetState(GameState.VIEWING_SCHEDULE);
                 return;
+            case View.SETTINGS:
+                SetState(GameState.IN_SETTINGS);
+                return;
         }
     }
 
@@ -193,5 +197,6 @@ public enum GameState
     MET_ALIEN, GOT_ITEM,
     VIEWING_FRIENDS, VIEWING_ALIEN,
     VIEWING_INVENTORY,
-    VIEWING_SCHEDULE
+    VIEWING_SCHEDULE,
+    IN_SETTINGS
 }

@@ -16,6 +16,7 @@ public class GameSetup : SceneSetup {
     [SerializeField] ProceduralItemGenerator itemGenerator;
     [SerializeField] ItemShowManager itemShowManager;
     [SerializeField] SceneryPlacementManager sceneryPlacementManager;
+    [SerializeField] GameCameraManager gameCameraManager;
 
     public override void Init(ViewPassThroughData data = null)
     {
@@ -29,6 +30,7 @@ public class GameSetup : SceneSetup {
         (itemGenerator as IInitialisable).Init();
         (inventoryManager as IInitialisable).Init();
         (sceneryPlacementManager as IInitialisable).Init();
+        (gameCameraManager as IInitialisable).Init();
 
         NotificationsManager.Instance.Init();
     }

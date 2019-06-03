@@ -20,6 +20,6 @@ public class ItemPositionManager : Singleton<ItemPositionManager>
 
     public void SetSpawnableTiles(List<HexTile> hexTileObjs)
     {
-        m_spawnableTiles = hexTileObjs.Shuffle();
+        m_spawnableTiles = hexTileObjs.Shuffle(0);
     }
 }
