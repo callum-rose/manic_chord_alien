@@ -96,7 +96,10 @@ public class InventoryManager : Singleton<InventoryManager>, IInitialisable
         Inventory inventory = FileUtil.LoadFromPersistantData<Inventory>("inventory");
 
         if (inventory.items == null || inventory.items.Count == 0)
+        {
             m_ownedItems = new List<Item>();
+            return;
+        }
 
         m_ownedItems = inventory.items.Select(i => ProceduralItemGenerator.Instance.GenerateFromId(i)).ToList();
 ;    }
