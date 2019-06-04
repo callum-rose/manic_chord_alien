@@ -272,7 +272,16 @@ namespace Utils
 
         public static bool ReadTextFromResouces(string filename, out string text)
         {
-            return ReadText(resourcesPath, filename, out text);
+            text = null;
+
+            TextAsset asset = Resources.Load<TextAsset>("SaveData/alien_names.txt");
+
+            if (asset == null)
+                return false;
+
+            text = asset.text;
+
+            return text != null;
         }
 
         public static bool ReadText(string directory, string filename, out string text)
