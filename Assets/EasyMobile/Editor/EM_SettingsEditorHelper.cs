@@ -16,6 +16,65 @@ namespace EasyMobile.Editor
         private const int ChevronIconWidth = 10;
         private const int ChevronIconRightMargin = 5;
 
+        private void DrawUppercaseSection(string key, string sectionName, Action drawer, Action disableModule, Action enableModule, SerializedProperty triggerProperty, Texture2D sectionIcon = null)
+        {
+            if (!uppercaseSectionsFoldoutStates.ContainsKey(key))
+                uppercaseSectionsFoldoutStates.Add(key, true);
+
+            bool foldout = uppercaseSectionsFoldoutStates[key];
+
+            EditorGUILayout.BeginVertical(EM_GUIStyleManager.GetCustomStyle("Uppercase Section Box"), GUILayout.MinHeight(foldout ? 30 : 0));
+
+            EditorGUILayout.BeginHorizontal(foldout ? EM_GUIStyleManager.UppercaseSectionHeaderExpand : EM_GUIStyleManager.UppercaseSectionHeaderCollapse);
+
+            // Header icon.
+            EditorGUILayout.LabelField(new GUIContent(sectionIcon ?? EM_GUIStyleManager.UppercaseSectionHeaderIcon),
+                EM_GUIStyleManager.GetCustomStyle("Uppercase Section Header Icon"),
+                GUILayout.Width(DefaultSectionHeaderIconWidth),
+                GUILayout.Height(DefaultSectionHeaderIconHeight));
+
+            // Header label (and button).
+            if (GUILayout.Button(sectionName, EM_GUIStyleManager.GetCustomStyle("Uppercase Section Header Label")))
+                uppercaseSectionsFoldoutStates[key] = !uppercaseSectionsFoldoutStates[key];
+
+            // The expand/collapse icon.
+            var buttonRect = GUILayoutUtility.GetLastRect();
+            var iconRect = new Rect(buttonRect.x + buttonRect.width - ChevronIconWidth - ChevronIconRightMargin, buttonRect.y, ChevronIconWidth, buttonRect.height);
+            GUI.Label(iconRect, GetChevronIcon(foldout), EM_GUIStyleManager.GetCustomStyle("Uppercase Section Header Chevron"));
+
+            /// Draw toggle.
+            Rect toggleRect = Rect.zero;
+            EditorGUI.BeginChangeCheck();
+            if (triggerProperty != null)
+            {
+                triggerProperty.boolValue = EM_EditorGUI.ModuleToggle(triggerProperty.boolValue, name);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    if (triggerProperty.boolValue)
+                    {
+                        enableModule();
+                    }
+                    else
+                    {
+                        disableModule();
+                    }
+                }
+                toggleRect = GUILayoutUtility.GetLastRect();
+
+            }
+
+            EditorGUILayout.EndHorizontal();
+
+            // Draw the section content.
+            if (foldout)
+                GUILayout.Space(5);
+
+            if (foldout && drawer != null)
+                drawer();
+
+            EditorGUILayout.EndVertical();
+        }
+
         private void DrawUppercaseSection(string key, string sectionName, Action drawer, Texture2D sectionIcon = null)
         {
             if (!uppercaseSectionsFoldoutStates.ContainsKey(key))
@@ -57,6 +116,105 @@ namespace EasyMobile.Editor
         private Texture2D GetChevronIcon(bool foldout)
         {
             return foldout ? EM_GUIStyleManager.ChevronUp : EM_GUIStyleManager.ChevronDown;
+        }
+
+        #endregion
+
+        #region Android Permissions & iOS Usage Descriptions
+
+        private void DrawAndroidPermissionsRequiredSection(Module module, Action priorDrawAct = null, Action afterDrawAct = null)
+        {
+            var modulePermissions = EM_PluginManager.GetAndroidPermissionsRequiredByModule(module);
+            if (modulePermissions == null || modulePermissions.Count < 1)
+                return;
+
+            DrawUppercaseSection("ANDROID_PERMISSIONS_MODULE_" + module, "REQUIRED ANDROID PERMISSIONS", () =>
+                {
+                    if (priorDrawAct != null)
+                        priorDrawAct();
+                    
+                    foreach (var permission in modulePermissions)
+                        DrawAndroidPermission(permission.ElementName, permission.Value);
+
+                    if (afterDrawAct != null)
+                        afterDrawAct();
+                });
+        }
+
+        private void DrawIOSInfoPlistItemsRequiredSection(Module module, Action priorDrawAct = null, Action afterDrawAct = null)
+        {
+            var modulePlistItems = EM_PluginManager.GetIOSInfoItemsRequiredByModule(module);
+
+            if (modulePlistItems == null || modulePlistItems.Count < 1)
+                return;
+
+            DrawUppercaseSection("IOS_USAGE_DESCRIPTIONS_EDITABLE_" + module, "REQUIRED IOS INFO.PLIST KEYS", () =>
+                {
+                    if (priorDrawAct != null)
+                        priorDrawAct();
+                    
+                    foreach (var item in modulePlistItems)
+                        DrawEditableIOSInfoPlistItem(item);
+
+                    if (afterDrawAct != null)
+                        afterDrawAct();
+                });
+        }
+
+        private void DrawAndroidPermissionsRequiredSubsection(List<AndroidPermission> permissions, GUIContent label = null, GUIStyle labelStyle = null)
+        {
+            if (permissions == null || permissions.Count < 1)
+                return;
+
+            if (label != null)
+                EditorGUILayout.LabelField(label, labelStyle != null ? labelStyle : EditorStyles.boldLabel);
+
+            foreach (var permission in permissions)
+                DrawAndroidPermission(permission.ElementName, permission.Value);
+        }
+
+        private void DrawIOSInfoPlistItemsRequiredSubsection(List<iOSInfoPlistItem> plistItems, GUIContent label = null, GUIStyle labelStyle = null)
+        {
+            if (plistItems == null || plistItems.Count < 1)
+                return;
+
+            if (label != null)
+                EditorGUILayout.LabelField(label, labelStyle != null ? labelStyle : EditorStyles.boldLabel);
+
+            foreach (var item in plistItems)
+                DrawEditableIOSInfoPlistItem(item);
+        }
+
+        private void DrawReadonlyIOSInfoPlistItem(iOSInfoPlistItem item)
+        {
+            EditorGUILayout.BeginVertical();
+
+            EditorGUILayout.LabelField(item.Key, EditorStyles.label);
+            EditorGUILayout.SelectableLabel(item.Value, EditorStyles.textField, GUILayout.Height(EditorGUIUtility.singleLineHeight));
+
+            EditorGUILayout.EndVertical();
+        }
+
+        private string DrawEditableIOSInfoPlistItem(iOSInfoPlistItem item)
+        {
+            EditorGUILayout.BeginVertical();
+
+            EditorGUILayout.LabelField(item.Key, EditorStyles.label);
+            item.Value = EditorGUILayout.TextField(item.Value);
+
+            EditorGUILayout.EndVertical();
+
+            return item.Value;
+        }
+
+        private void DrawAndroidPermission(string elementName, string value)
+        {
+            EditorGUILayout.BeginHorizontal();
+
+            EditorGUILayout.LabelField(elementName, EditorStyles.label, GUILayout.Width(EditorGUIUtility.labelWidth));
+            EditorGUILayout.LabelField(value, EditorStyles.label, GUILayout.ExpandWidth(true));
+
+            EditorGUILayout.EndHorizontal();
         }
 
         #endregion

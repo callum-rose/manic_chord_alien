@@ -5,7 +5,7 @@ using EasyMobile;
 
 namespace EasyMobile.Editor
 {
-    // Partial editor class for Utility module.
+    // Partial editor class for Utilities module.
     internal partial class EM_SettingsEditor
     {
         const string UtilityModuleLabel = "UTILITIES";

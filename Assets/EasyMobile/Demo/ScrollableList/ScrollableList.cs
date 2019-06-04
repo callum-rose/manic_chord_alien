@@ -9,6 +9,8 @@ namespace EasyMobile.Demo
     {
         public event System.Action<ScrollableList, string, string> ItemSelected = delegate {};
 
+        public event System.Action<ScrollableList> UIClosed = delegate {};
+
         [Header("Visual Settings")]
         public Vector3 position = Vector3.zero;
         public bool horizontalScroll = true;
@@ -106,6 +108,7 @@ namespace EasyMobile.Demo
 
         public void Close()
         {
+            UIClosed(this);
             Destroy(gameObject);
         }
 

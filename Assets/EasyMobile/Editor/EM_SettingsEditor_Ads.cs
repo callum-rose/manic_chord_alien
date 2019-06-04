@@ -2,6 +2,7 @@
 using UnityEditor;
 using System;
 using System.IO;
+using System.Xml;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -16,6 +17,14 @@ namespace EasyMobile.Editor
         const string AdColonyAvailMsg = "AdColony plugin was imported.";
         const string AdMobImportInstruction = "Google Mobile Ads (AdMob) plugin not found. Please download and import it to show ads from AdMob.";
         const string AdMobAvailMsg = "Google Mobile Ads (AdMob) plugin was imported.";
+        const string AdMobIosAddIdMsg = "When building for iOS, the iOS App ID will be added to the Xcode project's Info.plist automatically with the GADApplicationIdentifier " +
+                                        "key as required by the Google Mobile Ads iOS SDK.";
+        const string AdMobAndroidAddIdMsg = "Click the below button to add the Android App ID into Google Mobile Ads' AndroidManifest.xml. " +
+                                            "This step is required as of Google Mobile Ads Android SDK version 17.0.0. " +
+                                            "Failure to do this results in a crash with the message " +
+                                            "\"The Google Mobile Ads SDK was initialized incorrectly\".";
+        const string AppLovinImportInstruction = "AppLovin plugin not found. Please download and import it to show ads from AppLovin.";
+        const string AppLovinAvailMsg = "AppLovin plugin was imported.";
         const string ChartboostImportInstruction = "Chartboost plugin not found. Please download and import it to show ads from Chartboost.";
         const string ChartboostAvailMsg = "Chartboost plugin was imported.";
         const string ChartboostDefaultAdPlacementMsg = "Easy Mobile's Default ad placement is directly translated into Chartboost's Default ad location, no need to enter any associated ID here. The Default placement is loaded automatically if LoadAllDefinedPlacements mode is enabled.";
@@ -35,18 +44,21 @@ namespace EasyMobile.Editor
         const string TapJoyAvailMsg = "Tapjoy plugin was imported.";
         const string UnityAdsUnvailableWarning = "Unity Ads service is disabled or not available for the current platform. To enable it go to Window > Services and make sure the current platform is iOS or Android.";
         const string UnityAdsAvailableMsg = "Unity Ads service is enabled.";
-        const string UnityAdsDefaultPlacementsMsg = "These placement IDs match the default placement IDs that Unity Ads generated automatically. " +
+        const string UnityAdsDefaultPlacementsMsg = "The below interstitial and rewarded ad placement IDs match the default IDs generated automatically by Unity Ads . " +
                                                     "These IDs are not editable and you should avoid repeating them when creating custom placements.";
+        const string UnityAdsMonetizationSDKRequiredMsg = "The current built-in Unity Ads service doesn't support banner ads. Please import the Unity Monetization SDK from Assets Store to use Unity's banner ads.";
         const string AdvertisingConstantGenerationIntro = "Generate the static class " + EM_Constants.RootNameSpace + "." + EM_Constants.AdvertisingConstantsClassName + " that contains the constants of the above ad IDs." +
                                                           " Remember to regenerate if you make changes to these IDs.";
 
-        #if EM_MOPUB
+
+#if EM_MOPUB
         bool mopubMediatedNetworksFoldout = false;
         GUIContent mopubAdapterNameContent = new GUIContent("Adapter Configuration Class Name", "Specify the class name that implements the AdapterConfiguration interface.");
         GUIContent mopubMediationNameContent = new GUIContent("Mediation Settings Class Name", "Specify the class name that implements the MediationSettings interface.\n Note: Custom network mediation settings are currently not supported on Android.");
         GUIContent mopubNetworkConfigurationContent = new GUIContent("Network Configuration", "Network adapter configuration settings (initialization).");
         GUIContent mopubRequestOptionContent = new GUIContent("Request Option", "Additional options to pass to the MoPub servers (per ad request).");
-        #endif
+
+#endif
 
         void AdModuleGUI()
         {
@@ -101,6 +113,19 @@ namespace EasyMobile.Editor
                             EditorGUILayout.HelpBox("Default ad network " + network.ToString() + " has no SDK. Please import its plugin.", MessageType.Warning);
                         }
                     }
+
+                    if (((AdNetwork)androidDefault.bannerAdNetwork == AdNetwork.UnityAds) || ((AdNetwork)iosDefault.bannerAdNetwork == AdNetwork.UnityAds))
+                    {
+                        if (IsPluginAvail(AdNetwork.UnityAds) && !IsUnityMonetizationAvail())
+                        {
+                            if (!addedSpace)
+                            {
+                                EditorGUILayout.Space();
+                                addedSpace = true;
+                            }
+                            EditorGUILayout.HelpBox(UnityAdsMonetizationSDKRequiredMsg, MessageType.Warning);
+                        }
+                    }
                 });
 
             // AdColony setup
@@ -108,6 +133,9 @@ namespace EasyMobile.Editor
 
             // AdMob setup
             DrawAdMobSettings();
+
+            // AppLovin setup
+            DrawAppLovinSettings();
 
             // Audience Network setup
             DrawAudienceNetworkSettings();
@@ -129,6 +157,15 @@ namespace EasyMobile.Editor
 
             // UnityAds setup
             DrawUnityAdsSettings();
+            CheckUnityAdsAutoInit();
+        }
+
+        static string AdMobManifestPath
+        {
+            get
+            {
+                return FileIO.ToAbsolutePath("Plugins/Android/GoogleMobileAdsPlugin/AndroidManifest.xml");
+            }
         }
 
         void DrawAdColonySettings()
@@ -136,13 +173,13 @@ namespace EasyMobile.Editor
             EditorGUILayout.Space();
             DrawUppercaseSection("ADCOLONY_SETUP_FOLDOUT_KEY", "ADCOLONY", () =>
                 {
-                    #if !EM_ADCOLONY
+#if !EM_ADCOLONY
                     EditorGUILayout.HelpBox(AdColonyImportInstruction, MessageType.Warning);
                     if (GUILayout.Button("Download AdColony Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         EM_ExternalPluginManager.DownloadAdColonyPlugin();
                     }
-                    #else
+#else
                     EditorGUILayout.HelpBox(AdColonyAvailMsg, MessageType.Info);
                     if (GUILayout.Button("Download AdColony Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
@@ -178,7 +215,7 @@ namespace EasyMobile.Editor
                     EditorGUILayout.PropertyField(AdProperties.adColonyAdOrientation.property, AdProperties.adColonyAdOrientation.content);
                     EditorGUILayout.PropertyField(AdProperties.adColonyEnableRewardedAdPrePopup.property, AdProperties.adColonyEnableRewardedAdPrePopup.content);
                     EditorGUILayout.PropertyField(AdProperties.adColonyEnableRewardedAdPostPopup.property, AdProperties.adColonyEnableRewardedAdPostPopup.content);
-                    #endif
+#endif
                 });
         }
 
@@ -187,13 +224,13 @@ namespace EasyMobile.Editor
             EditorGUILayout.Space();
             DrawUppercaseSection("ADMOB_SETUP_FOLDOUT_KEY", "ADMOB", () =>
                 {
-                    #if !EM_ADMOB
+#if !EM_ADMOB
                     EditorGUILayout.HelpBox(AdMobImportInstruction, MessageType.Warning);
                     if (GUILayout.Button("Download Google Mobile Ads Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         EM_ExternalPluginManager.DownloadGoogleMobileAdsPlugin();
                     }
-                    #else
+#else
                     EditorGUILayout.HelpBox(AdMobAvailMsg, MessageType.Info);
                     if (GUILayout.Button("Download Google Mobile Ads Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
@@ -206,6 +243,15 @@ namespace EasyMobile.Editor
                     EditorGUI.indentLevel++;
                     EditorGUILayout.PropertyField(AdProperties.admobAppId.property, AdProperties.admobAppId.content, true);
                     EditorGUI.indentLevel--;
+
+                    // Note about iOS App ID being addded into Info.plist.
+                    EditorGUILayout.Space();
+                    EditorGUILayout.HelpBox(AdMobIosAddIdMsg, MessageType.Info);
+
+                    // Add App Id to AdMob manifest.
+                    EditorGUILayout.HelpBox(AdMobAndroidAddIdMsg, MessageType.Info);
+                    if (GUILayout.Button("Update Android Manifest"))
+                        UpdateAdMobAppIdInManifest();
 
                     // Default placements.
                     EditorGUILayout.Space();
@@ -239,17 +285,118 @@ namespace EasyMobile.Editor
                     EditorGUILayout.Space();
                     EditorGUILayout.LabelField("Test Mode", EditorStyles.boldLabel);
                     EditorGUILayout.PropertyField(AdProperties.admobEnableTestMode.property, AdProperties.admobEnableTestMode.content);
-                    if (AdProperties.admobEnableTestMode.property.boolValue)
+
+#endif
+                });
+        }
+
+        void UpdateAdMobAppIdInManifest()
+        {
+            if (!File.Exists(AdMobManifestPath))
+            {
+                EM_EditorUtil.Alert("AndroidManifest Not Found", "Can't locate GoogleMobileAds AndroidManifest.xml at " + AdMobManifestPath);
+                return;
+            }
+
+            XmlDocument xmlDocument = new XmlDocument();
+            xmlDocument.Load(AdMobManifestPath);
+
+            string baseErrorMsg = "Failed to update Google Mobile Ads' AndroidManifest.xml with your AdMob Android App ID: ";
+
+            XmlNode manifest = xmlDocument.SelectSingleNode("manifest");
+            if (manifest == null)
+            {
+                Debug.Log(baseErrorMsg + "Couldn't find any manifest element in the AndroidManifest.xml at " + AdMobManifestPath);
+                return;
+            }
+
+            XmlNode application = manifest.SelectSingleNode("application");
+            if (application == null)
+            {
+                Debug.Log(baseErrorMsg + "Couldn't find any valid application element in the AndroidManifest.xml at " + AdMobManifestPath);
+                return;
+            }
+
+            XmlNodeList metadatas = application.SelectNodes("meta-data");
+            if (metadatas == null)
+            {
+                Debug.Log(baseErrorMsg + "Couldn't find any valid meta-data element in the AndroidManifest.xml at " + AdMobManifestPath);
+                return;
+            }
+
+            for (int i = 0; i < metadatas.Count; i++)
+            {
+                foreach (XmlAttribute attribute in metadatas[i].Attributes)
+                {
+                    if (attribute.Name == "android:value")
                     {
-                        DrawPropertyAsResizableArray(AdProperties.admobTestDeviceIds.property, "Test Device IDs");
-                        DrawAllElementsInArrayProperty(AdProperties.admobTestDeviceIds.property);
+                        string androidAppId = AdProperties.admobAppId.property.FindPropertyRelative("mAndroidId").stringValue;
+                        attribute.Value = androidAppId;
+                        xmlDocument.Save(AdMobManifestPath);
+
+                        EM_EditorUtil.Alert("AndroidManifest Updated", "Google Mobile Ads' AndroidManifest.xml has been updated with your AdMob Android App ID.");
+                        return;
                     }
-                    else
+                }
+            }
+
+            EM_EditorUtil.Alert("AndroidManifest Update Failed", baseErrorMsg + "Couldn't find any valid attribute in the AndroidManifest.xml at " + AdMobManifestPath);
+        }
+
+        void DrawAppLovinSettings()
+        {
+            EditorGUILayout.Space();
+            DrawUppercaseSection("APPLOVIN_SETUP_FOLDOUT_KEY", "APPLOVIN", () =>
+                {
+#if !EM_APPLOVIN
+                    EditorGUILayout.HelpBox(AppLovinImportInstruction, MessageType.Warning);
+                    if (GUILayout.Button("Download AppLovin Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
-                        // Clear test device IDs when test mode is disable for safety.
-                        AdProperties.admobTestDeviceIds.property.ClearArray();
+                        EM_ExternalPluginManager.DownloadAppLovinPlugin();
                     }
-                    #endif
+#else
+                    EditorGUILayout.HelpBox(AppLovinAvailMsg, MessageType.Info);
+                    if (GUILayout.Button("Download AppLovin Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
+                    {
+                        EM_ExternalPluginManager.DownloadAppLovinPlugin();
+                    }
+
+                    // App ID.
+                    EditorGUILayout.Space();
+                    EditorGUILayout.LabelField("SDK Key", EditorStyles.boldLabel);
+                    EditorGUI.indentLevel++;
+                    EditorGUILayout.PropertyField(AdProperties.appLovinSDKKey.property, AdProperties.appLovinSDKKey.content, true);
+                    EditorGUI.indentLevel--;
+
+                    // Default placements.
+                    EditorGUILayout.Space();
+                    EditorGUILayout.LabelField("Default Placement", EditorStyles.boldLabel);
+                    EditorGUI.indentLevel++;
+                    EditorGUILayout.PropertyField(AdProperties.appLovinDefaultBannerAdId.property, AdProperties.appLovinDefaultBannerAdId.content, true);
+                    EditorGUILayout.PropertyField(AdProperties.appLovinDefaultInterstitialAdId.property, AdProperties.appLovinDefaultInterstitialAdId.content, true);
+                    EditorGUILayout.PropertyField(AdProperties.appLovinDefaultRewardedAdId.property, AdProperties.appLovinDefaultRewardedAdId.content, true);
+                    EditorGUI.indentLevel--;
+
+                    // Custom placements.
+                    EditorGUILayout.Space();
+                    EditorGUILayout.LabelField("Custom Placements", EditorStyles.boldLabel);
+                    EditorGUI.indentLevel++;
+                    EditorGUILayout.PropertyField(AdProperties.appLovinCustomBannerAdIds.property, AdProperties.appLovinCustomBannerAdIds.content, true);
+                    EditorGUILayout.PropertyField(AdProperties.appLovinCustomInterstitialAdIds.property, AdProperties.appLovinCustomInterstitialAdIds.content, true);
+                    EditorGUILayout.PropertyField(AdProperties.appLovinCustomRewardedAdIds.property, AdProperties.appLovinCustomRewardedAdIds.content, true);
+                    EditorGUI.indentLevel--;
+
+                    // Test mode.
+                    EditorGUILayout.Space();
+                    EditorGUILayout.LabelField("Test Mode", EditorStyles.boldLabel);
+                    EditorGUILayout.PropertyField(AdProperties.appLovinEnableTestMode.property, AdProperties.appLovinEnableTestMode.content);
+
+                    // Age-restricted.
+                    EditorGUILayout.Space();
+                    EditorGUILayout.LabelField("Age-restricted", EditorStyles.boldLabel);
+                    EditorGUILayout.PropertyField(AdProperties.appLovinEnableAgeRestricted.property, AdProperties.appLovinEnableAgeRestricted.content);
+
+#endif
                 });
         }
 
@@ -258,13 +405,13 @@ namespace EasyMobile.Editor
             EditorGUILayout.Space();
             DrawUppercaseSection("CHARTBOOST_SETUP_FOLDOUT_KEY", "CHARTBOOST", () =>
                 {
-                    #if !EM_CHARTBOOST
+#if !EM_CHARTBOOST
                     EditorGUILayout.HelpBox(ChartboostImportInstruction, MessageType.Warning);
                     if (GUILayout.Button("Download Chartboost Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         EM_ExternalPluginManager.DownloadChartboostPlugin();
                     }
-                    #else
+#else
                     EditorGUILayout.HelpBox(ChartboostAvailMsg, MessageType.Info);
                     if (GUILayout.Button("Download Chartboost Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
@@ -298,9 +445,10 @@ namespace EasyMobile.Editor
                     if (GUILayout.Button("Setup Chartboost", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         // Open Chartboost settings window.
-                        ChartboostSDK.CBSettings.Edit();  
+                        ChartboostSDK.CBSettings.Edit();
+                        EditorWindow.GetWindow(EM_EditorUtil.GetInspectorWindowType()).Focus();
                     }
-                    #endif
+#endif
                 });
         }
 
@@ -309,13 +457,13 @@ namespace EasyMobile.Editor
             EditorGUILayout.Space();
             DrawUppercaseSection("FACEBOOK_AUDIENCE_NETWORK_SETUP_FOLDOUT_KEY", "AUDIENCE NETWORK", () =>
                 {
-                    #if !EM_FBAN
+#if !EM_FBAN
                     EditorGUILayout.HelpBox(FBAudienceImportInstruction, MessageType.Warning);
                     if (GUILayout.Button("Download FB Audience Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         EM_ExternalPluginManager.DownloadFacebookAudiencePlugin();
                     }
-                    #else
+#else
                     EditorGUILayout.HelpBox(FBAudienceAvailMsg, MessageType.Info);
                     if (GUILayout.Button("Download FB Audience Network Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
@@ -353,7 +501,7 @@ namespace EasyMobile.Editor
                     {
                         AdProperties.fbAudienceTestDeviceIds.property.ClearArray();
                     }
-                    #endif
+#endif
                 });
         }
 
@@ -361,14 +509,14 @@ namespace EasyMobile.Editor
         {
             EditorGUILayout.Space();
             DrawUppercaseSection("HEYZAP_SETUP_FOLDOUT_KEY", "HEYZAP (FYBER)", () =>
-                {           
-                    #if !EM_HEYZAP
+                {
+#if !EM_HEYZAP
                     EditorGUILayout.HelpBox(HeyzapImportInstruction, MessageType.Warning);
                     if (GUILayout.Button("Download Heyzap Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         EM_ExternalPluginManager.DownloadHeyzapPlugin();
                     }
-                    #else
+#else
                     EditorGUILayout.HelpBox(HeyzapAvailMsg, MessageType.Info);
                     if (GUILayout.Button("Download Heyzap Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
@@ -404,7 +552,7 @@ namespace EasyMobile.Editor
                     EditorGUILayout.Space();
                     EditorGUILayout.LabelField("Test Mode", EditorStyles.boldLabel);
                     AdProperties.heyzapShowTestSuite.property.boolValue = EditorGUILayout.Toggle(AdProperties.heyzapShowTestSuite.content, AdProperties.heyzapShowTestSuite.property.boolValue);
-                    #endif
+#endif
                 });
         }
 
@@ -413,13 +561,13 @@ namespace EasyMobile.Editor
             EditorGUILayout.Space();
             DrawUppercaseSection("IRONSOURCE_SETUP_FOLDOUT_KEY", "IRONSOURCE", () =>
                 {
-                    #if !EM_IRONSOURCE
+#if !EM_IRONSOURCE
                     EditorGUILayout.HelpBox(IronSourceImportInstruction, MessageType.Warning);
                     if (GUILayout.Button("Download IronSource Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         EM_ExternalPluginManager.DownloadIronSourcePlugin();
                     }
-                    #else
+#else
                     EditorGUILayout.HelpBox(IronSourceAvailMsg, MessageType.Info);
                     if (GUILayout.Button("Download IronSource Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
@@ -445,7 +593,7 @@ namespace EasyMobile.Editor
                     if (AdProperties.ironSourceUseAdvancedSetting.property.boolValue)
                     {
                         EditorGUILayout.Space();
-                
+
                         // Draw segment settings.
                         var age = AdProperties.ironSourceSegmentSettings.property.FindPropertyRelative("age");
                         var gender = AdProperties.ironSourceSegmentSettings.property.FindPropertyRelative("gender");
@@ -468,7 +616,7 @@ namespace EasyMobile.Editor
                         EditorGUILayout.PropertyField(customParams);
                         EditorGUI.indentLevel--;
                     }
-                    #endif
+#endif
                 });
         }
 
@@ -479,13 +627,13 @@ namespace EasyMobile.Editor
             EditorGUILayout.Space();
             DrawUppercaseSection("MOPUB_ADS_SETUP_FOLDOUT_KEY", "MOPUB ADS", () =>
                 {
-                    #if !EM_MOPUB
+#if !EM_MOPUB
                     EditorGUILayout.HelpBox(MoPubImportInstruction, MessageType.Warning);
                     if (GUILayout.Button("Download MoPub Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         EM_ExternalPluginManager.DownloadMoPubPlugin();
                     }
-                    #else
+#else
                     EditorGUILayout.HelpBox(MoPubAvailMsg, MessageType.Info);
                     if (GUILayout.Button("Download MoPub Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
@@ -514,13 +662,13 @@ namespace EasyMobile.Editor
                     {                 
                         /// We only need to provide app ID on IOS,
                         /// on Android the report app open feature can be called without any parameter.
-                        #if UNITY_IOS
+#if UNITY_IOS
                         EditorGUILayout.PropertyField(AdProperties.mopubITuneAppID.property, AdProperties.mopubITuneAppID.content, true);
-                        #else
+#else
                         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
                         EditorGUILayout.LabelField("App ID is only required on iOS.", EditorStyles.miniBoldLabel);
                         EditorGUILayout.EndVertical();
-                        #endif
+#endif
                         EditorGUILayout.Space();
                     }
 
@@ -555,13 +703,14 @@ namespace EasyMobile.Editor
                     EditorGUILayout.LabelField("GDPR Consent", EditorStyles.boldLabel);
                     EditorGUILayout.PropertyField(AdProperties.mopubAutoRequestConsent.property, AdProperties.mopubAutoRequestConsent.content);
                     EditorGUILayout.PropertyField(AdProperties.mopubForceGdprApplicable.property, AdProperties.mopubForceGdprApplicable.content);
-                    #endif
+#endif
                 });
         }
 
+
         void DrawMediatedNetwork(SerializedProperty networkProperty)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             var isSupportedNetworkProperty = networkProperty.FindPropertyRelative("mIsSupportedNetwork");
             EditorGUILayout.PropertyField(isSupportedNetworkProperty);
 
@@ -580,7 +729,7 @@ namespace EasyMobile.Editor
             EditorGUILayout.PropertyField(networkProperty.FindPropertyRelative("mMediationSettings"), mopubMediationNameContent);
             EditorGUILayout.PropertyField(networkProperty.FindPropertyRelative("mMoPubRequestOption"), mopubRequestOptionContent);
             EditorGUI.indentLevel--;
-            #endif
+#endif
         }
 
         #endregion
@@ -590,13 +739,13 @@ namespace EasyMobile.Editor
             EditorGUILayout.Space();
             DrawUppercaseSection("TAPJOY_SETUP_FOLDOUT_KEY", "TAPJOY", () =>
                 {
-                    #if !EM_TAPJOY
+#if !EM_TAPJOY
                     EditorGUILayout.HelpBox(TapJoyImportInstruction, MessageType.Warning);
                     if (GUILayout.Button("Download TapJoy Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
                         EM_ExternalPluginManager.DownloadTapJoyPlugin();
                     }
-                    #else
+#else
                     EditorGUILayout.HelpBox(TapJoyAvailMsg, MessageType.Info);
                     if (GUILayout.Button("Download Tapjoy Plugin", GUILayout.Height(EM_GUIStyleManager.buttonHeight)))
                     {
@@ -640,7 +789,7 @@ namespace EasyMobile.Editor
                     {
                         GenerateTapJoyAndroidManifest();
                     }
-                    #endif
+#endif
                 });
         }
 
@@ -649,17 +798,32 @@ namespace EasyMobile.Editor
             EditorGUILayout.Space();
             DrawUppercaseSection("UNITY_ADS_SETUP_FOLDOUT_KEY", "UNITY ADS", () =>
                 {
-                    #if !UNITY_ADS
+#if (!UNITY_ADS && !UNITY_MONETIZATION)
                     EditorGUILayout.HelpBox(UnityAdsUnvailableWarning, MessageType.Warning);
-                    #else
+#else
                     EditorGUILayout.HelpBox(UnityAdsAvailableMsg, MessageType.Info);
 
+#if UNITY_MONETIZATION
+                    // APP ID
+                    EditorGUILayout.Space();
+                    EditorGUILayout.LabelField("App ID", EditorStyles.boldLabel);
+                    EditorGUI.indentLevel++;
+                    EditorGUILayout.PropertyField(AdProperties.unityAdsAppId.property, AdProperties.unityAdsAppId.content, true);
+                    EditorGUI.indentLevel--;
+#endif
                     // Default Placements.
                     EditorGUILayout.Space();
                     EditorGUILayout.LabelField("Default Placement", EditorStyles.boldLabel);
+
+#if UNITY_MONETIZATION
+                    EditorGUI.indentLevel++;
+                    EditorGUILayout.PropertyField(AdProperties.unityAdsDefaultBannerAdId.property, AdProperties.unityAdsDefaultBannerAdId.content, true);
+                    EditorGUI.indentLevel--;
+#endif
                     EditorGUILayout.HelpBox(UnityAdsDefaultPlacementsMsg, MessageType.None);
                     EditorGUI.indentLevel++;
-                    EditorGUI.BeginDisabledGroup(true);     // not allowing modifying default UnityAds default placement IDs
+                    // not allowing modifying default UnityAds default placement IDs
+                    EditorGUI.BeginDisabledGroup(true);
                     EditorGUILayout.PropertyField(AdProperties.unityAdsDefaultInterstitialAdId.property, AdProperties.unityAdsDefaultInterstitialAdId.content, true);
                     EditorGUILayout.PropertyField(AdProperties.unityAdsDefaultRewardedAdId.property, AdProperties.unityAdsDefaultRewardedAdId.content, true);
                     EditorGUI.EndDisabledGroup();
@@ -669,11 +833,31 @@ namespace EasyMobile.Editor
                     EditorGUILayout.Space();
                     EditorGUILayout.LabelField("Custom Placements", EditorStyles.boldLabel);
                     EditorGUI.indentLevel++;
+#if UNITY_MONETIZATION
+                    EditorGUILayout.PropertyField(AdProperties.unityAdsCustomBannerAdId.property, AdProperties.unityAdsCustomBannerAdId.content, true);
+#endif
                     EditorGUILayout.PropertyField(AdProperties.unityAdsCustomInterstitialAdIds.property, AdProperties.unityAdsCustomInterstitialAdIds.content, true);
                     EditorGUILayout.PropertyField(AdProperties.unityAdsCustomRewardedAdIds.property, AdProperties.unityAdsCustomRewardedAdIds.content, true);
                     EditorGUI.indentLevel--;
-                    #endif
+#if UNITY_MONETIZATION
+                    // Test mode.
+                    EditorGUILayout.Space();
+                    EditorGUILayout.LabelField("Test Mode", EditorStyles.boldLabel);
+                    EditorGUILayout.PropertyField(AdProperties.unityAdsEnableTestMode.property, AdProperties.unityAdsEnableTestMode.content);
+#endif
+#endif
                 });
+        }
+
+        void CheckUnityAdsAutoInit()
+        {
+#if UNITY_EDITOR
+#if (UNITY_ADS && !UNITY_MONETIZATION)
+            UnityEditor.Advertisements.AdvertisementSettings.initializeOnStartup = true;
+#elif (UNITY_MONETIZATION)
+            UnityEditor.Advertisements.AdvertisementSettings.initializeOnStartup = false;
+#endif
+#endif
         }
 
         void AddWithoutRepeat<T>(List<T> list, T element)
@@ -689,64 +873,79 @@ namespace EasyMobile.Editor
             switch (adNetwork)
             {
                 case AdNetwork.AdColony:
-                    #if EM_ADCOLONY
+#if EM_ADCOLONY
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
                 case AdNetwork.AdMob:
-                    #if EM_ADMOB
+#if EM_ADMOB
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
+                case AdNetwork.AppLovin:
+#if EM_APPLOVIN
+                    return true;
+#else
+                    return false;
+#endif
                 case AdNetwork.Chartboost:
-                    #if EM_CHARTBOOST
+#if EM_CHARTBOOST
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
                 case AdNetwork.AudienceNetwork:
-                    #if EM_FBAN
+#if EM_FBAN
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
                 case AdNetwork.Heyzap:
-                    #if EM_HEYZAP
+#if EM_HEYZAP
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
                 case AdNetwork.MoPub:
-                    #if EM_MOPUB
+#if EM_MOPUB
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
                 case AdNetwork.IronSource:
-                    #if EM_IRONSOURCE
+#if EM_IRONSOURCE
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
                 case AdNetwork.TapJoy:
-                    #if EM_TAPJOY
+#if EM_TAPJOY
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
                 case AdNetwork.UnityAds:
-                    #if UNITY_ADS
+#if UNITY_ADS
                     return true;
-                    #else
+#else
                     return false;
-                    #endif
+#endif
                 case AdNetwork.None:
                     return true;
                 default:
                     return false;
             }
+        }
+
+        bool IsUnityMonetizationAvail()
+        {
+#if UNITY_MONETIZATION
+            return true;
+#else
+            return false;
+#endif
         }
 
         #region Generate Custom Ads Constants

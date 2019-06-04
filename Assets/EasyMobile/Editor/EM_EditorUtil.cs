@@ -843,5 +843,35 @@ namespace EasyMobile.Editor
             var memberInfo = type.GetMember(target.ToString())[0];
             return System.Attribute.IsDefined(memberInfo, typeof(System.ObsoleteAttribute));
         }
+
+        /// <summary>
+        /// Returns the JDK path stored in Unity EditorPrefs or falling back to the JAVA_HOME
+        /// environment variable if such path doesn't exist. Otherwise returns null.
+        /// </summary>
+        /// <returns>The jdk path.</returns>
+        public static string GetJdkPath(bool verboseLog = false)
+        {
+            var jdkPath = UnityEditor.EditorPrefs.GetString("JdkPath");
+
+            if (string.IsNullOrEmpty(jdkPath))
+            {
+                if (verboseLog)
+                    Debug.Log(
+                        "Unity 'Preferences > External Tools > Android JDK' path is not set. " +
+                        "Falling back to JAVA_HOME environment variable.");
+                jdkPath = System.Environment.GetEnvironmentVariable("JAVA_HOME");
+            }
+
+            return jdkPath;
+        }
+
+        /// <summary>
+        /// Gets the type of the inspector window.
+        /// </summary>
+        /// <returns>The inspector window type.</returns>
+        public static Type GetInspectorWindowType()
+        {
+            return Type.GetType("UnityEditor.InspectorWindow,UnityEditor.dll");
+        }
     }
 }

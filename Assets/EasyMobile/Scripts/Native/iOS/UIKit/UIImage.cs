@@ -2,88 +2,195 @@
 using System;
 using System.Runtime.InteropServices;
 using EasyMobile.Internal;
+using EasyMobile.Internal.iOS;
+using EasyMobile.iOS.Foundation;
 
 namespace EasyMobile.iOS.UIKit
 {
-    internal class UIImage : iOSInteropObject
+    using EasyMobile.iOS.CoreGraphics;
+
+    internal class UIImage : iOSObjectProxy
     {
-        [DllImport("__Internal")]
-        private static extern float _InteropUIImage_Scale(HandleRef self);
+        private UIImage mNormalizedImage;
 
-        [DllImport("__Internal")]
-        private static extern float _InteropUIImage_Width(HandleRef self);
-
-        [DllImport("__Internal")]
-        private static extern float _InteropUIImage_Height(HandleRef self);
-
-        [DllImport("__Internal")]
-        private static extern int _InteropUIImage_GetPNGData(
-            HandleRef self, [In, Out] /* from(unsigned char *) */ byte[] buffer, int byteCount);
-
-        [DllImport("__Internal")]
-        private static extern int _InteropUIImage_GetJPEGData(
-            HandleRef self, float compressionQuality, [In, Out] /* from(unsigned char *) */ byte[] buffer, int byteCount);
-
-        private float? mScale = null;
-        private float? mWidth = null;
-        private float? mHeight = null;
-
-        public UIImage(IntPtr selfPointer)
+        internal UIImage(IntPtr selfPointer)
             : base(selfPointer)
         {
         }
 
-        public static UIImage FromPointer(IntPtr pointer)
+        /// <summary>
+        /// Creates a UIImage object from a pointer and release the pointer if required.
+        /// </summary>
+        /// <returns>The UIImage object.</returns>
+        /// <param name="pointer">Pointer.</param>
+        /// <param name="releasePointer">If set to <c>true</c> release pointer.</param>
+        internal static UIImage FromPointer(IntPtr pointer, bool releasePointer)
         {
-            if (pointer.Equals(IntPtr.Zero))
+            if (PInvokeUtil.IsNotNull(pointer))
+            {
+                var obj = new UIImage(pointer);
+                if (releasePointer)
+                    CoreFoundation.CFFunctions.CFRelease(pointer);
+                return obj;
+            }
+            else
             {
                 return null;
             }
-            return new UIImage(pointer);
         }
 
+        #region UIImage API
+
+        /// <summary>
+        /// Creates and returns an image object by loading the image data from the file at the specified path.
+        /// </summary>
+        /// <returns>The with contents of file.</returns>
+        /// <param name="path">Path.</param>
+        public static UIImage ImageWithContentsOfFile(NSString path)
+        {
+            return path == null ? null : FromPointer(C.UIImage_imageWithContentsOfFile(path.ToPointer()), true);
+        }
+
+        /// <summary>
+        /// Creates and returns an image object that uses the specified image data.
+        /// </summary>
+        /// <returns>The with data.</returns>
+        /// <param name="data">Data.</param>
+        public static UIImage ImageWithData(NSData data)
+        {
+            return data == null ? null : FromPointer(C.UIImage_imageWithData(data.ToPointer()), true);
+        }
+
+        /// <summary>
+        /// Creates and returns an image object that uses the specified image data and scale factor.
+        /// </summary>
+        /// <returns>The with data.</returns>
+        /// <param name="data">Data.</param>
+        /// <param name="scale">Scale.</param>
+        public static UIImage ImageWithData(NSData data, float scale)
+        {
+            return data == null ? null : FromPointer(C.UIImage_imageWithDataAtScale(data.ToPointer(), scale), true);
+        }
+
+        /// <summary>
+        /// The scale factor of the image.
+        /// </summary>
+        /// <value>The scale.</value>
         public float Scale
         {
             get
             {
-                if (mScale == null)
-                    mScale = _InteropUIImage_Scale(SelfPtr());
-                return mScale.Value;
+                return C.UIImage_scale(SelfPtr());
             }
         }
 
-        public float Width
+        /// <summary>
+        /// The logical dimensions of the image, measured in points.
+        /// </summary>
+        /// <value>The size.</value>
+        public CGSize Size
         {
             get
             {
-                if (mWidth == null)
-                    mWidth = _InteropUIImage_Width(SelfPtr());
-                return mWidth.Value;
+                var size = new CGSize(0, 0);
+                C.UIImage_size(SelfPtr(), ref size);
+                return size;
             }
         }
 
-        public float Height
+        #endregion
+
+        #region Custom API
+
+        /// <summary>
+        /// Returns a copy of the image with default orientation and
+        /// the original pixel data matches the image's intended display orientation.
+        /// </summary>
+        /// <value>The normalized image.</value>
+        public UIImage NormalizedImage
         {
             get
             {
-                if (mHeight == null)
-                    mHeight = _InteropUIImage_Height(SelfPtr());
-                return mHeight.Value;
+                if (mNormalizedImage == null)
+                {
+                    var ptr = C.UIImage_normalizedImage(SelfPtr());
+                    if (PInvokeUtil.IsNotNull(ptr))
+                    {
+                        mNormalizedImage = new UIImage(ptr);
+                        CoreFoundation.CFFunctions.CFRelease(ptr);
+                    }
+                }
+                return mNormalizedImage;
             }
         }
 
-        public byte[] GetPNGData()
+        /// <summary>
+        /// Returns the data for the specified image in PNG format.
+        /// </summary>
+        /// <returns>The image PNG representation.</returns>
+        /// <param name="image">The original image data.</param>
+        public static byte[] UIImagePNGRepresentation(UIImage image)
         {
-            return PInvokeUtil.GetNativeArray<byte>((buffer, length) =>
-                _InteropUIImage_GetPNGData(SelfPtr(), buffer, length));
+            return image == null ? null : PInvokeUtil.GetNativeArray<byte>((buffer, length) =>
+                C.UIImage_PNGRepresentation(image.SelfPtr(), buffer, length));
         }
 
-        public byte[] GetJPEGData(float compressionQuality)
+        /// <summary>
+        /// Returns the data for the specified image in JPEG format.
+        /// </summary>
+        /// <returns>The image JPEG representation.</returns>
+        /// <param name="image">The original image data.</param>
+        /// <param name="compressionQuality">The quality of the resulting JPEG image, 
+        /// expressed as a value from 0.0 to 1.0. The value 0.0 represents the maximum compression 
+        /// (or lowest quality) while the value 1.0 represents the least compression (or best quality).</param>
+        public static byte[] UIImageJPEGRepresentation(UIImage image, float compressionQuality)
         {
+            if (image == null)
+                return null;
+            
             compressionQuality = UnityEngine.Mathf.Clamp(compressionQuality, 0, 1);
             return PInvokeUtil.GetNativeArray<byte>((buffer, length) =>
-                _InteropUIImage_GetJPEGData(SelfPtr(), compressionQuality, buffer, length));
+                C.UIImage_JPEGRepresentation(image.SelfPtr(), compressionQuality, buffer, length));
         }
+
+        #endregion
+
+        #region C wrapper
+
+        private static class C
+        {
+            // Creating and Initializing Image Objects
+            [DllImport("__Internal")]
+            internal static extern /* UIImage */IntPtr UIImage_imageWithContentsOfFile(/* NSString */IntPtr path);
+
+            [DllImport("__Internal")]
+            internal static extern /* UIImage */IntPtr UIImage_imageWithData(/* NSData */IntPtr data);
+
+            [DllImport("__Internal")]
+            internal static extern /* UIImage */IntPtr UIImage_imageWithDataAtScale(/* NSData */IntPtr data, float scale);
+
+            // Getting the Image Size and Scale
+            [DllImport("__Internal")]
+            internal static extern float UIImage_scale(HandleRef self);
+
+            [DllImport("__Internal")]
+            internal static extern float UIImage_size(HandleRef self, [In, Out] ref CGSize buffer);
+
+            // Custom API
+            [DllImport("__Internal")]
+            internal static extern /* UIImage */IntPtr UIImage_normalizedImage(HandleRef self);
+
+            [DllImport("__Internal")]
+            internal static extern int UIImage_PNGRepresentation(
+                HandleRef self, [In, Out] /* from(unsigned char *) */ byte[] buffer, int byteCount);
+
+            [DllImport("__Internal")]
+            internal static extern int UIImage_JPEGRepresentation(
+                HandleRef self, float compressionQuality, [In, Out] /* from(unsigned char *) */ byte[] buffer, int byteCount);
+
+        }
+
+        #endregion
     }
 }
 #endif

@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using Utils;
 
 public class MapData : IJsonable {
 
@@ -8,7 +9,7 @@ public class MapData : IJsonable {
     public int GridWidth;
     public int GridHeight;
 
-    public Vector2 MinCornerOffset;
+    public Vector2Double MinCornerOffset;
 
     public List<Coordinate> PerimeterCoords;
 

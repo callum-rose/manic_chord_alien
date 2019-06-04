@@ -1,33 +1,69 @@
 ﻿using UnityEngine;
 using System;
-using System.Collections;
+using System.Collections.Generic;
 using EasyMobile.Internal;
 
 namespace EasyMobile
 {
     [System.Serializable]
-    public class NotificationsSettings
+    public class NotificationsSettings : IAndroidPermissionRequired
     {
         public const string DEFAULT_CATEGORY_ID = "notification.category.default";
         public const string DEFAULT_CATEGORY_NAME = "Default";
 
-        public bool IsAutoInit { get { return mAutoInit; } }
+        /// <summary>
+        /// Whether the Notifications module should initialize itself automatically.
+        /// </summary>
+        /// <value><c>true</c> if is auto init; otherwise, <c>false</c>.</value>
+        public bool IsAutoInit { get { return mAutoInit; } set { mAutoInit = value; } }
 
-        public float AutoInitDelay { get { return mAutoInitDelay; } }
+        /// <summary>
+        /// The delay (in seconds) after the Easy Mobile runtime has been initialized that this module is initializes itself automatically.
+        /// </summary>
+        /// <value>The auto init delay.</value>
+        public float AutoInitDelay { get { return mAutoInitDelay; } set { mAutoInitDelay = value; } }
 
-        public NotificationAuthOptions iOSAuthOptions { get { return mIosAuthOptions; } }
+        /// <summary>
+        /// Gets or sets the iOS authentication options.
+        /// </summary>
+        /// <value>The i OSA uth options.</value>
+        public NotificationAuthOptions iOSAuthOptions { get { return mIosAuthOptions; } set { mIosAuthOptions = value; } }
 
-        public PushNotificationProvider PushNotificationService { get { return mPushNotificationService; } }
+        /// <summary>
+        /// Gets or sets the push notification service.
+        /// </summary>
+        /// <value>The push notification service.</value>
+        public PushNotificationProvider PushNotificationService { get { return mPushNotificationService; } set { mPushNotificationService = value; } }
 
-        public string OneSignalAppId { get { return mOneSignalAppId; } }
+        /// <summary>
+        /// Gets or sets the OneSignal app identifier.
+        /// </summary>
+        /// <value>The one signal app identifier.</value>
+        public string OneSignalAppId { get { return mOneSignalAppId; } set { mOneSignalAppId = value; } }
 
-        public string[] FirebaseTopics { get { return mFirebaseTopics; } }
+        /// <summary>
+        /// Gets or sets the Firebase topics.
+        /// </summary>
+        /// <value>The firebase topics.</value>
+        public string[] FirebaseTopics { get { return mFirebaseTopics; } set { mFirebaseTopics = value; } }
 
-        public NotificationCategoryGroup[] CategoryGroups { get { return mCategoryGroups; } }
+        /// <summary>
+        /// Gets or sets the notification category groups.
+        /// </summary>
+        /// <value>The category groups.</value>
+        public NotificationCategoryGroup[] CategoryGroups { get { return mCategoryGroups; } set { mCategoryGroups = value; } }
 
-        public NotificationCategory DefaultCategory { get { return mDefaultCategory; } }
+        /// <summary>
+        /// Gets or sets the default notification category.
+        /// </summary>
+        /// <value>The default category.</value>
+        public NotificationCategory DefaultCategory { get { return mDefaultCategory; } set { mDefaultCategory = value; } }
 
-        public NotificationCategory[] UserCategories { get { return mUserCategories; } }
+        /// <summary>
+        /// Gets or sets the user notification categories.
+        /// </summary>
+        /// <value>The user categories.</value>
+        public NotificationCategory[] UserCategories { get { return mUserCategories; } set { mUserCategories = value; } }
 
         // Initialization config
         [SerializeField]
@@ -87,6 +123,21 @@ namespace EasyMobile
 
             return null;
         }
+
+        #region IAndroidPermissionRequired
+
+        [SerializeField]
+        private List<AndroidPermission> mAndroidPermissions = new List<AndroidPermission>()
+        {
+            new AndroidPermission(AndroidPermission.AndroidPermissionElementName, AndroidPermission.AndroidPermissionReceiveBootCompleted)
+        };
+
+        public List<AndroidPermission> GetAndroidPermissions()
+        {
+            return mAndroidPermissions;
+        }
+
+        #endregion
     }
 
     public enum PushNotificationProvider

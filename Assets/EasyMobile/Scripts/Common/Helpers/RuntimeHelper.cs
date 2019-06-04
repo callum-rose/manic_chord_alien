@@ -151,6 +151,25 @@ namespace EasyMobile.Internal
         /// </summary>
         /// <returns>The main thread.</returns>
         /// <param name="act">Act.</param>
+        public static Action ToMainThread(Action act)
+        {
+            if (act == null)
+            {
+                return delegate
+                {
+                };
+            }
+
+            return () => RunOnMainThread(() => act());
+        }
+
+        /// <summary>
+        /// Converts the specified action to one that runs on the main thread.
+        /// The converted action will be invoked upon the next Unity Update event.
+        /// Only works if initilization has done (<see cref="Init"/>).
+        /// </summary>
+        /// <returns>The main thread.</returns>
+        /// <param name="act">Act.</param>
         /// <typeparam name="T">The 1st type parameter.</typeparam>
         public static Action<T> ToMainThread<T>(Action<T> act)
         {
@@ -288,8 +307,6 @@ namespace EasyMobile.Internal
         {
             return mPauseCallbackQueue.Remove(callback);
         }
-
-
 
         /// <summary>
         /// Gets the key associated with the specified value in the given dictionary.

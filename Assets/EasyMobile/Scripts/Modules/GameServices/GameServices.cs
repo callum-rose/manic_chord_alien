@@ -151,9 +151,17 @@ namespace EasyMobile
             #if EASY_MOBILE_PRO
             PlayGamesClientConfiguration.Builder gpgsConfigBuilder = new PlayGamesClientConfiguration.Builder();
 
+            // Enable Saved Games.
             if (EM_Settings.GameServices.IsSavedGamesEnabled)
             {
                 gpgsConfigBuilder.EnableSavedGames();
+            }
+
+            // Register an internal invitation delegate and match delegate if Multiplayer is enabled.
+            if (EM_Settings.GameServices.IsMultiplayerEnabled)
+            {
+                gpgsConfigBuilder.WithInvitationDelegate(OnGPGSInvitationReceived);
+                gpgsConfigBuilder.WithMatchDelegate(OnGPGSTBMatchReceived);
             }
                
             // Build the config
@@ -737,6 +745,13 @@ namespace EasyMobile
             {
                 if (UserLoginSucceeded != null)
                     UserLoginSucceeded();
+            
+                // Register the default GKLocalPlayerListener for invitation delegate if Multiplayer is enabled.
+                // EM Pro only.
+                #if UNITY_IOS && EASY_MOBILE_PRO
+                if (EM_Settings.GameServices.IsMultiplayerEnabled)
+                    RegisterDefaultGKLocalPlayerListener();
+                #endif
 
                 #if UNITY_ANDROID
                 // Reset login request number

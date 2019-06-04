@@ -2,14 +2,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using EasyMobile.Internal;
 
-namespace EasyMobile
+namespace EasyMobile.Internal
 {
     /// <summary>
     /// An abstract class representing objects that act as proxies for unmanaged objects, which are referred to using IntPtrs.
     /// </summary>
-    internal abstract class InteropObject : IDisposable
+    internal abstract class InteropObject : IInteropObject
     {
         private HandleRef mSelfPointer;
 
@@ -17,23 +16,46 @@ namespace EasyMobile
 
         protected abstract void ReleaseHandle(HandleRef selfPointer);
 
-        protected bool IsDisposed()
+        public HandleRef SelfPointer
+        {
+            get
+            {
+                if (IsDisposed())
+                {
+                    throw new InvalidOperationException(
+                        "Attempted to use object after it was cleaned up");
+                }
+
+                return mSelfPointer;
+            }
+        }
+
+        public bool IsDisposed()
         {
             return PInvokeUtil.IsNull(mSelfPointer);
         }
 
-        protected HandleRef SelfPtr()
+        public bool HasSamePointerWith(IInteropObject other)
         {
-            if (IsDisposed())
-            {
-                throw new InvalidOperationException(
-                    "Attempted to use object after it was cleaned up");
-            }
-
-            return mSelfPointer;
+            return other != null && this.ToPointer().Equals(other.ToPointer());
         }
 
-        public InteropObject(IntPtr pointer)
+        protected HandleRef SelfPtr()
+        {
+            return SelfPointer;
+        }
+
+        protected virtual void AttachHandle()
+        {
+            AttachHandle(SelfPtr());
+        }
+
+        protected virtual void ReleaseHandle()
+        {
+            ReleaseHandle(SelfPtr());
+        }
+
+        internal InteropObject(IntPtr pointer)
         {
             mSelfPointer = PInvokeUtil.CheckNonNull(new HandleRef(this, pointer));
             AttachHandle(mSelfPointer);
@@ -50,7 +72,7 @@ namespace EasyMobile
             System.GC.SuppressFinalize(this);
         }
 
-        internal IntPtr ToPointer()
+        public IntPtr ToPointer()
         {
             return SelfPtr().Handle;
         }
@@ -62,6 +84,37 @@ namespace EasyMobile
                 ReleaseHandle(mSelfPointer);
                 mSelfPointer = new HandleRef(this, IntPtr.Zero);
             }
+        }
+
+        public override bool Equals(object obj)
+        {
+            var other = obj as InteropObject;
+
+            if (other == null)
+                return false;
+
+            if (PInvokeUtil.IsNull(this.mSelfPointer))
+                return PInvokeUtil.IsNull(other.mSelfPointer);
+
+            return this.mSelfPointer.Equals(other.mSelfPointer);
+        }
+
+        public override int GetHashCode()
+        {
+            return this.mSelfPointer.GetHashCode();
+        }
+
+        public static bool operator ==(InteropObject objA, InteropObject objB)
+        {
+            if (ReferenceEquals(objA, null))
+                return ReferenceEquals(objB, null);
+
+            return objA.Equals(objB);
+        }
+
+        public static bool operator !=(InteropObject objA, InteropObject objB)
+        {
+            return !(objA == objB);
         }
     }
 }

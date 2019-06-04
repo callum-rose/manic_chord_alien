@@ -6,16 +6,16 @@ using EasyMobile.Internal;
 
 namespace EasyMobile
 {
-    #if EM_TAPJOY
+#if EM_TAPJOY
     using TapjoyUnity;
-    #endif
+#endif
 
     public class TapjoyClientImpl : AdClientImpl
     {
         private const string NO_SDK_MESSAGE = "SDK missing. Please import the TapJoy plugin.";
         private const string BANNER_UNSUPPORTED_MESSAGE = "TapJoy does not support banner ad format";
 
-        #if EM_TAPJOY
+#if EM_TAPJOY
 
         private TapjoySettings mAdSettings = null;
 
@@ -39,157 +39,229 @@ namespace EasyMobile
         private IEnumerator mAutoReconnectCoroutine;
         private bool mIsAutoReconnectCoroutineRunning;
 
-        #endif
+#endif
 
         #region TapJoy Events
 
-        #if EM_TAPJOY
+#if EM_TAPJOY
 
+        /// <summary>
+        /// Occurs on connect success.
+        /// </summary>
         public event Tapjoy.OnConnectSuccessHandler OnConnectSuccess
         {
             add { Tapjoy.OnConnectSuccess += value; }
             remove { Tapjoy.OnConnectSuccess -= value; }
         }
 
+        /// <summary>
+        /// Occurs on connect failure.
+        /// </summary>
         public event Tapjoy.OnConnectFailureHandler OnConnectFailure
         {
             add { Tapjoy.OnConnectFailure += value; }
             remove { Tapjoy.OnConnectFailure -= value; }
         }
 
+        /// <summary>
+        /// Occurs when set user ID successfully.
+        /// </summary>
         public event Tapjoy.OnSetUserIDSuccessHandler OnSetUserIDSuccess
         {
             add { Tapjoy.OnSetUserIDSuccess += value; }
             remove { Tapjoy.OnSetUserIDSuccess -= value; }
         }
 
+        /// <summary>
+        /// Occurs when failed set user ID.
+        /// </summary>
         public event Tapjoy.OnSetUserIDFailureHandler OnSetUserIDFailure
         {
             add { Tapjoy.OnSetUserIDFailure += value; }
             remove { Tapjoy.OnSetUserIDFailure -= value; }
         }
 
+        /// <summary>
+        /// Occurs when get currency balance response.
+        /// </summary>
         public event Tapjoy.OnGetCurrencyBalanceResponseHandler OnGetCurrencyBalanceResponse
         {
             add { Tapjoy.OnGetCurrencyBalanceResponse += value; }
             remove { Tapjoy.OnGetCurrencyBalanceResponse -= value; }
         }
 
+        /// <summary>
+        /// Occurs on spend currency response.
+        /// </summary>
         public event Tapjoy.OnSpendCurrencyResponseHandler OnSpendCurrencyResponse
         {
             add { Tapjoy.OnSpendCurrencyResponse += value; }
             remove { Tapjoy.OnSpendCurrencyResponse -= value; }
         }
 
+        /// <summary>
+        /// Occurs on spend currency response failure.
+        /// </summary>
         public event Tapjoy.OnSpendCurrencyResponseFailureHandler OnSpendCurrencyResponseFailure
         {
             add { Tapjoy.OnSpendCurrencyResponseFailure += value; }
             remove { Tapjoy.OnSpendCurrencyResponseFailure -= value; }
         }
 
+        /// <summary>
+        /// Occurs on get currency balance response failure.
+        /// </summary>
         public event Tapjoy.OnGetCurrencyBalanceResponseFailureHandler OnGetCurrencyBalanceResponseFailure
         {
             add { Tapjoy.OnGetCurrencyBalanceResponseFailure += value; }
             remove { Tapjoy.OnGetCurrencyBalanceResponseFailure -= value; }
         }
 
+        /// <summary>
+        /// Occurs on award currency response failure.
+        /// </summary>
         public event Tapjoy.OnAwardCurrencyResponseFailureHandler OnAwardCurrencyResponseFailure
         {
             add { Tapjoy.OnAwardCurrencyResponseFailure += value; }
             remove { Tapjoy.OnAwardCurrencyResponseFailure -= value; }
         }
 
+        /// <summary>
+        /// Occurs when earned currency.
+        /// </summary>
         public event Tapjoy.OnEarnedCurrencyHandler OnEarnedCurrency
         {
             add { Tapjoy.OnEarnedCurrency += value; }
             remove { Tapjoy.OnEarnedCurrency -= value; }
         }
 
+        /// <summary>
+        /// Occurs on TapJoy video start.
+        /// </summary>
         public event Tapjoy.OnVideoStartHandler OnTapJoyVideoStart
         {
             add { Tapjoy.OnVideoStart += value; }
             remove { Tapjoy.OnVideoStart -= value; }
         }
 
+        /// <summary>
+        /// Occurs on TapJoy video error.
+        /// </summary>
         public event Tapjoy.OnVideoErrorHandler OnTapJoyVideoError
         {
             add { Tapjoy.OnVideoError += value; }
             remove { Tapjoy.OnVideoError -= value; }
         }
 
+        /// <summary>
+        /// Occurs on TapJoy video complete.
+        /// </summary>
         public event Tapjoy.OnVideoCompleteHandler OnTapJoyVideoComplete
         {
             add { Tapjoy.OnVideoComplete += value; }
             remove { Tapjoy.OnVideoComplete -= value; }
         }
 
+        /// <summary>
+        /// Occurs on award currency response.
+        /// </summary>
         public event Tapjoy.OnAwardCurrencyResponseHandler OnAwardCurrencyResponse
         {
             add { Tapjoy.OnAwardCurrencyResponse += value; }
             remove { Tapjoy.OnAwardCurrencyResponse -= value; }
         }
 
+        /// <summary>
+        /// Occurs on TapJoy placement video complete.
+        /// </summary>
         public event TJPlacement.OnVideoCompleteHandler OnTJPlacementVideoComplete
         {
             add { TJPlacement.OnVideoComplete += value; }
             remove { TJPlacement.OnVideoComplete -= value; }
         }
 
+        /// <summary>
+        /// Occurs on TapJoy placement video error.
+        /// </summary>
         public event TJPlacement.OnVideoErrorHandler OnTJPlacementVideoError
         {
             add { TJPlacement.OnVideoError += value; }
             remove { TJPlacement.OnVideoError -= value; }
         }
 
+        /// <summary>
+        /// Occurs on TapJoy placement video start.
+        /// </summary>
         public event TJPlacement.OnVideoStartHandler OnTJPlacementVideoStart
         {
             add { TJPlacement.OnVideoStart += value; }
             remove { TJPlacement.OnVideoStart -= value; }
         }
 
+        /// <summary>
+        /// Occurs on reward request.
+        /// </summary>
         public event TJPlacement.OnRewardRequestHandler OnRewardRequest
         {
             add { TJPlacement.OnRewardRequest += value; }
             remove { TJPlacement.OnRewardRequest -= value; }
         }
 
+        /// <summary>
+        /// Occurs on content dismiss.
+        /// </summary>
         public event TJPlacement.OnContentDismissHandler OnContentDismiss
         {
             add { TJPlacement.OnContentDismiss += value; }
             remove { TJPlacement.OnContentDismiss -= value; }
         }
 
+        /// <summary>
+        /// Occurs on content show.
+        /// </summary>
         public event TJPlacement.OnContentShowHandler OnContentShow
         {
             add { TJPlacement.OnContentShow += value; }
             remove { TJPlacement.OnContentShow -= value; }
         }
 
+        /// <summary>
+        /// Occurs on content ready.
+        /// </summary>
         public event TJPlacement.OnContentReadyHandler OnContentReady
         {
             add { TJPlacement.OnContentReady += value; }
             remove { TJPlacement.OnContentReady -= value; }
         }
 
+        /// <summary>
+        /// Occurs on request failure.
+        /// </summary>
         public event TJPlacement.OnRequestFailureHandler OnRequestFailure
         {
             add { TJPlacement.OnRequestFailure += value; }
             remove { TJPlacement.OnRequestFailure -= value; }
         }
 
+        /// <summary>
+        /// Occurs on purchase request.
+        /// </summary>
         public event TJPlacement.OnPurchaseRequestHandler OnPurchaseRequest
         {
             add { TJPlacement.OnPurchaseRequest += value; }
             remove { TJPlacement.OnPurchaseRequest -= value; }
         }
 
+        /// <summary>
+        /// Occurs on request success.
+        /// </summary>
         public event TJPlacement.OnRequestSuccessHandler OnRequestSuccess
         {
             add { TJPlacement.OnRequestSuccess += value; }
             remove { TJPlacement.OnRequestSuccess -= value; }
         }
 
-        #endif
+#endif
 
         #endregion  // TapJoy-Specific Events
 
@@ -227,11 +299,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_TAPJOY
+#if EM_TAPJOY
                 return true;
-                #else
+#else
                 return false;
-                #endif
+#endif
             }
         }
 
@@ -281,11 +353,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_TAPJOY
+#if EM_TAPJOY
                 return mAdSettings == null ? null : mAdSettings.CustomInterstitialAdIds;
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -293,11 +365,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_TAPJOY
+#if EM_TAPJOY
                 return mAdSettings == null ? null : mAdSettings.CustomRewardedAdIds;
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -305,7 +377,7 @@ namespace EasyMobile
 
         protected override void InternalInit()
         {
-            #if EM_TAPJOY
+#if EM_TAPJOY
 
             mIsInitialized = true;
             mAdSettings = EM_Settings.Advertising.Tapjoy;
@@ -338,7 +410,7 @@ namespace EasyMobile
             SetupTapJoyPlacementEventCallbacks();
 
             Debug.Log("Tapjoy client has been initialized.");
-            #endif
+#endif
         }
 
         protected override void InternalShowBannerAd(AdPlacement _, BannerAdPosition __, BannerAdSize ___)
@@ -358,7 +430,7 @@ namespace EasyMobile
 
         protected override bool InternalIsInterstitialAdReady(AdPlacement placement)
         {
-            #if EM_TAPJOY
+#if EM_TAPJOY
             if (placement == AdPlacement.Default) // Default interstitial ad...
             {
                 return IsPlacementAvailable(mDefaultInterstitialPlacement);
@@ -369,14 +441,14 @@ namespace EasyMobile
                 mCustomInterstitialPlacements.ContainsKey(placement) &&
                 IsPlacementAvailable(mCustomInterstitialPlacements[placement]);
             }
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalLoadInterstitialAd(AdPlacement placement)
         {
-            #if EM_TAPJOY
+#if EM_TAPJOY
             if (placement == AdPlacement.Default) // Default interstitial ad...
             {
                 LoadPlacement(mDefaultInterstitialPlacement);
@@ -398,12 +470,12 @@ namespace EasyMobile
 
                 LoadPlacement(mCustomInterstitialPlacements[placement]);
             }
-            #endif
+#endif
         }
 
         protected override void InternalShowInterstitialAd(AdPlacement placement)
         {
-            #if EM_TAPJOY
+#if EM_TAPJOY
             if (placement == AdPlacement.Default) // Default interstitial ad...
             {
                 ShowPlacement(mDefaultInterstitialPlacement);
@@ -413,12 +485,12 @@ namespace EasyMobile
                 if (mCustomInterstitialPlacements.ContainsKey(placement))
                     ShowPlacement(mCustomInterstitialPlacements[placement]);
             }
-            #endif
+#endif
         }
 
         protected override bool InternalIsRewardedAdReady(AdPlacement placement)
         {
-            #if EM_TAPJOY
+#if EM_TAPJOY
             if (placement == AdPlacement.Default) // Default rewarded ad...
             {
                 return IsPlacementAvailable(mDefaultRewaredVideoPlacement);
@@ -429,14 +501,14 @@ namespace EasyMobile
                 mCustomRewardedPlacements.ContainsKey(placement) &&
                 IsPlacementAvailable(mCustomRewardedPlacements[placement]);
             }
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalLoadRewardedAd(AdPlacement placement)
         {
-            #if EM_TAPJOY
+#if EM_TAPJOY
             if (placement == AdPlacement.Default) // Default rewarded ad...
             {
                 LoadPlacement(mDefaultRewaredVideoPlacement);
@@ -458,12 +530,12 @@ namespace EasyMobile
 
                 LoadPlacement(mCustomRewardedPlacements[placement]);
             }
-            #endif
+#endif
         }
 
         protected override void InternalShowRewardedAd(AdPlacement placement)
         {
-            #if EM_TAPJOY
+#if EM_TAPJOY
             if (placement == AdPlacement.Default)
             {
                 ShowPlacement(mDefaultRewaredVideoPlacement);
@@ -473,7 +545,7 @@ namespace EasyMobile
                 if (mCustomRewardedPlacements.ContainsKey(placement))
                     ShowPlacement(mCustomRewardedPlacements[placement]);
             }
-            #endif
+#endif
         }
 
         #endregion
@@ -486,7 +558,7 @@ namespace EasyMobile
 
         protected override void ApplyDataPrivacyConsent(ConsentStatus consent)
         {
-            #if EM_TAPJOY
+#if EM_TAPJOY
             // https://ltv.tapjoy.com/sdk/api/csharp/class_tapjoy_unity_1_1_tapjoy.html#ad59030716ab973c1656d939315c81d74
             switch (consent)
             {
@@ -500,12 +572,12 @@ namespace EasyMobile
                 default:
                     break;
             }
-            #endif
+#endif
         }
 
         #endregion
 
-        #if EM_TAPJOY
+#if EM_TAPJOY
 
         #region Protected methods
 
@@ -570,7 +642,7 @@ namespace EasyMobile
         /// Checks if a specific TapJoy placement is available or not.
         /// </summary>
         protected virtual bool IsPlacementAvailable(TJPlacement placement)
-        {            
+        {
             return placement == null ? false : placement.IsContentReady();
         }
 
@@ -723,49 +795,49 @@ namespace EasyMobile
 
         private void HandleOnAwardCurrencyResponse(string currencyName, int balance)
         {
-            
+
         }
 
         private void HandleOnAwardCurrencyResponceFailure(string errorMessage)
         {
-            
+
         }
 
         private void HandleOnEarnedCurrency(string currencyName, int amount)
         {
-            
+
         }
 
         private void HandleTapJoyOnVideoComplete()
         {
-            
+
         }
 
         private void HandleTapJoyOnVideoError(string errorMessage)
         {
-            
+
         }
 
         private void HandleTapJoyOnVideoStart()
         {
-            
+
         }
 
         /// TJPlacement's events
 
         private void HandleOnContentDismiss(TJPlacement placement)
         {
-            
+
         }
 
         private void HandleOnContentReady(TJPlacement placement)
         {
-            
+
         }
 
         private void HandleOnContentShow(TJPlacement placement)
         {
-           
+
         }
 
         private void HandleOnPurchaseRequest(TJPlacement placement, TJActionRequest request, string productId)
@@ -805,6 +877,6 @@ namespace EasyMobile
 
         #endregion
 
-        #endif
+#endif
     }
 }

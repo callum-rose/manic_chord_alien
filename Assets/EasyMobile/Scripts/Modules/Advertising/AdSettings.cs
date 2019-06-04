@@ -9,57 +9,6 @@ namespace EasyMobile
     [System.Serializable]
     public class AdSettings
     {
-        [System.Serializable]
-        public struct DefaultAdNetworks
-        {
-            public BannerAdNetwork bannerAdNetwork;
-            public InterstitialAdNetwork interstitialAdNetwork;
-            public RewardedAdNetwork rewardedAdNetwork;
-
-            public DefaultAdNetworks(BannerAdNetwork banner, InterstitialAdNetwork interstitial, RewardedAdNetwork rewarded)
-            {
-                bannerAdNetwork = banner;
-                interstitialAdNetwork = interstitial;
-                rewardedAdNetwork = rewarded;
-            }
-        }
-
-        // Automatic ad-loading config.
-        [SerializeField]
-        private AutoAdLoadingMode mAutoLoadAdsMode = AutoAdLoadingMode.LoadAllDefinedPlacements;
-        [SerializeField]
-        [Range(5, 100)]
-        private float mAdCheckingInterval = 10f;
-        [SerializeField]
-        [Range(5, 100)]
-        private float mAdLoadingInterval = 20f;
-
-        // Default ad networks.
-        [SerializeField]
-        private DefaultAdNetworks mIosDefaultAdNetworks = new DefaultAdNetworks(BannerAdNetwork.None, InterstitialAdNetwork.None, RewardedAdNetwork.None);
-        [SerializeField]
-        private DefaultAdNetworks mAndroidDefaultAdNetworks = new DefaultAdNetworks(BannerAdNetwork.None, InterstitialAdNetwork.None, RewardedAdNetwork.None);
-
-        // Network settings.
-        [SerializeField]
-        private AdColonySettings mAdColony = null;
-        [SerializeField]
-        private AdMobSettings mAdMob = null;
-        [SerializeField]
-        private AudienceNetworkSettings mFBAudience = null;
-        [SerializeField]
-        private ChartboostSettings mChartboost = null;
-        [SerializeField]
-        private HeyzapSettings mHeyzap = null;
-        [SerializeField]
-        private IronSourceSettings mIronSource = null;
-        [SerializeField]
-        private MoPubSettings mMoPub = null;
-        [SerializeField]
-        private TapjoySettings mTapjoy = null;
-        [SerializeField]
-        private UnityAdsSettings mUnityAds = null;
-
         /// <summary>
         /// Gets or sets auto ad loading mode.
         /// </summary>
@@ -125,6 +74,14 @@ namespace EasyMobile
         }
 
         /// <summary>
+        /// Gets the AppLovin settings.
+        /// </summary>
+        public AppLovinSettings AppLovin
+        {
+            get { return mAppLovin; }
+        }
+
+        /// <summary>
         /// Gets the Facebook Audience Network setttings.
         /// </summary>
         public AudienceNetworkSettings AudienceNetwork
@@ -180,5 +137,58 @@ namespace EasyMobile
         {
             get { return mUnityAds; }
         }
+
+        [System.Serializable]
+        public struct DefaultAdNetworks
+        {
+            public BannerAdNetwork bannerAdNetwork;
+            public InterstitialAdNetwork interstitialAdNetwork;
+            public RewardedAdNetwork rewardedAdNetwork;
+
+            public DefaultAdNetworks(BannerAdNetwork banner, InterstitialAdNetwork interstitial, RewardedAdNetwork rewarded)
+            {
+                bannerAdNetwork = banner;
+                interstitialAdNetwork = interstitial;
+                rewardedAdNetwork = rewarded;
+            }
+        }
+
+        // Automatic ad-loading config.
+        [SerializeField]
+        private AutoAdLoadingMode mAutoLoadAdsMode = AutoAdLoadingMode.LoadAllDefinedPlacements;
+        [SerializeField]
+        [Range(5, 100)]
+        private float mAdCheckingInterval = 10f;
+        [SerializeField]
+        [Range(5, 100)]
+        private float mAdLoadingInterval = 20f;
+
+        // Default ad networks.
+        [SerializeField]
+        private DefaultAdNetworks mIosDefaultAdNetworks = new DefaultAdNetworks(BannerAdNetwork.None, InterstitialAdNetwork.None, RewardedAdNetwork.None);
+        [SerializeField]
+        private DefaultAdNetworks mAndroidDefaultAdNetworks = new DefaultAdNetworks(BannerAdNetwork.None, InterstitialAdNetwork.None, RewardedAdNetwork.None);
+
+        // Network settings.
+        [SerializeField]
+        private AdColonySettings mAdColony = null;
+        [SerializeField]
+        private AdMobSettings mAdMob = null;
+        [SerializeField]
+        private AppLovinSettings mAppLovin = null;
+        [SerializeField]
+        private AudienceNetworkSettings mFBAudience = null;
+        [SerializeField]
+        private ChartboostSettings mChartboost = null;
+        [SerializeField]
+        private HeyzapSettings mHeyzap = null;
+        [SerializeField]
+        private IronSourceSettings mIronSource = null;
+        [SerializeField]
+        private MoPubSettings mMoPub = null;
+        [SerializeField]
+        private TapjoySettings mTapjoy = null;
+        [SerializeField]
+        private UnityAdsSettings mUnityAds = null;
     }
 }

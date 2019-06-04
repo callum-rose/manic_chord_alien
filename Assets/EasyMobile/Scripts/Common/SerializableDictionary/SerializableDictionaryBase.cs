@@ -12,12 +12,13 @@ namespace EasyMobile.Internal
         Dictionary<T, U>, ISerializationCallbackReceiver
     {
         [SerializeField]
-        private T[] keys;
+        protected T[] keys;
 
         [SerializeField]
-        private V[] values;
+        protected V[] values;
 
-        public SerializableDictionaryBase(IDictionary<T, U> dict) : base(dict.Count)
+        public SerializableDictionaryBase(IDictionary<T, U> dict)
+            : base(dict.Count)
         {
             foreach (var kvp in dict)
             {
@@ -25,11 +26,17 @@ namespace EasyMobile.Internal
             }
         }
 
-        public SerializableDictionaryBase() { }
+        public SerializableDictionaryBase()
+        {
+        }
 
-        protected SerializableDictionaryBase(SerializationInfo info, StreamingContext context) : base(info, context) { }
+        protected SerializableDictionaryBase(SerializationInfo info, StreamingContext context)
+            : base(info, context)
+        {
+        }
 
         protected abstract void SetValue(V[] storage, int i, U value);
+
         protected abstract U GetValue(V[] storage, int i);
 
         public void CopyFrom(IDictionary<T, U> dict)

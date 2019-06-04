@@ -11,6 +11,7 @@ namespace EasyMobile.Editor
         const string IAPModuleLabel = "IN-APP PURCHASING";
         const string IAPModuleIntro = "The In-App Purchasing module leverages Unity IAP to help you quickly setup and sell digital goods in your game.";
         const string UnityIAPEnableInstruction = "Unity In-App Purchasing service is required. Please go to Window > Services to enable it.";
+        const string IAPManualInitInstruction = "You can initialize manually from script by calling the InAppPurchasing.InitializePurchasing() method.";
         const string IAPConstantGenerationIntro = "Generate the static class " + EM_Constants.RootNameSpace + "." + EM_Constants.IAPConstantsClassName + " that contains the constants of product names." +
                                                   " Remember to regenerate if you make changes to these names.";
 
@@ -31,10 +32,10 @@ namespace EasyMobile.Editor
         GUIContent IAPProduct_DescriptionContent = new GUIContent("Description", "Product description for displaying purpose");
         GUIContent IAPProduct_StoreSpecificIdsContent = new GUIContent("Store-Specific Ids", "Product Id that is specific to a certain store (and will override the unified Id for that store)");
 
-        #if EM_UIAP
+#if EM_UIAP
         static IAPAndroidStore currentAndroidStore;
         static bool isIAPProductsFoldout = false;
-        #endif
+#endif
 
         static Dictionary<string, bool> iapFoldoutStates = new Dictionary<string, bool>();
         IAPAndroidStore androidStore;
@@ -47,12 +48,21 @@ namespace EasyMobile.Editor
             if (!isIAPModuleEnable.boolValue)
                 return;
 
-            #if !EM_UIAP
+#if !EM_UIAP
             EditorGUILayout.Space();
             EditorGUILayout.BeginVertical(EM_GUIStyleManager.UppercaseSectionBox);
             EditorGUILayout.HelpBox(UnityIAPEnableInstruction, MessageType.Error, true);
             EditorGUILayout.EndVertical();
-            #else
+#else
+            EditorGUILayout.Space();
+            DrawUppercaseSection("IAP_AUTO_INIT_CONFIG", "AUTO INITIALIZATION", () =>
+            {
+                EditorGUILayout.PropertyField(IAPProperties.autoInit.property, IAPProperties.autoInit.content);
+                if (!IAPProperties.autoInit.property.boolValue)
+                {
+                    EditorGUILayout.HelpBox(IAPManualInitInstruction, MessageType.Info);
+                }
+            });
 
             // Select target Android store, like using the Window > Unity IAP > Android > Target ... menu item.
             EditorGUILayout.Space();
@@ -141,7 +151,7 @@ namespace EasyMobile.Editor
                         EditorGUILayout.HelpBox(rvMsg, MessageType.Warning);
                     }
                 });
-            
+
             // Product list
             EditorGUILayout.Space();
             DrawUppercaseSection("PRODUCTS_FOLDOUT_KEY", "PRODUCTS", () =>
@@ -193,20 +203,20 @@ namespace EasyMobile.Editor
                         GenerateIAPConstants();
                     }
                 });
-            #endif
+#endif
         }
 
-        #if EM_UIAP
+#if EM_UIAP
         void SetTargetAndroidStore(IAPAndroidStore store)
-        { 
+        {
             UnityEngine.Purchasing.AppStore androidStore = InAppPurchasing.GetAppStore(store);
-            UnityEditor.Purchasing.UnityPurchasingEditor.TargetAndroidStore(androidStore); 
+            UnityEditor.Purchasing.UnityPurchasingEditor.TargetAndroidStore(androidStore);
         }
-        #endif
+#endif
 
         // Generate a static class containing constants of IAP product names.
         void GenerateIAPConstants()
-        {           
+        {
             // First create a hashtable containing all the names to be stored as constants.
             SerializedProperty productsProp = IAPProperties.products.property;
 
@@ -353,7 +363,7 @@ namespace EasyMobile.Editor
             if (productsArrayProp.isArray)
             {
                 productsArrayProp.InsertArrayElementAtIndex(productsArrayProp.arraySize);
-        
+
                 // Reset the fields of newly added element or it will take the values of the preceding one.
                 SerializedProperty newProp = productsArrayProp.GetArrayElementAtIndex(productsArrayProp.arraySize - 1);
                 SerializedProperty name = newProp.FindPropertyRelative(IAPProduct_NameProperty);

@@ -12,6 +12,9 @@ namespace EasyMobile.Editor
         // AdMob
         public const string GoogleMobileAdsNameSpace = "GoogleMobileAds";
 
+        // AppLovin
+        public const string AppLovinClassName = "AppLovin";
+
         // Chartboost
         public const string ChartboostNameSpace = "ChartboostSDK";
         public const string ChartboostClassName = "Chartboost";
@@ -30,6 +33,9 @@ namespace EasyMobile.Editor
 
         // TapJoy
         public const string TapJoyNameSpace = "TapjoyUnity";
+
+        // Unity Monetization
+        public const string UnityMonetizationClass = "UnityEngine.Monetization";
 
         // UnityIAP
         public const string UnityPurchasingAssemblyName = "UnityEngine.Purchasing";
@@ -56,6 +62,7 @@ namespace EasyMobile.Editor
         public const string ChartboostDownloadURL = "https://answers.chartboost.com/en-us/articles/download";
         public const string FBAudienceDownloadURL = "https://developers.facebook.com/docs/audience-network/download#unity";
         public const string GoogleMobileAdsDownloadURL = "https://github.com/googleads/googleads-mobile-unity/releases";
+        public const string AppLovinDownloadURL = "https://www.applovin.com/monetize/";
         public const string HeyzapDownloadURL = "https://developers.heyzap.com/docs/unity_sdk_setup_and_requirements";
         public const string IronSourceDownloadURL = "https://developers.ironsrc.com/ironsource-mobile/unity/unity-plugin/#step-1";
         public const string MoPubDownloadURL = "https://github.com/mopub/mopub-unity-sdk/";
@@ -67,6 +74,12 @@ namespace EasyMobile.Editor
         // Notifications 3rd party plugins URLs
         public const string OneSignalDownloadURL = "https://github.com/OneSignal/OneSignal-Unity-SDK";
         public const string FirebaseDownloadURL = "https://firebase.google.com/docs/unity/setup";
+
+        // PlayServicesResolver
+        public const string PlayServicesResolverPackagePath = EM_Constants.PackagesFolder + "/PlayServicesResolver/play-services-resolver.unitypackage";
+
+        // PlayMaker actions for EM.
+        public const string PlayMakerActionsPackagePath = EM_Constants.PackagesFolder + "/PlayMakerActions/PlayMakerActions.unitypackage";
 
         /// <summary>
         /// Determines if AdColony plugin is available.
@@ -84,6 +97,15 @@ namespace EasyMobile.Editor
         public static bool IsAdMobAvail()
         {
             return EM_EditorUtil.NamespaceExists(GoogleMobileAdsNameSpace);
+        }
+
+        /// <summary>
+        /// Determines if AppLovin plugin is available.
+        /// </summary>
+        /// <returns><c>true</c> if AppLovin plugin available; otherwise, <c>false</c>.</returns>
+        public static bool IsAppLovinAvail()
+        {
+            return EM_EditorUtil.FindClass(AppLovinClassName) != null;
         }
 
         /// <summary>
@@ -138,6 +160,14 @@ namespace EasyMobile.Editor
             return EM_EditorUtil.NamespaceExists(TapJoyNameSpace);
         }
 
+        /// Determines if Unity Monetization plugin is available.
+        /// </summary>
+        /// <returns><c>true</c> if Unity Monetization plugin is available, otherwise <c>false</c>.</returns>
+        public static bool IsUnityMonetizationAvail()
+        {
+            return EM_EditorUtil.NamespaceExists(UnityMonetizationClass);
+        }
+
         /// <summary>
         /// Determines if UnityIAP is enabled.
         /// </summary>
@@ -184,11 +214,11 @@ namespace EasyMobile.Editor
         /// <returns><c>true</c> if is play maker avail; otherwise, <c>false</c>.</returns>
         public static bool IsPlayMakerAvail()
         {
-            #if PLAYMAKER
+#if PLAYMAKER
             return true;
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         public static bool IsPlayMakerUguiAddOnAvail()
@@ -228,6 +258,11 @@ namespace EasyMobile.Editor
             Application.OpenURL(AdColonyDownloadURL);
         }
 
+        public static void DownloadAppLovinPlugin()
+        {
+            Application.OpenURL(AppLovinDownloadURL);
+        }
+
         public static void DownloadFirebasePlugin()
         {
             Application.OpenURL(FirebaseDownloadURL);
@@ -251,6 +286,57 @@ namespace EasyMobile.Editor
         public static void DownloadTapJoyPlugin()
         {
             Application.OpenURL(TapJoyDownloadURL);
+        }
+
+        public static void InstallPlayMakerActions(bool interactive)
+        {
+            if (!EM_ExternalPluginManager.IsPlayMakerAvail())
+            {
+                if (EM_EditorUtil.DisplayDialog(
+                        "Installing PlayMaker Actions",
+                        "Looks like you haven't installed PlayMaker, please install it to use these actions. " +
+                        "Note that you also need to install the Unity UI add-on for PlayMaker to run Easy Mobile's PlayMaker demo.",
+                        "Continue Anyway",
+                        "Cancel"))
+                {
+                    DoInstallPlayMakerActions(interactive);
+                }
+            }
+            else
+            {
+                if (!EM_ExternalPluginManager.IsPlayMakerUguiAddOnAvail())
+                {
+                    if (EM_EditorUtil.DisplayDialog(
+                            "Installing PlayMaker Actions",
+                            "Looks like you haven't installed the Unity UI add-on for PlayMaker. " +
+                            "Please install it if you want to run Easy Mobile's PlayMaker demo.",
+                            "Continue Anyway",
+                            "Cancel"))
+                    {
+                        DoInstallPlayMakerActions(interactive);
+                    }
+                }
+                else
+                {
+                    DoInstallPlayMakerActions(interactive);
+                }
+            }
+        }
+
+        private static void DoInstallPlayMakerActions(bool interactive)
+        {
+            AssetDatabase.ImportPackage(PlayMakerActionsPackagePath, interactive);
+        }
+
+        public static bool IsPlayServicesResolverImported()
+        {
+            return EM_ProjectSettings.Instance.GetBool(EM_Constants.PSK_ImportedPlayServicesResolver, false);
+        }
+
+        public static void ImportPlayServicesResolver(bool interactive)
+        {
+            AssetDatabase.ImportPackage(PlayServicesResolverPackagePath, interactive);
+            EM_ProjectSettings.Instance.Set(EM_Constants.PSK_ImportedPlayServicesResolver, true);
         }
     }
 }

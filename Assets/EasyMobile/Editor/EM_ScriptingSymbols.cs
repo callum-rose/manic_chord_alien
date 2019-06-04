@@ -15,12 +15,14 @@ namespace EasyMobile.Editor
         // Ad networks
         public const string AdColony = "EM_ADCOLONY";
         public const string AdMob = "EM_ADMOB";
+        public const string AppLovin = "EM_APPLOVIN";
         public const string Chartboost = "EM_CHARTBOOST";
         public const string Heyzap = "EM_HEYZAP";
         public const string MoPub = "EM_MOPUB";
         public const string FBAudience = "EM_FBAN";
         public const string IronSource = "EM_IRONSOURCE";
         public const string TapJoy = "EM_TAPJOY";
+        public const string UnityMonetization = "UNITY_MONETIZATION";
     }
 }
 

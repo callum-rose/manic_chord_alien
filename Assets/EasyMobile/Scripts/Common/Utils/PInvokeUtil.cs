@@ -28,6 +28,16 @@ namespace EasyMobile.Internal
             return pointer.Equals(IntPtr.Zero);
         }
 
+        internal static bool IsNotNull(HandleRef reference)
+        {
+            return !IsNull(reference);
+        }
+
+        internal static bool IsNotNull(IntPtr pointer)
+        {
+            return !IsNull(pointer);
+        }
+
         internal delegate int NativeToManagedArray<T>([In, Out] T[] buffer,int length);
 
         internal static T[] GetNativeArray<T>(NativeToManagedArray<T> method)

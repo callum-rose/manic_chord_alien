@@ -138,6 +138,8 @@ namespace EasyMobile
         // Store listener to handle purchasing events
         private static StoreListener sStoreListener = new StoreListener();
 
+        private static bool sIsInitializing = false;
+
 #endif
 
         void Awake()
@@ -155,10 +157,9 @@ namespace EasyMobile
         void Start()
         {
 #if EM_UIAP
-            // If we haven't set up the Unity Purchasing reference
-            if (sStoreController == null)
+            // Perform automatic initialization if configured so.
+            if (EM_Settings.InAppPurchasing.IsAutoInit)
             {
-                // Begin to configure our connection to Purchasing
                 InitializePurchasing();
             }
 #endif
@@ -170,17 +171,20 @@ namespace EasyMobile
         public static void InitializePurchasing()
         {
 #if EM_UIAP
-            if (IsInitialized())
+            if (IsInitialized() || sIsInitializing)
             {
                 return;
             }
+
+            // Start initializing.
+            sIsInitializing = true;
 
             // Create a builder, first passing in a suite of Unity provided stores.
             sBuilder = ConfigurationBuilder.Instance(StandardPurchasingModule.Instance());
 
             // Add products
             foreach (IAPProduct pd in EM_Settings.InAppPurchasing.Products)
-            {                
+            {
                 if (pd.StoreSpecificIds != null && pd.StoreSpecificIds.Length > 0)
                 {
                     // Add store-specific id if any
@@ -395,7 +399,7 @@ namespace EasyMobile
                     IPurchaseReceipt[] purchaseReceipts;
                     isValid = ValidateReceipt(pd.receipt, out purchaseReceipts);
                 }
-                    
+
                 return isValid;
             }
             else
@@ -512,7 +516,7 @@ namespace EasyMobile
 
             if (sAppleExtensions != null)
             {
-                sAppleExtensions.SetStorePromotionVisibility(prod, 
+                sAppleExtensions.SetStorePromotionVisibility(prod,
                     visible ? AppleStorePromotionVisibility.Show : AppleStorePromotionVisibility.Hide);
             }
 #else
@@ -628,7 +632,7 @@ namespace EasyMobile
         /// <returns>The product localized data.</returns>
         /// <param name="productId">Product name.</param>
         public static ProductMetadata GetProductLocalizedData(string productName)
-        {            
+        {
             if (!IsInitialized())
             {
                 Debug.Log("Couldn't get product localized data: In-App Purchasing is not initialized.");
@@ -643,7 +647,7 @@ namespace EasyMobile
                 return null;
             }
 
-            return sStoreController.products.WithID(iapProduct.Id).metadata;    
+            return sStoreController.products.WithID(iapProduct.Id).metadata;
         }
 
         /// <summary>
@@ -748,7 +752,7 @@ namespace EasyMobile
         /// </summary>
         /// <returns>The Apple App receipt.</returns>
         public static AppleReceipt GetAppleAppReceipt()
-        { 
+        {
             if (!IsInitialized())
             {
                 Debug.Log("Couldn't get Apple app receipt: In-App Purchasing is not initialized.");
@@ -830,7 +834,7 @@ namespace EasyMobile
             if (sAppleExtensions != null)
                 introPriceDict = sAppleExtensions.GetIntroductoryPriceDictionary();
 
-            string introJson = (introPriceDict == null || !introPriceDict.ContainsKey(prod.definition.storeSpecificId)) ? 
+            string introJson = (introPriceDict == null || !introPriceDict.ContainsKey(prod.definition.storeSpecificId)) ?
                 null : introPriceDict[prod.definition.storeSpecificId];
 
             SubscriptionManager p = new SubscriptionManager(prod, introJson);
@@ -976,8 +980,11 @@ namespace EasyMobile
         {
             public void OnInitialized(IStoreController controller, IExtensionProvider extensions)
             {
-                // Purchasing has succeeded initializing. Collect our Purchasing references.
+                // Purchasing has succeeded initializing.
                 Debug.Log("In-App Purchasing OnInitialized: PASS");
+
+                // Done initializing.
+                sIsInitializing = false;
 
                 // Overall Purchasing system, configured with products for this application.
                 sStoreController = controller;
@@ -996,7 +1003,7 @@ namespace EasyMobile
                 {
                     // Enable Ask To Buy simulation in sandbox if needed.
                     sAppleExtensions.simulateAskToBuy = EM_Settings.InAppPurchasing.SimulateAppleAskToBuy;
-                    
+
                     // Register a handler for Ask To Buy's deferred purchases.
                     sAppleExtensions.RegisterPurchaseDeferredListener(OnApplePurchaseDeferred);
                 }
@@ -1010,6 +1017,9 @@ namespace EasyMobile
             {
                 // Purchasing set-up has not succeeded. Check error for reason. Consider sharing this reason with the user.
                 Debug.Log("In-App Purchasing OnInitializeFailed. InitializationFailureReason:" + error);
+
+                // Done initializing.
+                sIsInitializing = false;
 
                 // Fire event
                 if (InitializeFailed != null)
@@ -1030,7 +1040,7 @@ namespace EasyMobile
             public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs args)
             {
                 Debug.Log("Processing purchase of product: " + args.purchasedProduct.transactionID);
-                
+
                 bool validPurchase = true;  // presume validity if not validate receipt
 
                 if (IsReceiptValidationEnabled())
@@ -1038,13 +1048,13 @@ namespace EasyMobile
                     IPurchaseReceipt[] purchaseReceipts;
                     validPurchase = ValidateReceipt(args.purchasedProduct.receipt, out purchaseReceipts);
                 }
-        
+
                 IAPProduct pd = GetIAPProductById(args.purchasedProduct.definition.id);
 
                 if (validPurchase)
                 {
                     Debug.Log("Product purchase completed.");
-                    
+
                     // Fire purchase success event
                     if (PurchaseCompleted != null)
                         PurchaseCompleted(pd);
@@ -1140,9 +1150,9 @@ namespace EasyMobile
             }
 
             bool isValidReceipt = true; // presume validity for platforms with no receipt validation.
-            // Unity IAP's receipt validation is only available for Apple app stores and Google Play store.   
+                                        // Unity IAP's receipt validation is only available for Apple app stores and Google Play store.   
 #if UNITY_ANDROID || UNITY_IOS || UNITY_STANDALONE_OSX || UNITY_TVOS
-        
+
             byte[] googlePlayTangleData = null;
             byte[] appleTangleData = null;
 
@@ -1157,14 +1167,14 @@ namespace EasyMobile
 #if (UNITY_IOS || UNITY_STANDALONE_OSX || UNITY_TVOS) && !UNITY_EDITOR
             appleTangleData = AppleTangle.Data();
 #endif
-        
+
             // Prepare the validator with the secrets we prepared in the Editor obfuscation window.
 #if UNITY_5_6_OR_NEWER
             var validator = new CrossPlatformValidator(googlePlayTangleData, appleTangleData, Application.identifier);
 #else
             var validator = new CrossPlatformValidator(googlePlayTangleData, appleTangleData, Application.bundleIdentifier);
 #endif
-        
+
             try
             {
                 // On Google Play, result has a single product ID.
@@ -1174,7 +1184,7 @@ namespace EasyMobile
                 // If the validation is successful, the result won't be null.
                 if (result == null)
                 {
-                    isValidReceipt = false; 
+                    isValidReceipt = false;
                 }
                 else
                 {
@@ -1201,7 +1211,7 @@ namespace EasyMobile
                 isValidReceipt = false;
             }
 #endif
-        
+
             return isValidReceipt;
         }
 

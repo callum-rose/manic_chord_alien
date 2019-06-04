@@ -6,19 +6,49 @@ namespace EasyMobile
     [System.Serializable]
     public partial class GameServicesSettings
     {
-        public bool IsAutoInit { get { return mAutoInit; } }
+        /// <summary>
+        /// Whether the Game Services module should initialize itself automatically.
+        /// </summary>
+        /// <value><c>true</c> if is auto init; otherwise, <c>false</c>.</value>
+        public bool IsAutoInit { get { return mAutoInit; } set { mAutoInit = value; } }
 
-        public float AutoInitDelay { get { return mAutoInitDelay; } }
+        /// <summary>
+        /// The delay (in seconds) after the Easy Mobile runtime has been initialized that this module initializes itself automatically.
+        /// </summary>
+        /// <value>The auto init delay.</value>
+        public float AutoInitDelay { get { return mAutoInitDelay; } set { mAutoInitDelay = value; } }
 
+        /// <summary>
+        /// The total number of times the login popup can be displayed if the user has not logged in.
+        /// When this value is reached, the init process will stop thus not showing the login popup anymore (avoid annoying the user).
+        /// Set to 0 to ignore this limit. Note that this setting is applied to auto initialization and <see cref="GameServices.ManagedInit"/> only.
+        /// </summary>
+        /// <value>The android max login requests.</value>
         public int AndroidMaxLoginRequests { get { return mAndroidMaxLoginRequests; } }
 
+        /// <summary>
+        /// Whether to show debug log from the Google Play Games plugin.
+        /// </summary>
+        /// <value><c>true</c> if ggps debug log enabled; otherwise, <c>false</c>.</value>
         public bool GgpsDebugLogEnabled { get { return mGpgsDebugLogEnabled; } set { mGpgsDebugLogEnabled = value; } }
 
+        /// <summary>
+        /// Gets or sets the GPGS popup gravity.
+        /// </summary>
+        /// <value>The gpgs popup gravity.</value>
         public GpgsGravity GpgsPopupGravity { get { return mGpgsPopupGravity; } set { mGpgsPopupGravity = value; } }
 
-        public Leaderboard[] Leaderboards { get { return mLeaderboards; } }
+        /// <summary>
+        /// Gets or sets the leaderboards.
+        /// </summary>
+        /// <value>The leaderboards.</value>
+        public Leaderboard[] Leaderboards { get { return mLeaderboards; } set { mLeaderboards = value; } }
 
-        public Achievement[] Achievements { get { return mAchievements; } }
+        /// <summary>
+        /// Gets or sets the achievements.
+        /// </summary>
+        /// <value>The achievements.</value>
+        public Achievement[] Achievements { get { return mAchievements; } set { mAchievements = value; } }
 
         // Auto-init config
         [SerializeField]

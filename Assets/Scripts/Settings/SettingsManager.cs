@@ -32,8 +32,8 @@ public class SettingsManager : MonoBehaviour, IInitialisable
             {
                 m_spoofCoordinate = value;
 
-                PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], value.ToString());
-                PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], value.ToString());
+                PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], value.latitude.ToString());
+                PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], value.longitude.ToString());
 
                 OnSettingChange?.Invoke();
             }
@@ -61,8 +61,15 @@ public class SettingsManager : MonoBehaviour, IInitialisable
     {
         m_spoofLocation = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.SPOOF_LOCATION], 0) == 1;
 
-        double lat = double.Parse(PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], "53.810614"));
-        double lon = double.Parse(PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], "-1.561274"));
+        PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], "53.810614");
+        PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], "-1.561274");
+
+        string latString = PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], "53.810614");
+        string lonString = PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], "-1.561274");
+
+        double lat = double.Parse(latString);
+        double lon = double.Parse(lonString);
+
         m_spoofCoordinate = new Coordinate(lat, lon);
     }
 

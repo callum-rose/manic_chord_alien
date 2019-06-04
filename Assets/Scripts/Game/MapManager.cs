@@ -63,8 +63,12 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     public Vector2 GetPosOnMapFromCoordinate(Coordinate coordinate)
     {
-        Vector2 globePos = MercatorUtil.FromGlobeToXY(coordinate);
-        Vector2 mapPos = globePos - m_mapData.MinCornerOffset;
+        Vector2Double vec = MercatorUtil.FromGlobeToXY(coordinate);
+
+        double offsetX = vec.x - m_mapData.MinCornerOffset.x;
+        double offsetY = vec.y - m_mapData.MinCornerOffset.y;
+
+        Vector2 mapPos = new Vector2((float)offsetX, (float)offsetY);
 
         return mapPos;
     }

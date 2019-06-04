@@ -50,10 +50,31 @@ MonoBehaviour:
           keys: []
           values: []
       mEnableTestMode: 0
-      mTestDeviceIds: []
       mAppId:
         mIosId: 
         mAndroidId: 
+      mDefaultBannerAdId:
+        mIosId: 
+        mAndroidId: 
+      mDefaultInterstitialAdId:
+        mIosId: 
+        mAndroidId: 
+      mDefaultRewardedAdId:
+        mIosId: 
+        mAndroidId: 
+      mCustomBannerAdIds:
+        keys: []
+        values: []
+      mCustomInterstitialAdIds:
+        keys: []
+        values: []
+      mCustomRewardedAdIds:
+        keys: []
+        values: []
+    mAppLovin:
+      mEnableTestMode: 0
+      mAgeRestrictMode: 0
+      mSDKKey: 
       mDefaultBannerAdId:
         mIosId: 
         mAndroidId: 
@@ -162,18 +183,28 @@ MonoBehaviour:
         keys: []
         values: []
     mUnityAds:
+      mAppId:
+        mIosId: 
+        mAndroidId: 
+      mDefaultBannerAdId:
+        mIosId: 
+        mAndroidId: 
       mDefaultInterstitialAdId:
         mIosId: video
         mAndroidId: video
       mDefaultRewardedAdId:
         mIosId: rewardedVideo
         mAndroidId: rewardedVideo
+      mCustomBannerAdIds:
+        keys: []
+        values: []
       mCustomInterstitialAdIds:
         keys: []
         values: []
       mCustomRewardedAdIds:
         keys: []
         values: []
+      mEnableTestMode: 0
   mGameServiceSettings:
     mAutoInit: 1
     mAutoInitDelay: 0
@@ -184,6 +215,7 @@ MonoBehaviour:
     mAchievements: []
     mAndroidXmlResources: 
   mInAppPurchaseSettings:
+    mAutoInit: 1
     mTargetAndroidStore: 0
     mSimulateAppleAskToBuy: 0
     mInterceptApplePromotionalPurchases: 0
@@ -243,6 +275,9 @@ MonoBehaviour:
       sound: 1
       soundName: 
       actionButtons: []
+    mAndroidPermissions:
+    - mElementName: uses-permission
+      mValue: android.permission.RECEIVE_BOOT_COMPLETED
   mPrivacySettings:
     mDefaultConsentDialog:
       mContent: 
@@ -271,9 +306,19 @@ MonoBehaviour:
     mDelayAfterInstallation: 10
     mCoolingOffPeriod: 10
     mIgnoreContraintsInDevelopment: 0
+  mSharingSettings:
+    mAndroidPermissions:
+    - mElementName: uses-permission
+      mValue: android.permission.WRITE_EXTERNAL_STORAGE
+    mIOSInfoPlistItems:
+    - mKey: NSPhotoLibraryUsageDescription
+      mValue: For optionally sharing logs with the developer
+    - mKey: NSPhotoLibraryAddUsageDescription
+      mValue: For optionally sharing logs with the developer
   mIsAdModuleEnable: 0
   mIsIAPModuleEnable: 0
   mIsGameServiceModuleEnable: 0
   mIsNotificationModuleEnable: 1
-  mActiveModuleIndex: 3
+  mIsSharingModuleEnable: 1
+  mActiveModuleIndex: 7
   mIsSelectingModule: 0

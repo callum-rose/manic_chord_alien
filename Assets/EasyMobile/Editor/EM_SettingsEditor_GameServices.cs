@@ -16,7 +16,7 @@ namespace EasyMobile.Editor
     {
         const string GameServiceModuleLabel = "GAME SERVICES";
         const string GameServiceModuleIntro = "The Game Services module streamlines the integration of Game Center (iOS) and Google Play Games Services (Android) into your game.";
-        const string GameServiceManualInitInstruction = "You can initialize manually from script by calling GameServices.ManagedInit() or GameServices.Init() method.";
+        const string GameServiceManualInitInstruction = "You can initialize manually from script by calling the GameServices.ManagedInit() or GameServices.Init() method.";
         const string AndroidGPGSImportInstruction = "Google Play Games plugin is required. Please download and import it to use this module on Android.";
         const string AndroidGPGSAvailMsg = "Google Play Games plugin is imported and ready to use.";
         const string AndroidGPGPSSetupInstruction = "Paste in the Android XML Resources from the Play Console and hit the Setup button.";
@@ -28,14 +28,14 @@ namespace EasyMobile.Editor
         const string GameServiceItem_IOSIdProperty = "_iosId";
         const string GameServiceItem_AndroidIdProperty = "_androidId";
 
-        #if !UNITY_ANDROID || (UNITY_ANDROID && EM_GPGS)
+#if !UNITY_ANDROID || (UNITY_ANDROID && EM_GPGS)
         // GPGS Web client ID.
         static string sGPGSWebClientId;
 
         // Foldout bools.
         static bool isLeadeboardsFoldout = false;
         static bool isAchievementsFoldout = false;
-        #endif
+#endif
 
         // GPGS generated IDs.
         static string[] gpgsIds;
@@ -53,7 +53,7 @@ namespace EasyMobile.Editor
             if (!isGameServiceModuleEnable.boolValue)
                 return;
 
-            #if UNITY_ANDROID && !EM_GPGS
+#if UNITY_ANDROID && !EM_GPGS
             EditorGUILayout.Space();
             EditorGUILayout.BeginVertical(EM_GUIStyleManager.UppercaseSectionBox);
             EditorGUILayout.HelpBox(AndroidGPGSImportInstruction, MessageType.Error);
@@ -62,7 +62,7 @@ namespace EasyMobile.Editor
                 EM_ExternalPluginManager.DownloadGooglePlayGamesPlugin();
             }
             EditorGUILayout.EndVertical();
-            #elif UNITY_ANDROID && EM_GPGS
+#elif UNITY_ANDROID && EM_GPGS
             EditorGUILayout.Space();
             DrawUppercaseSection("GAMESERVICES_DOWNLOAD_PLUGIN_FOLDOUT_KEY", "DOWNLOAD GPGS PLUGIN", () =>
                 {
@@ -111,9 +111,9 @@ namespace EasyMobile.Editor
                         EditorApplication.delayCall += SetupAndroidGPGSButtonHandler;
                     }
                 });
-            #endif
+#endif
 
-            #if !UNITY_ANDROID || (UNITY_ANDROID && EM_GPGS)
+#if !UNITY_ANDROID || (UNITY_ANDROID && EM_GPGS)
             // Auto-init config
             EditorGUILayout.Space();
             DrawUppercaseSection("GAMESERVICES_AUTO_INIT_CONFIG", "AUTO INITIALIZATION", () =>
@@ -131,23 +131,31 @@ namespace EasyMobile.Editor
                     }
                 });
 
+            // PRO-only features.
+#if EASY_MOBILE_PRO
             // Saved Games config.
-            #if EASY_MOBILE_PRO
             EditorGUILayout.Space();
             DrawUppercaseSection("SAVED_GAMES_CONFIG_FOLDOUT_KEY", "SAVED GAMES", () =>
-            {
-                GameServiceProperties.enableSavedGames.property.boolValue = EditorGUILayout.Toggle(GameServiceProperties.enableSavedGames.content, GameServiceProperties.enableSavedGames.property.boolValue);
-
-                if (GameServiceProperties.enableSavedGames.property.boolValue)
                 {
-                    EditorGUILayout.PropertyField(GameServiceProperties.autoConflictResolutionStrategy.property,
-                        GameServiceProperties.autoConflictResolutionStrategy.content);
+                    GameServiceProperties.enableSavedGames.property.boolValue = EditorGUILayout.Toggle(GameServiceProperties.enableSavedGames.content, GameServiceProperties.enableSavedGames.property.boolValue);
 
-                    EditorGUILayout.PropertyField(GameServiceProperties.gpgsDataSource.property,
-                        GameServiceProperties.gpgsDataSource.content);
-                }
-            });
-            #endif
+                    if (GameServiceProperties.enableSavedGames.property.boolValue)
+                    {
+                        EditorGUILayout.PropertyField(GameServiceProperties.autoConflictResolutionStrategy.property,
+                            GameServiceProperties.autoConflictResolutionStrategy.content);
+
+                        EditorGUILayout.PropertyField(GameServiceProperties.gpgsDataSource.property,
+                            GameServiceProperties.gpgsDataSource.content);
+                    }
+                });
+
+            // Multiplayer config.
+            EditorGUILayout.Space();
+            DrawUppercaseSection("MULTIPLAYER_CONFIG_FOLDOUT_KEY", "MULTIPLAYER", () =>
+                {
+                    EditorGUILayout.PropertyField(GameServiceProperties.enableMultiplayer.property, GameServiceProperties.enableMultiplayer.content);
+                });
+#endif
 
             // Leaderboard setup.
             EditorGUILayout.Space();
@@ -173,10 +181,10 @@ namespace EasyMobile.Editor
                         GenerateGameServiceConstants();
                     }
                 });
-            #endif
+#endif
         }
 
-        #if UNITY_ANDROID && EM_GPGS
+#if UNITY_ANDROID && EM_GPGS
         void SetupAndroidGPGSButtonHandler()
         {
             string webClientId = sGPGSWebClientId;          // Web ClientId, not required for Games Services.
@@ -260,11 +268,11 @@ namespace EasyMobile.Editor
                     " valid and contains the app_id element");
             }
         }
-        #endif
+#endif
 
         // Generate a static class containing constants of leaderboard and achievement names.
         void GenerateGameServiceConstants()
-        {           
+        {
             // First create a hashtable containing all the names to be stored as constants.
             SerializedProperty ldbProp = GameServiceProperties.leaderboards.property;
             SerializedProperty acmProp = GameServiceProperties.achievements.property;
@@ -335,7 +343,7 @@ namespace EasyMobile.Editor
         void DrawGameServiceItemArray(string itemType, EMProperty myProp, ref bool isFoldout)
         {
             if (myProp.property.arraySize > 0)
-            { 
+            {
                 EditorGUI.indentLevel++;
                 isFoldout = EditorGUILayout.Foldout(isFoldout, myProp.property.arraySize + " " + myProp.content.text, true);
                 EditorGUI.indentLevel--;

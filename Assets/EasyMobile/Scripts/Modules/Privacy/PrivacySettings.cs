@@ -7,6 +7,10 @@ namespace EasyMobile
     [Serializable]
     public class PrivacySettings
     {
+        /// <summary>
+        /// Gets the default consent dialog.
+        /// </summary>
+        /// <value>The default consent dialog.</value>
         public ConsentDialog DefaultConsentDialog { get { return mDefaultConsentDialog; } }
 
         [SerializeField]

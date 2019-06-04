@@ -1,20 +1,28 @@
 ﻿using UnityEngine;
-using System.Collections;
+using System;
 using System.IO;
 using EasyMobile.Internal;
+using EasyMobile.Internal.Sharing;
 
 namespace EasyMobile
 {
-    #if UNITY_IOS
-    using EasyMobile.Internal.Sharing.iOS;
-    #endif
-
-    #if UNITY_ANDROID
-    using EasyMobile.Internal.Sharing.Android;
-    #endif
-
     public static class Sharing
     {
+        private static ISharingClient SharingClient
+        {
+            get
+            {
+                if (sSharingClient == null)
+                    sSharingClient = GetSharingClient();
+                return sSharingClient;
+            }
+        }
+
+        // Platform-dependent sharing client.
+        private static ISharingClient sSharingClient;
+
+        #region Share
+
         /// <summary>
         /// Shares a text using the native sharing utility.
         /// Note that Facebook doesn't allow pre-filled sharing message,
@@ -24,15 +32,7 @@ namespace EasyMobile
         /// <param name="subject">Subject.</param>
         public static void ShareText(string text, string subject = "")
         {
-            #if UNITY_EDITOR
-            Debug.Log("ShareText is only available on mobile devices.");
-            #elif UNITY_IOS
-            iOSNativeShare.ShareText(text, subject);
-            #elif UNITY_ANDROID
-            AndroidNativeShare.ShareTextOrURL(text, subject);
-            #else
-            Debug.Log("ShareText FAILED: platform not supported.");
-            #endif
+            SharingClient.ShareText(text, subject);
         }
 
         /// <summary>
@@ -42,15 +42,7 @@ namespace EasyMobile
         /// <param name="subject">Subject.</param>
         public static void ShareURL(string url, string subject = "")
         {
-            #if UNITY_EDITOR
-            Debug.Log("ShareURL is only available on mobile devices.");
-            #elif UNITY_IOS
-            iOSNativeShare.ShareURL(url, subject);
-            #elif UNITY_ANDROID
-            AndroidNativeShare.ShareTextOrURL(url, subject);
-            #else
-            Debug.Log("ShareURL FAILED: platform not supported.");
-            #endif
+            SharingClient.ShareURL(url, subject);
         }
 
         /// <summary>
@@ -61,15 +53,7 @@ namespace EasyMobile
         /// <param name="subject">Subject.</param>
         public static void ShareImage(string imagePath, string message, string subject = "")
         {
-            #if UNITY_EDITOR
-            Debug.Log("ShareImage is only available on mobile devices.");
-            #elif UNITY_IOS
-            iOSNativeShare.ShareImage(imagePath, message, subject);
-            #elif UNITY_ANDROID
-            AndroidNativeShare.ShareImage(imagePath, message, subject);
-            #else
-            Debug.Log("ShareImage FAILED: platform not supported.");
-            #endif
+            SharingClient.ShareImage(imagePath, message, subject);
         }
 
         /// <summary>
@@ -102,7 +86,8 @@ namespace EasyMobile
         /// <param name="filename">Filename to store the resulted PNG image without the file extension.</param>
         /// <param name="message">Message.</param>
         /// <param name="subject">Subject.</param>
-        public static string ShareScreenshot(float startX, float startY, float width, float height, string filename, string message, string subject = "")
+        public static string ShareScreenshot(float startX, float startY, float width, float height, string filename, string message,
+            string subject = "")
         {
             string filepath = SaveScreenshot(startX, startY, width, height, filename);
 
@@ -124,10 +109,10 @@ namespace EasyMobile
         /// <param name="subject">Subject.</param>
         public static string ShareTexture2D(Texture2D tt, string filename, string message, string subject = "")
         {
-            #if UNITY_EDITOR
+#if UNITY_EDITOR
             Debug.Log("ShareTexture2D is only available on mobile devices.");
             return null;
-            #elif UNITY_IOS || UNITY_ANDROID
+#elif UNITY_IOS || UNITY_ANDROID
             // Encode texture into PNG
             byte[] bytes = tt.EncodeToPNG();
 
@@ -139,11 +124,15 @@ namespace EasyMobile
             ShareImage(filepath, message, subject);
 
             return filepath;
-            #else
+#else
             Debug.Log("ShareImageByTexture2D FAILED: platform not supported.");
             return null;
-            #endif
+#endif
         }
+
+        #endregion
+
+        #region Save & Capture
 
         /// <summary>
         /// Captures the whole screen and saves the screenshot as a PNG image with the given filename.
@@ -176,9 +165,9 @@ namespace EasyMobile
         {
             string folder = Application.persistentDataPath;
 
-            #if UNITY_EDITOR
+#if UNITY_EDITOR
             folder = Application.dataPath;
-            #endif
+#endif
 
             // Take the required portion of the screen
             Texture2D tt = CaptureScreenshot(startX, startY, width, height);
@@ -191,7 +180,7 @@ namespace EasyMobile
             FileUtil.WriteAllBytes(filepath, bytes);
 
             // Destroy the temporary Texture2D object
-            Object.Destroy(tt);
+            UnityEngine.Object.Destroy(tt);
             tt = null;
 
             return filepath;
@@ -226,5 +215,22 @@ namespace EasyMobile
 
             return tt;
         }
+
+        #endregion
+
+        #region Helpers
+
+        static ISharingClient GetSharingClient()
+        {
+#if UNITY_IOS
+            return new iOSSharingClient();
+#elif UNITY_ANDROID
+            return new AndroidSharingClient();
+#else
+            return new UnsupportedSharingClient();
+#endif
+        }
+
+        #endregion
     }
 }

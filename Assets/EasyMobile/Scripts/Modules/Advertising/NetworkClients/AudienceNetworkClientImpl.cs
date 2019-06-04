@@ -5,15 +5,16 @@ using EasyMobile;
 
 namespace EasyMobile
 {
-    #if EM_FBAN
+    using System.Text;
+#if EM_FBAN
     using AudienceNetwork;
-    #endif
+#endif
 
     public class AudienceNetworkClientImpl : AdClientImpl
     {
         #region Inner classes
 
-        #if EM_FBAN
+#if EM_FBAN
 
         /// <summary>
         /// Hold data of a banner ad.
@@ -91,38 +92,115 @@ namespace EasyMobile
             }
         }
 
-        #endif
+#endif
 
         #endregion  // Inner Classes
 
         #region FB Audience Events
 
-        #if EM_FBAN
+#if EM_FBAN
 
+        /// <summary>
+        /// Occurs when ad view did load.
+        /// </summary>
         public event FBAdViewBridgeCallback AdViewDidLoad;
+
+        /// <summary>
+        /// Occurs when ad view will log impression.
+        /// </summary>
         public event FBAdViewBridgeCallback AdViewWillLogImpression;
+
+        /// <summary>
+        /// Occurs when ad view did fail with error.
+        /// </summary>
         public event FBAdViewBridgeErrorCallback AdViewDidFailWithError;
+
+        /// <summary>
+        /// Occurs when ad view did click.
+        /// </summary>
         public event FBAdViewBridgeCallback AdViewDidClick;
+
+        /// <summary>
+        /// Occurs when ad view did finish click.
+        /// </summary>
         public event FBAdViewBridgeCallback AdViewDidFinishClick;
 
+        /// <summary>
+        /// Occurs when interstitial ad did load.
+        /// </summary>
         public event FBInterstitialAdBridgeCallback InterstitialAdDidLoad;
+
+        /// <summary>
+        /// Occurs when interstitial ad will log impression.
+        /// </summary>
         public event FBInterstitialAdBridgeCallback InterstitialAdWillLogImpression;
+
+        /// <summary>
+        /// Occurs when interstitial ad did fail with error.
+        /// </summary>
         public event FBInterstitialAdBridgeErrorCallback InterstitialAdDidFailWithError;
+
+        /// <summary>
+        /// Occurs when interstitial ad did click.
+        /// </summary>
         public event FBInterstitialAdBridgeCallback InterstitialAdDidClick;
+
+        /// <summary>
+        /// Occurs when interstitial ad will close.
+        /// </summary>
         public event FBInterstitialAdBridgeCallback InterstitialAdWillClose;
+
+        /// <summary>
+        /// Occurs when interstitial ad did close.
+        /// </summary>
         public event FBInterstitialAdBridgeCallback InterstitialAdDidClose;
 
+        /// <summary>
+        /// Occurs when rewarded video ad did load.
+        /// </summary>
         public event FBRewardedVideoAdBridgeCallback RewardedVideoAdDidLoad;
+
+        /// <summary>
+        /// Occurs when rewarded video ad will log impression.
+        /// </summary>
         public event FBRewardedVideoAdBridgeCallback RewardedVideoAdWillLogImpression;
+
+        /// <summary>
+        /// Occurs when rewarded video ad did fail with error.
+        /// </summary>
         public event FBRewardedVideoAdBridgeErrorCallback RewardedVideoAdDidFailWithError;
+
+        /// <summary>
+        /// Occurs when rewarded video ad did click.
+        /// </summary>
         public event FBRewardedVideoAdBridgeCallback RewardedVideoAdDidClick;
+
+        /// <summary>
+        /// Occurs when rewarded video ad will close.
+        /// </summary>
         public event FBRewardedVideoAdBridgeCallback RewardedVideoAdWillClose;
+
+        /// <summary>
+        /// Occurs when rewarded video ad did close.
+        /// </summary>
         public event FBRewardedVideoAdBridgeCallback RewardedVideoAdDidClose;
+
+        /// <summary>
+        /// Occurs when rewarded video ad complete.
+        /// </summary>
         public event FBRewardedVideoAdBridgeCallback RewardedVideoAdComplete;
+
+        /// <summary>
+        /// Occurs when rewarded video ad did succeed.
+        /// </summary>
         public event FBRewardedVideoAdBridgeCallback RewardedVideoAdDidSucceed;
+
+        /// <summary>
+        /// Occurs when rewarded video ad did fail.
+        /// </summary>
         public event FBRewardedVideoAdBridgeCallback RewardedVideoAdDidFail;
 
-        #endif
+#endif
 
         #endregion  // FBAN-Specific events
 
@@ -132,8 +210,8 @@ namespace EasyMobile
         /// Name of the Unity's GameObject that will be used to register this network (required by FaceBook Audience Network).
         /// </summary>
         private const string AD_HANDLER_GO_NAME = "EM_Ads_FBAN_Handler";
-        
-        #if EM_FBAN
+
+#if EM_FBAN
 
         /// <summary>
         /// The banner ad will be moved to this position when hiding.
@@ -170,7 +248,7 @@ namespace EasyMobile
         /// Value: Loaded rewarded ad.
         private Dictionary<AdPlacement, RewardedVideo> mCustomRewardedVideoAds;
 
-        #endif
+#endif
 
         #region Singleton
 
@@ -205,11 +283,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_FBAN
+#if EM_FBAN
                 return true;
-                #else
+#else
                 return false;
-                #endif
+#endif
             }
         }
 
@@ -261,11 +339,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_FBAN
+#if EM_FBAN
                 return mAdSettings == null ? null : mAdSettings.CustomInterstitialAdIds;
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -273,11 +351,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_FBAN
+#if EM_FBAN
                 return mAdSettings == null ? null : mAdSettings.CustomRewardedAdIds;
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -285,7 +363,7 @@ namespace EasyMobile
 
         protected override void InternalInit()
         {
-            #if EM_FBAN
+#if EM_FBAN
 
             mIsInitialized = true;
             mAdSettings = EM_Settings.Advertising.AudienceNetwork;
@@ -311,12 +389,12 @@ namespace EasyMobile
             mDefaultRewardedVideo = CreateNewRewardedVideoAd(mAdSettings.DefaultRewardedAdId.Id, AdPlacement.Default);
 
             Debug.Log("Audience Network client has been initialized.");
-            #endif
+#endif
         }
 
         protected override void InternalShowBannerAd(AdPlacement placement, BannerAdPosition position, BannerAdSize size)
         {
-            #if EM_FBAN
+#if EM_FBAN
             string id = placement == AdPlacement.Default ?
                 mAdSettings.DefaultBannerId.Id :
                 FindIdForPlacement(mAdSettings.CustomBannerIds, placement);
@@ -342,12 +420,12 @@ namespace EasyMobile
 
                 mCustomBannerAds[placement] = ShowBannerAd(mCustomBannerAds[placement], id, position, size, placement);
             }
-            #endif
+#endif
         }
 
         protected override void InternalHideBannerAd(AdPlacement placement)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (placement.Equals(AdPlacement.Default)) // Default banner...
             {
                 HideBannerAd(mDefaultBanner);
@@ -359,12 +437,12 @@ namespace EasyMobile
 
                 HideBannerAd(mCustomBannerAds[placement]);
             }
-            #endif
+#endif
         }
 
         protected override void InternalDestroyBannerAd(AdPlacement placement)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (placement.Equals(AdPlacement.Default)) // Default banner...
             {
                 DestroyBannerAd(mDefaultBanner);
@@ -376,12 +454,12 @@ namespace EasyMobile
 
                 DestroyBannerAd(mCustomBannerAds[placement]);
             }
-            #endif
+#endif
         }
 
         protected override bool InternalIsInterstitialAdReady(AdPlacement placement)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (placement.Equals(AdPlacement.Default)) // Default interstitial ad...
             {
                 return mDefaultInterstitial != null && mDefaultInterstitial.IsReady;
@@ -393,14 +471,14 @@ namespace EasyMobile
                 mCustomInterstitialAds[placement] != null &&
                 mCustomInterstitialAds[placement].IsReady;
             }
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalLoadInterstitialAd(AdPlacement placement)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (placement.Equals(AdPlacement.Default)) // Default interstitial ad...
             {
                 if (mDefaultInterstitial == null)
@@ -426,17 +504,17 @@ namespace EasyMobile
 
                 mCustomInterstitialAds[placement].Ad.LoadAd();
             }
-            #endif
+#endif
         }
 
         protected override void InternalShowInterstitialAd(AdPlacement placement)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (placement.Equals(AdPlacement.Default)) // Default interstitial ad...
             {
                 if (mDefaultInterstitial == null)
                     return;
-                
+
                 mDefaultInterstitial.Ad.Show();
                 mDefaultInterstitial.IsReady = false;
             }
@@ -444,16 +522,16 @@ namespace EasyMobile
             {
                 if (!mCustomInterstitialAds.ContainsKey(placement) || mCustomInterstitialAds[placement] == null)
                     return;
-                
+
                 mCustomInterstitialAds[placement].Ad.Show();
                 mCustomInterstitialAds[placement].IsReady = false;
             }
-            #endif
+#endif
         }
 
         protected override bool InternalIsRewardedAdReady(AdPlacement placement)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (placement.Equals(AdPlacement.Default)) // Default rewarded ad...
             {
                 return mDefaultRewardedVideo != null && mDefaultRewardedVideo.IsReady;
@@ -465,14 +543,14 @@ namespace EasyMobile
                 mCustomRewardedVideoAds[placement] != null &&
                 mCustomRewardedVideoAds[placement].IsReady;
             }
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalLoadRewardedAd(AdPlacement placement)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (placement.Equals(AdPlacement.Default)) // Default rewarded ad...
             {
                 if (mDefaultRewardedVideo == null)
@@ -497,12 +575,12 @@ namespace EasyMobile
 
                 mCustomRewardedVideoAds[placement].Ad.LoadAd();
             }
-            #endif
+#endif
         }
 
         protected override void InternalShowRewardedAd(AdPlacement placement)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (placement.Equals(AdPlacement.Default)) // Default rewarded ad...
             {
                 if (mDefaultRewardedVideo == null)
@@ -519,7 +597,7 @@ namespace EasyMobile
                 mCustomRewardedVideoAds[placement].Ad.Show();
                 mCustomRewardedVideoAds[placement].IsReady = false;
             }
-            #endif
+#endif
         }
 
         #endregion
@@ -539,7 +617,7 @@ namespace EasyMobile
 
         #region  Ad Event Handlers
 
-        #if EM_FBAN
+#if EM_FBAN
 
         private void OnBannerAdFailedWithError(string error)
         {
@@ -702,13 +780,13 @@ namespace EasyMobile
                 RewardedVideoAdWillLogImpression();
         }
 
-        #endif
+#endif
 
         #endregion
 
         #region Create & Setup Events methods
 
-        #if EM_FBAN
+#if EM_FBAN
 
         /// <summary>
         /// Create new banner ad.
@@ -804,7 +882,7 @@ namespace EasyMobile
             }
         }
 
-        #endif
+#endif
 
         #endregion
 
@@ -817,7 +895,7 @@ namespace EasyMobile
 
         protected virtual void SetupTestDevices(string[] ids)
         {
-            #if EM_FBAN
+#if EM_FBAN
             if (ids == null)
                 return;
 
@@ -828,16 +906,57 @@ namespace EasyMobile
 
                 AudienceNetwork.AdSettings.AddTestDevice(id);
             }
-            #else
+#else
             Debug.Log(NO_SDK_MESSAGE);
-            #endif
+#endif
         }
 
         #endregion
 
         #region Other stuff
 
-        #if EM_FBAN
+#if EM_FBAN
+
+        private static string GetHashedIdIOS()
+        {
+#if UNITY_IOS
+            string testDeviceID = "";
+            testDeviceID = UnityEngine.iOS.Device.advertisingIdentifier;
+                testDeviceID = CreateSHA1(testDeviceID);
+                testDeviceID = testDeviceID.ToLower();
+       
+                int length = adSettings.TestDevices.Length;
+                string[] tempDeviceIds = new string[length + 1];
+                if (length > 0)
+                {
+                    for (int i = 0; i < length; i++)
+                    {
+                        tempDeviceIds[i] = adSettings.TestDevices[i];
+                    }
+                }
+                tempDeviceIds[length] = testDeviceID;
+                adSettings.TestDevices = tempDeviceIds;
+            return testDeviceID;
+#else
+            return null;
+#endif
+        }
+
+        private static string CreateSHA1(string input)
+        {
+            using (System.Security.Cryptography.SHA1Managed sha1 = new System.Security.Cryptography.SHA1Managed())
+            {
+                var hash = sha1.ComputeHash(Encoding.UTF8.GetBytes(input));
+                var sb = new StringBuilder(hash.Length * 2);
+
+                foreach (byte b in hash)
+                {
+                    sb.Append(b.ToString("x2"));
+                }
+
+                return sb.ToString();
+            }
+        }
 
         protected virtual BannerAd ShowBannerAd(BannerAd banner, string bannerID, BannerAdPosition position, BannerAdSize size,
                                                 AdPlacement placement)
@@ -932,8 +1051,8 @@ namespace EasyMobile
                     return AdPosition.TOP;
             }
         }
-                        
-        #endif
+
+#endif
 
         #endregion
 
