@@ -22,6 +22,8 @@ public class DeviceOrientationManager : MonoBehaviour
     private List<float> m_compassDataWeights;
     private int MaxDataPoints => m_compassDataWeights.Count;
 
+    private const float m_lowPassFilter = 0.5f;
+
 #if UNITY_EDITOR
     private bool m_spoofCompassRoutineRunning;
 
@@ -33,8 +35,6 @@ public class DeviceOrientationManager : MonoBehaviour
 
     private void Awake()
     {
-        LogUtil.WriteError("WHAT!!!");
-
         m_compassDataWeights = new List<float>
         {
             1, 2, 4, 8, 16, 32, 64, 128, 256, 512
@@ -78,10 +78,8 @@ public class DeviceOrientationManager : MonoBehaviour
 
         if (!m_locationServiceActive)
             return;
-
-        Input.compass.enabled = true;
-
-        StartCoroutine(FilterCompassRoutine());
+            
+        //StartCoroutine(FilterCompassRoutine());
         StartCoroutine(CompassBroadcastRoutine());
     }
 
@@ -96,13 +94,21 @@ public class DeviceOrientationManager : MonoBehaviour
         LogUtil.Write("Starting compass service");
         m_compassBroadcastRoutineRunning = true;
 
+        Input.compass.enabled = true;
+
+        float lastHeading = Input.compass.trueHeading;
+
         while (m_locationServiceActive && Input.compass.enabled && Input.location.isEnabledByUser
 #if UNITY_EDITOR
              && !DeviceLocationManager.m_spoofLocationRoutineRunning
 #endif
         )
         {
-            OnCompassUpdateEvent?.Invoke(Input.compass.trueHeading);
+            float filteredHeading = Mathf.Lerp(lastHeading, Input.compass.trueHeading, m_lowPassFilter);
+
+            OnCompassUpdateEvent?.Invoke(filteredHeading);
+
+            lastHeading = filteredHeading;
 
             yield return new WaitForSeconds(m_compassUpdateWait);
         }
