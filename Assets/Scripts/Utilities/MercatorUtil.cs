@@ -10,7 +10,7 @@ namespace Utils
         /// </summary>
         /// <param name="latitude">Latitude in degrees.</param>
         /// <param name="longitude">Longitude in degrees.</param>
-        public static Vector2 FromGlobeToXY(double latitude, double longitude)
+        public static Vector2Double FromGlobeToXY(double latitude, double longitude)
         {
             // convert to radians
             latitude = latitude * Mathf.PI / 180;
@@ -26,7 +26,7 @@ namespace Utils
             double x = worldRadius * (longitude - longitude0);
             double y = worldRadius * Math.Log(Math.Tan(a + latitude / 2));
 
-            return new Vector2((float)x, (float)y);
+            return new Vector2Double(x, y);
         }
 
         /// <summary>
@@ -34,9 +34,31 @@ namespace Utils
         /// </summary>
         /// <param name="latitude">Latitude in degrees.</param>
         /// <param name="longitude">Longitude in degrees.</param>
-        public static Vector2 FromGlobeToXY(Coordinate coordinate)
+        public static Vector2Double FromGlobeToXY(Coordinate coordinate)
         {
             return FromGlobeToXY(coordinate.latitude, coordinate.longitude);
+        }
+    }
+
+    [Serializable]
+    public struct Vector2Double
+    {
+        public double x, y;
+
+        public Vector2Double(double x, double y)
+        {
+            this.x = x;
+            this.y = y;
+        }
+
+        public static Vector2Double operator +(Vector2Double vec0, Vector2Double vec1)
+        {
+            return new Vector2Double(vec0.x + vec1.x, vec0.y + vec1.y);
+        }
+
+        public static Vector2Double operator -(Vector2Double vec0, Vector2Double vec1)
+        {
+            return new Vector2Double(vec0.x - vec1.x, vec0.y - vec1.y);
         }
     }
 }

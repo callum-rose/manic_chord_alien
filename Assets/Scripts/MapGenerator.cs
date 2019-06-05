@@ -18,18 +18,30 @@ public class MapGenerator : MonoBehaviour {
 
     public MapData CreateMapData()
     {
-        // convert coordinates to world space
-        List<Vector2> perimeterPoints = perimeterCoordinates
-            .Select(MercatorUtil.FromGlobeToXY).ToList();
+        //// convert coordinates to world space
+        //List<Vector2> perimeterPoints = perimeterCoordinates
+        //    .Select(MercatorUtil.FromGlobeToXY).ToList();
         
-        Vector2 minCorner = new Vector2
-        {
-            x = perimeterPoints.Min(v => v.x),
-            y = perimeterPoints.Min(v => v.y)
-        };
+        //Vector2 minCorner = new Vector2
+        //{
+        //    x = perimeterPoints.Min(v => v.x),
+        //    y = perimeterPoints.Min(v => v.y)
+        //};
 
-        // subtract mincorner to move the map to world origin
-        perimeterPoints = perimeterPoints.Select(v => v - minCorner).ToList();
+        //// subtract mincorner to move the map to world origin
+        //perimeterPoints = perimeterPoints.Select(v => v - minCorner).ToList();
+
+        List<Vector2Double> vecDoubles = new List<Vector2Double>();
+        foreach (Coordinate coord in perimeterCoordinates)
+            vecDoubles.Add(MercatorUtil.FromGlobeToXY(coord));
+
+        double minX = vecDoubles.Min(v => v.x);
+        double minY = vecDoubles.Min(v => v.y);
+        Vector2Double minVec = new Vector2Double(minX, minY);
+
+        vecDoubles = vecDoubles.Select(v => v - minVec).ToList();
+
+        List<Vector2>  perimeterPoints = vecDoubles.Select(v => new Vector2((float)v.x, (float)v.y)).ToList();
 
         Transform collidersTransform = new GameObject().transform;
         collidersTransform.gameObject.layer = boundaryLayer;
@@ -51,7 +63,7 @@ public class MapGenerator : MonoBehaviour {
             GridWidth = hexTiles.GetLength(0),
             GridHeight = hexTiles.GetLength(1),
             PerimeterCoords = perimeterCoordinates,
-            MinCornerOffset = minCorner,
+            MinCornerOffset = minVec,
             Tiles = flattenedHexTiles
         };
 
@@ -175,21 +187,20 @@ public class MapGenerator : MonoBehaviour {
     {
         if (drawGizmos)
         {
-            Coordinate minCoord = new Coordinate
-            {
-                latitude = perimeterCoordinates.Min(c => c.latitude),
-                longitude = perimeterCoordinates.Min(c => c.longitude),
-                altitude = 0
-            };
-            Vector3 minCorner = MercatorUtil.FromGlobeToXY(minCoord).XY2XZ();
+            //Coordinate minCoord = new Coordinate
+            //{
+            //    latitude = perimeterCoordinates.Min(c => c.latitude),
+            //    longitude = perimeterCoordinates.Min(c => c.longitude)
+            //};
+            //Vector3 minCorner = MercatorUtil.FromGlobeToXY(minCoord).XY2XZ();
 
-            int i = 0;
-            foreach (var coord in perimeterCoordinates)
-            {
-                Gizmos.color = Color.Lerp(Color.white, Color.black, (float)i / perimeterCoordinates.Count);
-                Gizmos.DrawSphere(MercatorUtil.FromGlobeToXY(coord).XY2XZ() - minCorner, mapCornerRadius);
-                i++;
-            }
+            //int i = 0;
+            //foreach (var coord in perimeterCoordinates)
+            //{
+            //    Gizmos.color = Color.Lerp(Color.white, Color.black, (float)i / perimeterCoordinates.Count);
+            //    Gizmos.DrawSphere(MercatorUtil.FromGlobeToXY(coord).XY2XZ() - minCorner, mapCornerRadius);
+            //    i++;
+            //}
         }
     }
 }

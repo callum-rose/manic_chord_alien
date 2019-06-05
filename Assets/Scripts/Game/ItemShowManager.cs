@@ -100,6 +100,7 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
         newItemObj.transform.SetParent(spawnableHexTile.Obj.AlienContainer);
         newItemObj.transform.localPosition = Vector3.up;
         newItemObj.transform.localScale = Vector3.one * 2 / spawnableHexTile.Obj.transform.localScale.x;
+        newItemObj.transform.localRotation = Quaternion.Euler(40, 0, 0);
 
         // record
         m_existingItemObjs.Add(newItemObj);

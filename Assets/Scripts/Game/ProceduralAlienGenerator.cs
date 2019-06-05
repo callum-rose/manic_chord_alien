@@ -24,7 +24,7 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
     private void Awake()
     {
         string text;
-        if (FileUtil.ReadTextFromResouces("alien_names", out text))
+        if (FileUtil.ReadTextFromResouces(@"SaveData/alien_names", out text))
         {
             m_alienNamesList = text
                 .Split(new char[] { '\n', '\r', ' ' }, StringSplitOptions.RemoveEmptyEntries)

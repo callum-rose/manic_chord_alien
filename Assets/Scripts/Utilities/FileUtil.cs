@@ -274,7 +274,7 @@ namespace Utils
         {
             text = null;
 
-            TextAsset asset = Resources.Load<TextAsset>("SaveData/alien_names.txt");
+            TextAsset asset = Resources.Load<TextAsset>(filename);
 
             if (asset == null)
                 return false;

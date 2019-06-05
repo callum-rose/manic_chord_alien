@@ -14,7 +14,7 @@ public class NotificationsManager : Singleton<NotificationsManager>
         {
             // request permissions
             MessageManager.Instance.Show(
-                "Can we send you notifications when a Manic Chord event is soon?",
+                "Can we let you know when a Manic Chord event is soon?",
                 "Decline",
                 "Yeah!",
                 Notifications.GrantDataPrivacyConsent,
