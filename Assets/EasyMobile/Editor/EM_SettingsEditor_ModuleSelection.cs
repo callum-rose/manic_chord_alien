@@ -29,11 +29,15 @@ namespace EasyMobile.Editor
         public void DrawSelectModulePage()
         {
             DrawModuleSelectBar(Module.Advertising);
-            DrawModuleSelectBar(Module.GameService);
-            DrawModuleSelectBar(Module.InAppPurchase);
-            DrawModuleSelectBar(Module.Notification);
+            DrawModuleSelectBar(Module.GameServices);
+            DrawModuleSelectBar(Module.InAppPurchasing);
+            DrawModuleSelectBar(Module.Notifications);
+            DrawModuleSelectBar(Module.Sharing);
+            #if EASY_MOBILE_PRO
+            DrawModuleSelectBar(Module.NativeApis);
+            #endif
             DrawModuleSelectBar(Module.Privacy);
-            DrawModuleSelectBar(Module.Utility);
+            DrawModuleSelectBar(Module.Utilities);
         }
 
         public void DrawModuleHeader()
@@ -134,15 +138,19 @@ namespace EasyMobile.Editor
             {
                 case Module.Advertising:
                     return EM_Settings.IsAdModuleEnable;
-                case Module.InAppPurchase:
+                case Module.InAppPurchasing:
                     return EM_Settings.IsIAPModuleEnable;
-                case Module.GameService:
+                case Module.GameServices:
                     return EM_Settings.IsGameServicesModuleEnable;
-                case Module.Notification:
+                case Module.Notifications:
                     return EM_Settings.IsNotificationsModuleEnable;
                 case Module.Privacy:
                     return null;
-                case Module.Utility:
+                case Module.Sharing:
+                    return null;
+                case Module.Utilities:
+                    return null;
+                case Module.NativeApis:
                     return null;
                 default:
                     return null;
@@ -155,16 +163,22 @@ namespace EasyMobile.Editor
             {
                 case Module.Advertising:
                     return AdModuleLabel;
-                case Module.InAppPurchase:
+                case Module.InAppPurchasing:
                     return IAPModuleLabel;
-                case Module.GameService:
+                case Module.GameServices:
                     return GameServiceModuleLabel;
-                case Module.Notification:
+                case Module.Notifications:
                     return NotificationModuleLabel;
                 case Module.Privacy:
                     return PrivacyModuleLabel;
-                case Module.Utility:
+                case Module.Sharing:
+                    return SharingModuleLabel;
+                case Module.Utilities:
                     return UtilityModuleLabel;
+                #if EASY_MOBILE_PRO
+                case Module.NativeApis:
+                    return NativeApisModuleLabel;
+                #endif
                 default:
                     return null;
             }
@@ -176,16 +190,22 @@ namespace EasyMobile.Editor
             {
                 case Module.Advertising:
                     return AdModuleIntro;
-                case Module.InAppPurchase:
+                case Module.InAppPurchasing:
                     return IAPModuleIntro;
-                case Module.GameService:
+                case Module.GameServices:
                     return GameServiceModuleIntro;
-                case Module.Notification:
+                case Module.Notifications:
                     return NotificationModuleIntro;
                 case Module.Privacy:
                     return PrivacyModuleIntro;
-                case Module.Utility:
+                case Module.Sharing:
+                    return SharingModuleIntro;
+                case Module.Utilities:
                     return UtilityModuleIntro;
+                #if EASY_MOBILE_PRO
+                case Module.NativeApis:
+                    return NativeApisModuleIntro;
+                #endif
                 default:
                     return "";
             }
@@ -197,16 +217,22 @@ namespace EasyMobile.Editor
             {
                 case Module.Advertising:
                     return EM_GSM.AdIcon;
-                case Module.InAppPurchase:
+                case Module.InAppPurchasing:
                     return EM_GSM.IAPIcon;
-                case Module.GameService:
+                case Module.GameServices:
                     return EM_GSM.GameServiceIcon;
-                case Module.Notification:
+                case Module.Notifications:
                     return EM_GSM.NotificationIcon;
                 case Module.Privacy:
                     return EM_GSM.PrivacyIcon;
-                case Module.Utility:
+                case Module.Sharing:
+                    return EM_GSM.SharingIcon;
+                case Module.Utilities:
                     return EM_GSM.UtilityIcon;
+                #if EASY_MOBILE_PRO
+                case Module.NativeApis:
+                    return EM_GSM.NativeApisIcon;
+                #endif
                 default:
                     return null;
             }
@@ -221,18 +247,26 @@ namespace EasyMobile.Editor
             {
                 case Module.Advertising:
                     return AdModuleGUI;
-                case Module.InAppPurchase:
+                case Module.InAppPurchasing:
                     return IAPModuleGUI;
-                case Module.GameService:
+                case Module.GameServices:
                     return GameServiceModuleGUI;
-                case Module.Notification:
+                case Module.Notifications:
                     return NotificationModuleGUI;
                 case Module.Privacy:
                     return PrivacyModuleGUI;
-                case Module.Utility:
+                case Module.Sharing:
+                    return SharingModuleGUI;
+                case Module.Utilities:
                     return UtilityModuleGUI;
+                #if EASY_MOBILE_PRO
+                case Module.NativeApis:
+                    return NativeApiModuleGUI;
+                #endif
                 default:
-                    return null;
+                    return () =>
+                    {
+                    };
             }
         }
 
@@ -245,21 +279,27 @@ namespace EasyMobile.Editor
             switch (module)
             {
                 case Module.Advertising:
-                    return EM_PluginManager.EnableAdModule;
-                case Module.InAppPurchase:
-                    return EM_PluginManager.EnableIAPModule;
-                case Module.GameService:
-                    return EM_PluginManager.EnableGameServiceModule;
-                case Module.Notification:
-                    return EM_PluginManager.EnableNotificationModule;
+                    return ModuleManager_Advertising.Instance.EnableModule;
+                case Module.InAppPurchasing:
+                    return ModuleManager_InAppPurchasing.Instance.EnableModule;
+                case Module.GameServices:
+                    return ModuleManager_GameServices.Instance.EnableModule;
+                case Module.Notifications:
+                    return ModuleManager_Notifications.Instance.EnableModule;
                 case Module.Privacy:
                     return () =>
                     {
                     };
-                case Module.Utility:
+                case Module.Utilities:
                     return () =>
                     {
                     };
+                #if EASY_MOBILE_PRO
+                case Module.NativeApis:
+                    return () =>
+                    {
+                    };
+                #endif
                 default:
                     return () =>
                     {
@@ -276,21 +316,27 @@ namespace EasyMobile.Editor
             switch (module)
             {
                 case Module.Advertising:
-                    return EM_PluginManager.DisableAdModule;
-                case Module.InAppPurchase:
-                    return EM_PluginManager.DisableIAPModule;
-                case Module.GameService:
-                    return EM_PluginManager.DisableGameServiceModule;
-                case Module.Notification:
-                    return EM_PluginManager.DisableNotificationModule;
+                    return ModuleManager_Advertising.Instance.DisableModule;
+                case Module.InAppPurchasing:
+                    return ModuleManager_InAppPurchasing.Instance.DisableModule;
+                case Module.GameServices:
+                    return ModuleManager_GameServices.Instance.DisableModule;
+                case Module.Notifications:
+                    return ModuleManager_Notifications.Instance.DisableModule;
                 case Module.Privacy:
                     return () =>
                     {
                     };
-                case Module.Utility:
+                case Module.Utilities:
                     return () =>
                     {
                     };
+                #if EASY_MOBILE_PRO
+                case Module.NativeApis:
+                    return () =>
+                    {
+                    };
+                #endif
                 default:
                     return () =>
                     {
@@ -308,15 +354,19 @@ namespace EasyMobile.Editor
             {
                 case Module.Advertising:
                     return isAdModuleEnable;
-                case Module.InAppPurchase:
+                case Module.InAppPurchasing:
                     return isIAPModuleEnable;
-                case Module.GameService:
+                case Module.GameServices:
                     return isGameServiceModuleEnable;
-                case Module.Notification:
+                case Module.Notifications:
                     return isNotificationModuleEnable;
                 case Module.Privacy:
                     return null;
-                case Module.Utility:
+                case Module.Sharing:
+                    return isSharingModuleEnable;
+                case Module.Utilities:
+                    return null;
+                case Module.NativeApis:
                     return null;
                 default:
                     return null;

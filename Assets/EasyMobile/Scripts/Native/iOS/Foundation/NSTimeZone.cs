@@ -6,21 +6,11 @@ using EasyMobile.Internal;
 
 namespace EasyMobile.iOS.Foundation
 {
+    /// <summary>
+    /// Information about standard time conventions associated with a specific geopolitical region.
+    /// </summary>
     internal class NSTimeZone
     {
-        #region Native Methods
-
-        [DllImport("__Internal")]
-        private static extern int NSTimeZone_LocalTimeZone_Name([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int NSTimeZone_LocalTimeZone_Abbreviation([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int NSTimeZone_LocalTimeZone_SecondsFromGMT();
-
-        #endregion // Native Methods
-
         /// <summary>
         /// The geopolitical region ID that identifies the local timezone.
         /// </summary>
@@ -28,7 +18,7 @@ namespace EasyMobile.iOS.Foundation
         public static string GetLocalTimeZoneName()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSTimeZone_LocalTimeZone_Name(strBuffer, strLen));
+                C.NSTimeZone_localTimeZone_name(strBuffer, strLen));
         }
 
         /// <summary>
@@ -38,7 +28,7 @@ namespace EasyMobile.iOS.Foundation
         public static string GetLocalTimeZoneAbbreviation()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSTimeZone_LocalTimeZone_Abbreviation(strBuffer, strLen));
+                C.NSTimeZone_localTimeZone_abbreviation(strBuffer, strLen));
         }
 
         /// <summary>
@@ -47,8 +37,25 @@ namespace EasyMobile.iOS.Foundation
         /// <returns>The local time zone seconds from GM.</returns>
         public static int GetLocalTimeZoneSecondsFromGMT()
         {
-            return NSTimeZone_LocalTimeZone_SecondsFromGMT();
+            return C.NSTimeZone_localTimeZone_secondsFromGMT();
         }
+
+        #region C wrapper
+
+        private static class C
+        {
+            [DllImport("__Internal")]
+            internal static extern int NSTimeZone_localTimeZone_name([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSTimeZone_localTimeZone_abbreviation([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSTimeZone_localTimeZone_secondsFromGMT();
+
+        }
+
+        #endregion
     }
 }
 #endif

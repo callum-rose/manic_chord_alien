@@ -54,14 +54,6 @@ namespace EasyMobile
             set { mEnableTestMode = value; }
         }
 
-        /// <summary>
-        /// Gets or sets the list of test devices identifier.
-        /// </summary>
-        public string[] TestDeviceIds
-        {
-            get { return mTestDeviceIds; }
-            set { mTestDeviceIds = value; }
-        }
 
         /// <summary>
         /// Gets or sets the target settings.
@@ -106,8 +98,6 @@ namespace EasyMobile
         private AdMobTargetingSettings mTargetingSettings;
         [SerializeField]
         private bool mEnableTestMode;
-        [SerializeField]
-        private string[] mTestDeviceIds;
 
         [SerializeField]
         private AdId mAppId;

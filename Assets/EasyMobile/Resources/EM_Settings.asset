@@ -275,5 +275,5 @@ MonoBehaviour:
   mIsIAPModuleEnable: 0
   mIsGameServiceModuleEnable: 0
   mIsNotificationModuleEnable: 1
-  mActiveModuleIndex: 3
-  mIsSelectingModule: 0
+  mActiveModuleIndex: 5
+  mIsSelectingModule: 1

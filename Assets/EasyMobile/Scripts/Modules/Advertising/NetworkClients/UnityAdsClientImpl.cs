@@ -5,29 +5,44 @@ using System.Collections.Generic;
 
 namespace EasyMobile
 {
-    #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
     using UnityEngine.Advertisements;
-    #endif
+#endif
 
     public class UnityAdsClientImpl : AdClientImpl
     {
         private const string NO_SDK_MESSAGE = "SDK missing. Please enable UnityAds service.";
         private const string BANNER_UNSUPPORTED_MESSAGE = "UnityAds does not support banner ad format.";
 
-        #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
 
         private UnityAdsSettings mAdSettings;
-
-        #endif
+#endif
 
         #region UnityAds Events
 
-        #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
+        /// <summary>
+        /// Occurs when a banner ad is shown.
+        /// </summary>
+        public event Action<AdPlacement> ShowBannerAdCallback;
 
+        /// <summary>
+        /// Occurs when a banner ad is closed.
+        /// </summary>
+        public event Action<AdPlacement> HideBannerAdCallback;
+
+        /// <summary>
+        /// Event for interstitial ad activities.
+        /// </summary>
         public event Action<ShowResult, AdPlacement> InterstitialAdCallback;
+
+        /// <summary>
+        /// Event for rewarded ad activities.
+        /// </summary>
         public event Action<ShowResult, AdPlacement> RewardedAdCallback;
 
-        #endif
+#endif
 
         #endregion
 
@@ -58,7 +73,18 @@ namespace EasyMobile
 
         public override AdNetwork Network { get { return AdNetwork.UnityAds; } }
 
-        public override bool IsBannerAdSupported { get { return false; } }
+        public override bool IsBannerAdSupported
+        {
+            get
+            {
+#if UNITY_MONETIZATION
+                return true;
+#else
+                return false;
+#endif 
+            }
+        }
+
 
         public override bool IsInterstitialAdSupported { get { return true; } }
 
@@ -68,11 +94,11 @@ namespace EasyMobile
         {
             get
             {
-                #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
                 return mIsInitialized && Advertisement.isInitialized;
-                #else
+#else
                 return mIsInitialized;
-                #endif
+#endif
             }
         }
 
@@ -80,11 +106,11 @@ namespace EasyMobile
         {
             get
             {
-                #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
                 return mAdSettings == null ? null : mAdSettings.CustomInterstitialAdIds;
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -92,11 +118,11 @@ namespace EasyMobile
         {
             get
             {
-                #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
                 return mAdSettings == null ? null : mAdSettings.CustomRewardedAdIds;
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -106,11 +132,11 @@ namespace EasyMobile
         {
             get
             {
-                #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
                 return true;
-                #else
+#else
                 return false;
-                #endif
+#endif
             }
         }
 
@@ -129,7 +155,7 @@ namespace EasyMobile
                         id = mAdSettings.DefaultInterstitialAdId.Id;
                         break;
                     default:
-                        return false;                        
+                        return false;
                 }
             }
             else
@@ -145,10 +171,10 @@ namespace EasyMobile
                     default:
                         return false;
                 }
-            } 
+            }
 
-            if (string.IsNullOrEmpty(id))          
-                return false;    
+            if (string.IsNullOrEmpty(id))
+                return false;
             else
                 return true;
 #else
@@ -159,7 +185,7 @@ namespace EasyMobile
 
         protected override void InternalInit()
         {
-            #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
             if (!mIsInitialized)
             {
                 mIsInitialized = true;
@@ -169,30 +195,101 @@ namespace EasyMobile
                 var consent = GetApplicableDataPrivacyConsent();
                 ApplyDataPrivacyConsent(consent);
 
+#if UNITY_MONETIZATION
+                Advertisement.Initialize(mAdSettings.AppId.Id, mAdSettings.EnableTestMode);
+#endif
+
                 Debug.Log("UnityAds client has been initialized.");
             }
-            #endif
-
-            // The rest of the initialization is done automatically by Unity.
+#endif
         }
 
         //------------------------------------------------------------
         // Banner Ads.
         //------------------------------------------------------------
 
-        protected override void InternalShowBannerAd(AdPlacement _, BannerAdPosition __, BannerAdSize ___)
+
+        protected override void InternalShowBannerAd(AdPlacement placement, BannerAdPosition postition, BannerAdSize size)
         {
+#if UNITY_MONETIZATION
+            string id = placement == AdPlacement.Default ?
+                mAdSettings.DefaultBannerAdId.Id :
+                FindIdForPlacement(mAdSettings.CustomBannerAdIds, placement);
+           
+            if (string.IsNullOrEmpty(id))
+            {
+                Debug.Log("Attempting to show UnityAds banner ad with an undefined ID at placement " + AdPlacement.GetPrintableName(placement));
+                return;
+            }
+
+            if (!Advertisement.Banner.isLoaded)
+            {
+                BannerLoadOptions options = new BannerLoadOptions();
+
+                options.errorCallback += ((string message) =>
+                {
+                    Debug.Log("Error: " + message);
+                });
+
+                options.loadCallback += (() =>
+                {
+                    Debug.Log("Ad Loaded");
+                });
+
+                Debug.Log("Loading banner ad");
+                Advertisement.Banner.Load(id, options);                
+            }
+            else
+            {
+                var showOptions = new BannerOptions
+                {
+                    showCallback = () =>
+                    {
+                        InternalShowBannerAdCallback(placement);
+                    }
+                };
+                
+
+                Advertisement.Banner.Show(id, showOptions);
+            }
+
+#else
             Debug.LogWarning(BANNER_UNSUPPORTED_MESSAGE);
+#endif
         }
 
-        protected override void InternalHideBannerAd(AdPlacement _)
+        protected override void InternalHideBannerAd(AdPlacement placement)
         {
+#if UNITY_MONETIZATION
+            // hideCallback is not implemented yet by Unity
+            var hideOptions = new BannerOptions
+            {
+                hideCallback = () =>
+                {
+                    InternalHideBannerAdCallback(placement);
+                }
+            };
+            Advertisement.Banner.Hide(false);
+#else
             Debug.LogWarning(BANNER_UNSUPPORTED_MESSAGE);
+#endif
         }
 
-        protected override void InternalDestroyBannerAd(AdPlacement _)
+        protected override void InternalDestroyBannerAd(AdPlacement placement)
         {
+#if UNITY_MONETIZATION
+            // hideCallback is not implemented yet by Unity
+            var hideOptions = new BannerOptions
+            {
+                hideCallback = () =>
+                {
+                    InternalHideBannerAdCallback(placement);
+                }
+            };
+            Advertisement.Banner.Hide(true);
+#else
             Debug.LogWarning(BANNER_UNSUPPORTED_MESSAGE);
+#endif
         }
 
         //------------------------------------------------------------
@@ -206,23 +303,23 @@ namespace EasyMobile
 
         protected override bool InternalIsInterstitialAdReady(AdPlacement placement)
         {
-            #if UNITY_ADS
-            string placementId = placement == AdPlacement.Default ? 
+#if UNITY_ADS || UNITY_MONETIZATION
+            string placementId = placement == AdPlacement.Default ?
                 mAdSettings.DefaultInterstitialAdId.Id : FindIdForPlacement(mAdSettings.CustomInterstitialAdIds, placement);
 
             if (placementId == string.Empty)
                 return false;
 
             return Advertisement.IsReady(placementId);
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalShowInterstitialAd(AdPlacement placement)
         {
-            #if UNITY_ADS
-            string id = placement == AdPlacement.Default ? 
+#if UNITY_ADS || UNITY_MONETIZATION
+            string id = placement == AdPlacement.Default ?
                 mAdSettings.DefaultInterstitialAdId.Id : FindIdForPlacement(mAdSettings.CustomInterstitialAdIds, placement);
 
             if (string.IsNullOrEmpty(id))
@@ -234,14 +331,14 @@ namespace EasyMobile
             }
 
             var showOptions = new ShowOptions
-            { 
+            {
                 resultCallback = (result) =>
                 {
                     InternalInterstitialAdCallback(result, placement);
                 }
             };
             Advertisement.Show(id, showOptions);
-            #endif
+#endif
         }
 
         //------------------------------------------------------------
@@ -255,23 +352,23 @@ namespace EasyMobile
 
         protected override bool InternalIsRewardedAdReady(AdPlacement placement)
         {
-            #if UNITY_ADS
-            string placementId = placement == AdPlacement.Default ? 
+#if UNITY_ADS || UNITY_MONETIZATION
+            string placementId = placement == AdPlacement.Default ?
                 mAdSettings.DefaultRewardedAdId.Id : FindIdForPlacement(mAdSettings.CustomRewardedAdIds, placement);
 
             if (placementId == string.Empty)
                 return false;
 
             return Advertisement.IsReady(placementId);
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalShowRewardedAd(AdPlacement placement)
         {
-            #if UNITY_ADS
-            string id = placement == AdPlacement.Default ? 
+#if UNITY_ADS || UNITY_MONETIZATION
+            string id = placement == AdPlacement.Default ?
                 mAdSettings.DefaultRewardedAdId.Id : FindIdForPlacement(mAdSettings.CustomRewardedAdIds, placement);
 
             if (string.IsNullOrEmpty(id))
@@ -283,14 +380,14 @@ namespace EasyMobile
             }
 
             var showOptions = new ShowOptions
-            { 
+            {
                 resultCallback = (result) =>
                 {
                     InternalRewardedAdCallback(result, placement);
                 }
             };
             Advertisement.Show(id, showOptions);
-            #endif
+#endif
         }
 
         #endregion  // AdClient Overrides
@@ -303,7 +400,7 @@ namespace EasyMobile
 
         protected override void ApplyDataPrivacyConsent(ConsentStatus consent)
         {
-            #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
             // https://unityads.unity3d.com/help/legal/gdpr
             switch (consent)
             {
@@ -317,14 +414,14 @@ namespace EasyMobile
                 default:
                     break;
             }
-            #endif
+#endif
         }
 
         #endregion
 
         #region Private Stuff
 
-        #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
 
         /// <summary>
         /// Set appropriate GDPR metadata. This can be done either before or after initialization.
@@ -338,13 +435,25 @@ namespace EasyMobile
             Advertisement.SetMetaData(metaData);
         }
 
-        #endif
+#endif
 
         #endregion
 
         #region Ad Event Handlers
 
-        #if UNITY_ADS
+#if UNITY_ADS || UNITY_MONETIZATION
+        void InternalShowBannerAdCallback(AdPlacement placement)
+        {
+            if (ShowBannerAdCallback != null)
+                ShowBannerAdCallback(placement);
+        }
+
+        void InternalHideBannerAdCallback(AdPlacement placement)
+        {
+            if (HideBannerAdCallback != null)
+                HideBannerAdCallback(placement);
+        }
+
         void InternalInterstitialAdCallback(ShowResult result, AdPlacement placement)
         {
             switch (result)
@@ -380,7 +489,7 @@ namespace EasyMobile
             if (RewardedAdCallback != null)
                 RewardedAdCallback(result, placement);
         }
-        #endif
+#endif
 
         #endregion  // Ad Event Handlers
     }

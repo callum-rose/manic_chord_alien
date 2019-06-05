@@ -1,9 +1,7 @@
 ﻿using UnityEngine;
 using UnityEditor;
-using UnityEditor.Callbacks;
-using System.Collections;
 using System.Collections.Generic;
-using UnityEditor.SceneManagement;
+using System;
 
 namespace EasyMobile.Editor
 {
@@ -53,267 +51,177 @@ namespace EasyMobile.Editor
                 EM_ProjectSettings.Instance.Set(EM_Constants.PSK_EMVersionInt, EM_Constants.versionInt);
 
                 // Import the Google Play Services Resolver
-                ImportPlayServicesResolver(false);
+                EM_ExternalPluginManager.ImportPlayServicesResolver(false);
             }
-            else if (!IsPlayServicesResolverImported())
+            else if (!EM_ExternalPluginManager.IsPlayServicesResolverImported())
             {
-                ImportPlayServicesResolver(false);
+                EM_ExternalPluginManager.ImportPlayServicesResolver(false);
             }
         }
 
-        internal static bool IsPlayServicesResolverImported()
-        {
-            return EM_ProjectSettings.Instance.GetBool(EM_Constants.PSK_ImportedPlayServicesResolver, false);
-        }
-
-        internal static void ImportPlayServicesResolver(bool interactive)
-        {
-            AssetDatabase.ImportPackage(EM_Constants.PlayServicersResolverPackagePath, interactive);
-            EM_ProjectSettings.Instance.Set(EM_Constants.PSK_ImportedPlayServicesResolver, true);
-        }
-
-        internal static void InstallPlayMakerActions(bool interactive)
-        {
-            if (!EM_ExternalPluginManager.IsPlayMakerAvail())
-            {
-                if (EM_EditorUtil.DisplayDialog(
-                        "Installing PlayMaker Actions",
-                        "Looks like you haven't installed PlayMaker, please install it to use these actions. " +
-                        "Note that you also need to install the Unity UI add-on for PlayMaker to run Easy Mobile's PlayMaker demo.",
-                        "Continue Anyway",
-                        "Cancel"))
-                {
-                    DoInstallPlayMakerActions(interactive);
-                }                   
-            }
-            else
-            {
-                if (!EM_ExternalPluginManager.IsPlayMakerUguiAddOnAvail())
-                {
-                    if (EM_EditorUtil.DisplayDialog(
-                            "Installing PlayMaker Actions",
-                            "Looks like you haven't installed the Unity UI add-on for PlayMaker. " +
-                            "Please install it if you want to run Easy Mobile's PlayMaker demo.",
-                            "Continue Anyway",
-                            "Cancel"))
-                    {
-                        DoInstallPlayMakerActions(interactive);
-                    }
-                }
-                else
-                {
-                    DoInstallPlayMakerActions(interactive);
-                }
-            }
-        }
-
-        private static void DoInstallPlayMakerActions(bool interactive)
-        {
-            AssetDatabase.ImportPackage(EM_Constants.PlayMakerActionsPackagePath, interactive);
-        }
-
-        // Makes that everything is set up properly so that all modules function as expected.
+        // Makes sure that everything is set up properly so that all modules function as expected.
         internal static void CheckModules()
         {
-            // Advertising module.
-            if (EM_Settings.IsAdModuleEnable)
+            foreach (Module mod in Enum.GetValues(typeof(Module)))
             {
-                EnableAdModule();
-            }
-            else
-            {
-                DisableAdModule();
-            }
+                var manager = GetModuleManager(mod);
 
-            // IAP module.
-            if (EM_Settings.IsIAPModuleEnable)
-            {
-                EnableIAPModule();
-            }
-            else
-            {
-                DisableIAPModule();
-            }
+                if (manager == null)
+                    continue;
 
-            // Game Services module.
-            if (EM_Settings.IsGameServicesModuleEnable)
-            {
-                EnableGameServiceModule();
-            }
-            else
-            {
-                DisableGameServiceModule();
-            }
+                // Is this composite module?
+                var compManager = manager as CompositeModuleManager;
 
-            // Notifications module
-            if (EM_Settings.IsNotificationsModuleEnable)
-            {
-                EnableNotificationModule();
-            }
-            else
-            {
-                DisableNotificationModule();
-            }
-        }
-
-        internal static void EnableAdModule()
-        {
-            // Check ad network plugins' availability and define appropriate scripting symbols.
-            // Note that UnityAds symbol is added automatically by Unity engine.
-            List<string> symbols = new List<string>();
-
-            // AdColony
-            bool isAdColonyAvail = EM_ExternalPluginManager.IsAdColonyAvail();
-            if (isAdColonyAvail)
-            {
-                symbols.Add(EM_ScriptingSymbols.AdColony);
-            }
-
-            // AdMob
-            bool isAdMobAvail = EM_ExternalPluginManager.IsAdMobAvail();
-            if (isAdMobAvail)
-            {
-                symbols.Add(EM_ScriptingSymbols.AdMob);
-            }
-
-            // Chartboost
-            bool isChartboostAvail = EM_ExternalPluginManager.IsChartboostAvail();
-            if (isChartboostAvail)
-            {
-                symbols.Add(EM_ScriptingSymbols.Chartboost);
-            }
-
-            // FB Audience
-            if (EM_ExternalPluginManager.IsFBAudienceAvail())
-            {
-                symbols.Add(EM_ScriptingSymbols.FBAudience);
-            }
-
-            // IronSource
-            if (EM_ExternalPluginManager.IsIronSourceAvail())
-            {
-                symbols.Add(EM_ScriptingSymbols.IronSource);
-            }
-
-            // Heyzap
-            bool isHeyzapAvail = EM_ExternalPluginManager.IsHeyzapAvail();
-            if (isHeyzapAvail)
-            {
-                symbols.Add(EM_ScriptingSymbols.Heyzap);
-            }
-
-            // MoPub
-            if (EM_ExternalPluginManager.IsMoPubAvail())
-            {
-                symbols.Add(EM_ScriptingSymbols.MoPub);
-            }
-
-            // TapJoy
-            if (EM_ExternalPluginManager.IsTapJoyAvail())
-            {
-                symbols.Add(EM_ScriptingSymbols.TapJoy);
-            }
-
-            // Unity Ads defines a symbol themselves.
-
-            // Defines all ad symbols on all platforms.
-            GlobalDefineManager.SDS_AddDefinesOnAllPlatforms(symbols.ToArray());
-        }
-
-        internal static void DisableAdModule()
-        {
-            // Remove associated scripting symbols on all platforms if any was defined on that platform.
-            GlobalDefineManager.SDS_RemoveDefinesOnAllPlatforms(
-                new string[]
-                { 
-                    EM_ScriptingSymbols.AdColony, 
-                    EM_ScriptingSymbols.AdMob, 
-                    EM_ScriptingSymbols.Chartboost, 
-                    EM_ScriptingSymbols.FBAudience, 
-                    EM_ScriptingSymbols.IronSource,
-                    EM_ScriptingSymbols.Heyzap, 
-                    EM_ScriptingSymbols.MoPub, 
-                    EM_ScriptingSymbols.TapJoy
-                });
-        }
-
-        internal static void EnableIAPModule()
-        {
-            // Check if UnityIAP is enable and act accordingly.
-            bool isUnityIAPAvail = EM_ExternalPluginManager.IsUnityIAPAvail();
-            if (isUnityIAPAvail)
-            {
-                // Generate dummy AppleTangle and GoogleTangle classes if they don't exist.
-                // Note that AppleTangle and GooglePlayTangle only get compiled on following platforms,
-                // therefore the compilational condition is needed, otherwise the code will repeat forever.
-                #if UNITY_ANDROID || UNITY_IPHONE || UNITY_STANDALONE_OSX || UNITY_TVOS
-                if (!EM_EditorUtil.AppleTangleClassExists())
+                if (compManager != null)    // Is really a composite module
                 {
-                    EM_EditorUtil.GenerateDummyAppleTangleClass();
+                    foreach (Submodule submod in compManager.SelfSubmodules)
+                    {
+                        if (EM_Settings.IsSubmoduleEnable(submod))
+                            compManager.EnableSubmodule(submod);
+                        else
+                            compManager.DisableSubmodule(submod);
+                    }
                 }
-
-                if (!EM_EditorUtil.GooglePlayTangleClassExists())
+                else    // Is a normal module
                 {
-                    EM_EditorUtil.GenerateDummyGooglePlayTangleClass();
+                    if (EM_Settings.IsModuleEnable(mod))
+                        manager.EnableModule();
+                    else
+                        manager.DisableModule();
                 }
-                #endif
-
-                GlobalDefineManager.SDS_AddDefineOnAllPlatforms(EM_ScriptingSymbols.UnityIAP);
             }
         }
 
-        internal static void DisableIAPModule()
-        { 
-            // Remove associated scripting symbol on all platforms it was defined.
-            GlobalDefineManager.SDS_RemoveDefineOnAllPlatforms(EM_ScriptingSymbols.UnityIAP);
-        }
-
-        internal static void EnableGameServiceModule()
+        internal static ModuleManager GetModuleManager(Module mod)
         {
-            // Check if Google Play Games plugin is available.
-            bool isGPGSAvail = EM_ExternalPluginManager.IsGPGSAvail();
-            if (isGPGSAvail)
+            switch (mod)
             {
-                // We won't use Google Play Game Services on iOS, so we'll define NO_GPGS symbol to disable it
-                // (if needed, as newer versions of GPGS defines this themselves).
-                GlobalDefineManager.SDS_AddDefine(EM_ScriptingSymbols.NoGooglePlayGames, BuildTargetGroup.iOS);
-
-                // Define EM_GPGS symbol on Android platform
-                GlobalDefineManager.SDS_AddDefine(EM_ScriptingSymbols.GooglePlayGames, BuildTargetGroup.Android);
+                case Module.Advertising:
+                    return ModuleManager_Advertising.Instance;
+                case Module.GameServices:
+                    return ModuleManager_GameServices.Instance;
+                case Module.Gif:
+                    return ModuleManager_Gif.Instance;
+                case Module.InAppPurchasing:
+                    return ModuleManager_InAppPurchasing.Instance;
+                case Module.NativeApis:
+                    return ModuleManager_NativeAPIs.Instance;
+                case Module.Notifications:
+                    return ModuleManager_Notifications.Instance;
+                case Module.Privacy:
+                    return ModuleManager_Privacy.Instance;
+                case Module.Sharing:
+                    return ModuleManager_Sharing.Instance;
+                case Module.Utilities:
+                    return ModuleManager_Utilities.Instance;
+                default:
+                    return null;
             }
         }
 
-        internal static void DisableGameServiceModule()
+        /// <summary>
+        /// Gets all Android permissions required by the given module if it's enabled.
+        /// If the module is disable, an empty list will be returned.
+        /// </summary>
+        /// <returns>The android permissions required by module.</returns>
+        /// <param name="mod">Mod.</param>
+        internal static List<AndroidPermission> GetAndroidPermissionsRequiredByModule(Module mod)
         {
-            // Removed associated scripting symbols if any was defined.
-            // Note that we won't remove the NO_GPGS symbol automatically on iOS.
-            // Rather we'll let the user delete it manually if they want.
-            // This helps prevent potential build issues on iOS due to GPGS dependencies.
-            GlobalDefineManager.SDS_RemoveDefineOnAllPlatforms(EM_ScriptingSymbols.GooglePlayGames);
+            var modulePermissions = new List<AndroidPermission>();
+            var manager = GetModuleManager(mod);
+
+            if (manager == null)
+                return modulePermissions;
+
+            // Is this composite module?
+            var compManager = manager as CompositeModuleManager;
+
+            if (compManager != null)    // Is a composite module
+            {
+                foreach (Submodule submod in compManager.SelfSubmodules)
+                {
+                    if (EM_Settings.IsSubmoduleEnable(submod) && compManager.AndroidPermissionHolderForSubmodule(submod) != null)
+                        modulePermissions.AddRange(compManager.AndroidPermissionHolderForSubmodule(submod).GetAndroidPermissions());
+                }
+            }
+            else    // Is a normal module
+            {
+                if (EM_Settings.IsModuleEnable(mod) && manager.AndroidPermissionsHolder != null)
+                    modulePermissions.AddRange(manager.AndroidPermissionsHolder.GetAndroidPermissions());
+            }
+
+            return modulePermissions;
         }
 
-        internal static void EnableNotificationModule()
+        /// <summary>
+        /// Gets all Android permissions required by enabled modules.
+        /// </summary>
+        /// <returns>The all android permissions required.</returns>
+        internal static Dictionary<Module, List<AndroidPermission>> GetAllAndroidPermissionsRequired()
         {
-            // Define related symbols.
-            var symbols = new List<string>();
+            var allPermissions = new Dictionary<Module, List<AndroidPermission>>();
 
-            // Check if OneSignal is available.
-            if (EM_ExternalPluginManager.IsOneSignalAvail())
-                symbols.Add(EM_ScriptingSymbols.OneSignal);
+            foreach (Module mod in Enum.GetValues(typeof(Module)))
+            {
+                var modulePermissions = GetAndroidPermissionsRequiredByModule(mod);
+                if (modulePermissions != null && modulePermissions.Count > 0)
+                    allPermissions.Add(mod, modulePermissions);
+            }
 
-            // Check if Firebase Messaging is available.
-            if (EM_ExternalPluginManager.IsFirebaseMessagingAvail())
-                symbols.Add(EM_ScriptingSymbols.FirebaseMessaging);
-
-            // Define the symbols on all platforms.
-            GlobalDefineManager.SDS_AddDefinesOnAllPlatforms(symbols.ToArray());
+            return allPermissions;
         }
 
-        internal static void DisableNotificationModule()
+        /// <summary>
+        /// Gets all iOS Info.plist items required by the given module if it's enabled.
+        /// If the module is disable, an empty list will be returned.
+        /// </summary>
+        /// <returns>The IOS info items required by module.</returns>
+        /// <param name="mod">Mod.</param>
+        internal static List<iOSInfoPlistItem> GetIOSInfoItemsRequiredByModule(Module mod)
         {
-            // Remove associated scripting symbol on all platforms it was defined.
-            GlobalDefineManager.SDS_RemoveDefinesOnAllPlatforms(
-                new string[] { EM_ScriptingSymbols.OneSignal, EM_ScriptingSymbols.FirebaseMessaging });
+            var moduleInfoItems = new List<iOSInfoPlistItem>();
+            var manager = GetModuleManager(mod);
+
+            if (manager == null)
+                return moduleInfoItems;
+
+            // Is this composite module?
+            var compManager = manager as CompositeModuleManager;
+
+            if (compManager != null)    // Is a composite module
+            {
+                foreach (Submodule submod in compManager.SelfSubmodules)
+                {
+                    if (EM_Settings.IsSubmoduleEnable(submod) && compManager.iOSInfoItemsHolderForSubmodule(submod) != null)
+                        moduleInfoItems.AddRange(compManager.iOSInfoItemsHolderForSubmodule(submod).GetIOSInfoPlistKeys());
+                }
+            }
+            else    // Is a normal module
+            {
+                if (EM_Settings.IsModuleEnable(mod) && manager.iOSInfoItemsHolder != null)
+                    moduleInfoItems.AddRange(manager.iOSInfoItemsHolder.GetIOSInfoPlistKeys());
+            }
+
+            return moduleInfoItems;
+        }
+
+        /// <summary>
+        /// Gets all iOS Info.plist items required by enabled modules.
+        /// </summary>
+        /// <returns>The all IOS info items required.</returns>
+        internal static Dictionary<Module, List<iOSInfoPlistItem>> GetAllIOSInfoItemsRequired()
+        {
+            var allInfoItems = new Dictionary<Module, List<iOSInfoPlistItem>>();
+
+            foreach (Module mod in Enum.GetValues(typeof(Module)))
+            {
+                var moduleInfoItems = GetIOSInfoItemsRequiredByModule(mod);
+
+                if (moduleInfoItems != null && moduleInfoItems.Count > 0)
+                    allInfoItems.Add(mod, moduleInfoItems);
+            }
+
+            return allInfoItems;
         }
 
         #endregion

@@ -11,13 +11,15 @@ namespace EasyMobile.Demo
         public Image clockRect;
         public Text clockText;
 
+        public InputField twoStepShareMessage;
+        public InputField oneStepShareMessage;
+        public InputField shareTextMessage;
+
         // Screenshot names don't need to include the extension (e.g. ".png")
         string TwoStepScreenshotName = "EM_Screenshot";
         string OneStepScreenshotName = "EM_OneStepScreenshot";
         string TwoStepScreenshotPath;
-        string sampleMessage = "This is a sample sharing message #sampleshare";
-        string sampleText = "Hello from Easy Mobile!";
-        string sampleURL = "http://u3d.as/Dd2";
+        string sampleURL = "https://assetstore.unity.com/packages/slug/75476";
 
         void Awake()
         {
@@ -48,7 +50,10 @@ namespace EasyMobile.Demo
 
         public void ShareText()
         {
-            Sharing.ShareText(sampleText);
+            if (string.IsNullOrEmpty(shareTextMessage.text))
+                NativeUI.Alert("Alert", "Please enter a share message first!");
+            else
+                Sharing.ShareText(shareTextMessage.text);
         }
 
         public void ShareURL()
@@ -65,7 +70,7 @@ namespace EasyMobile.Demo
         {
             if (!string.IsNullOrEmpty(TwoStepScreenshotPath))
             {
-                Sharing.ShareImage(TwoStepScreenshotPath, sampleMessage);
+                Sharing.ShareImage(TwoStepScreenshotPath, twoStepShareMessage.text);
             }
             else
             {
@@ -91,8 +96,7 @@ namespace EasyMobile.Demo
         {
             yield return new WaitForEndOfFrame();
 
-            Sharing.ShareScreenshot(OneStepScreenshotName, sampleMessage);
+            Sharing.ShareScreenshot(OneStepScreenshotName, oneStepShareMessage.text);
         }
     }
 }
-    

@@ -12,80 +12,15 @@ namespace EasyMobile.Editor
 
         #region Menu items
 
-        [MenuItem("Window/" + EM_Constants.ProductName + "/Settings", false, 1)]
+        [MenuItem("Window/" + EM_Constants.ProductName + " %e", false, 1)]
         public static void MenuOpenSettings()
         {
-            // Open EM_Settings in Inspector window.
+            // Load settings object or create a new one if it doesn't exist.
             EM_Settings instance = EM_Settings.LoadSettingsAsset();
-
             if (instance == null)
-            {
                 instance = EM_BuiltinObjectCreator.CreateEMSettingsAsset();
-            }
 
-            Selection.activeObject = instance;
-
-            // Focus on Inspector window if needed.
-            if (EditorWindow.focusedWindow == null || EditorWindow.focusedWindow.GetType().Name != InspectorWindowType)
-            {
-                var allWindows = Resources.FindObjectsOfTypeAll<EditorWindow>();
-                if (allWindows != null)
-                {
-                    foreach (var a in allWindows)
-                    {
-                        string windowType = a.GetType().Name;
-                        if (windowType == InspectorWindowType)
-                        {
-                            a.Focus();
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-
-        #if EASY_MOBILE_PRO
-        [MenuItem("Window/" + EM_Constants.ProductName + "/Install PlayMaker Actions", false, 3)]
-        public static void MenuInstallPlayMakerActions()
-        {
-        EM_PluginManager.InstallPlayMakerActions(true);
-        }
-        #endif
-
-        [MenuItem("Window/" + EM_Constants.ProductName + "/Reimport Play Services Resolver", false, 4)]
-        public static void MenuReimportNativePackage()
-        {
-            EM_PluginManager.ImportPlayServicesResolver(true);
-        }
-
-        [MenuItem("Window/" + EM_Constants.ProductName + "/User Guide", false, 5)]
-        public static void OpenDocumentation()
-        {
-            Application.OpenURL(EM_Constants.DocumentationURL);
-        }
-
-        [MenuItem("Window/" + EM_Constants.ProductName + "/Scripting Reference", false, 5)]
-        public static void OpenScriptingReference()
-        {
-            Application.OpenURL(EM_Constants.ScriptingRefURL);
-        }
-
-        [MenuItem("Window/" + EM_Constants.ProductName + "/Support", false, 5)]
-        public static void SendSupportEmail()
-        {
-            Application.OpenURL("mailto:" + EM_Constants.SupportEmail + "?subject=" + EM_EditorUtil.EscapeURL(EM_Constants.SupportEmailSubject));
-        }
-
-        [MenuItem("Window/" + EM_Constants.ProductName + "/Rate EM", false, 5)]
-        public static void OpenAssetStore()
-        {
-            Application.OpenURL(EM_Constants.AssetStoreURL);
-        }
-
-        [MenuItem("Window/" + EM_Constants.ProductName + "/About", false, 6)]
-        public static void About()
-        {
-            EditorWindow.GetWindow<EM_About>(true);
+            EM_SettingsWindow.ShowWindow();
         }
 
         #endregion
@@ -96,10 +31,10 @@ namespace EasyMobile.Editor
         public static void CreateEasyMobilePrefabInstance(MenuCommand menuCommand)
         {
             GameObject prefab = EM_EditorUtil.GetMainPrefab();
-        
+
             if (prefab == null)
                 prefab = EM_BuiltinObjectCreator.CreateEasyMobilePrefab();
-        
+
             // Stop if another instance already exists as a root object in this scene
             GameObject existingInstance = EM_EditorUtil.FindPrefabInstanceInScene(prefab, EditorSceneManager.GetActiveScene());
             if (existingInstance != null)
@@ -107,13 +42,13 @@ namespace EasyMobile.Editor
                 Selection.activeObject = existingInstance;
                 return;
             }
-        
+
             // Instantiate an EasyMobile prefab at scene root (parentless) because it's a singleton
             GameObject go = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
             AddGameObjectToScene(go);
         }
 
-        #if EASY_MOBILE_PRO
+#if EASY_MOBILE_PRO
         [MenuItem("GameObject/" + EM_Constants.ProductName + "/Clip Player", false, 10)]
         public static void CreateClipPlayer(MenuCommand menuCommand)
         {
@@ -127,7 +62,7 @@ namespace EasyMobile.Editor
             GameObject go = EM_BuiltinObjectCreator.CreateClipPlayerUI(menuCommand.context as GameObject);
             AddGameObjectToScene(go);
         }
-        #endif
+#endif
 
         #endregion
 

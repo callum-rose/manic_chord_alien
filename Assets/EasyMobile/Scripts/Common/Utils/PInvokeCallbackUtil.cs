@@ -42,6 +42,48 @@ namespace EasyMobile.Internal
             return ToIntPtr(pointerReceiver);
         }
 
+        internal static IntPtr ToIntPtr<T, P>(Action<T, P> callback, 
+                                              Func<IntPtr, T> conversionFunctionT, Func<IntPtr, P> conversionFunctionP) 
+            where T : InteropObject
+            where P : InteropObject
+        {
+            Action<IntPtr, IntPtr> pointerReceiver = (t, p) =>
+            {
+                using (T convertedT = conversionFunctionT(t))
+                {
+                    using (P convertedP = conversionFunctionP(p))
+                    {
+                        if (callback != null)
+                        {
+                            callback(convertedT, convertedP);
+                        }
+                    }
+                }
+            };
+
+            return ToIntPtr(pointerReceiver);
+        }
+
+        internal static IntPtr ToIntPtr<T,P>(Action<T, P> callback)
+        {
+            return ToIntPtr((Delegate)callback);
+        }
+
+        internal static IntPtr ToIntPtr<T>(Action<T> callback)
+        {
+            return ToIntPtr((Delegate)callback);
+        }
+
+        internal static IntPtr ToIntPtr(Action callback)
+        {
+            return ToIntPtr((Delegate)callback);
+        }
+
+        internal static IntPtr ToIntPtr<T, P>(Func<T,P> function)
+        {
+            return ToIntPtr((Delegate)function);
+        }
+
         internal static IntPtr ToIntPtr(Delegate callback)
         {
             if (callback == null)
@@ -58,6 +100,20 @@ namespace EasyMobile.Internal
         internal static T IntPtrToTempCallback<T>(IntPtr handle) where T : class
         {
             return IntPtrToCallback<T>(handle, true);
+        }
+
+        internal static T IntPtrToPermanentCallback<T>(IntPtr handle) where T : class
+        {
+            return IntPtrToCallback<T>(handle, false);
+        }
+
+        internal static void UnpinCallbackHandle(IntPtr handle)
+        {
+            if (PInvokeUtil.IsNotNull(handle))
+            {
+                var gcHandle = GCHandle.FromIntPtr(handle);
+                gcHandle.Free();
+            }
         }
 
         private static T IntPtrToCallback<T>(IntPtr handle, bool unpinHandle) where T : class
@@ -87,11 +143,6 @@ namespace EasyMobile.Internal
             }
         }
 
-        internal static T IntPtrToPermanentCallback<T>(IntPtr handle) where T : class
-        {
-            return IntPtrToCallback<T>(handle, false);
-        }
-
         internal enum Type
         {
             Permanent,
@@ -99,18 +150,17 @@ namespace EasyMobile.Internal
 
         ;
 
-        internal static void PerformInternalCallback(string callbackName, Type callbackType,
-                                                     IntPtr response, IntPtr callbackPtr)
+        internal static void PerformInternalCallback(string callbackName, Type callbackType, IntPtr callbackPtr)
         {
             if (VERBOSE_DEBUG)
                 Debug.Log("Entering internal callback for " + callbackName);
 
-            Action<IntPtr> callback = null;
+            Action callback = null;
             try
             {
-                callback = callbackType == Type.Permanent
-                ? IntPtrToPermanentCallback<Action<IntPtr>>(callbackPtr)
-                    : IntPtrToTempCallback<Action<IntPtr>>(callbackPtr);
+                callback = callbackType == Type.Permanent ? 
+                    IntPtrToPermanentCallback<Action>(callbackPtr)
+                    : IntPtrToTempCallback<Action>(callbackPtr);
             }
             catch (Exception e)
             {
@@ -122,98 +172,7 @@ namespace EasyMobile.Internal
             if (VERBOSE_DEBUG)
                 Debug.Log("Internal Callback converted to action");
 
-            if (callback == null)
-            {
-                return;
-            }
-
-            try
-            {
-                callback(response);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Error encountered executing " + callbackName + ". " +
-                    "Smothering to avoid passing exception into Native: " + e);
-            }
-        }
-
-        internal static void PerformInternalCallback<T>(string callbackName, Type callbackType,
-                                                        IntPtr param1, T param2, IntPtr callbackPtr)
-        {
-            if (VERBOSE_DEBUG)
-                Debug.Log("Entering internal callback for " + callbackName);
-            
-            Action<IntPtr, T> callback = null;
-            try
-            {
-                callback = callbackType == Type.Permanent
-                ? IntPtrToPermanentCallback<Action<IntPtr, T>>(callbackPtr)
-                    : IntPtrToTempCallback<Action<IntPtr, T>>(callbackPtr);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Error encountered converting " + callbackName + ". " +
-                    "Smothering to avoid passing exception into Native: " + e);
-                return;
-            }
-
-            if (VERBOSE_DEBUG)
-                Debug.Log("Internal Callback converted to action");
-            
-            if (callback == null)
-            {
-                return;
-            }
-
-            try
-            {
-                callback(param1, param2);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Error encountered executing " + callbackName + ". " +
-                    "Smothering to avoid passing exception into Native: " + e);
-            }
-        }
-
-        internal static void PerformInternalCallback<T, P>(string callbackName, Type callbackType,
-                                                           T[] param1, P param2, IntPtr callbackPtr)
-        {
-            if (VERBOSE_DEBUG)
-                Debug.Log("Entering internal callback for " + callbackName);
-            
-            Action<T[], P> callback = null;
-            try
-            {
-                callback = callbackType == Type.Permanent
-                    ? IntPtrToPermanentCallback<Action<T[], P>>(callbackPtr)
-                    : IntPtrToTempCallback<Action<T[], P>>(callbackPtr);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Error encountered converting " + callbackName + ". " +
-                    "Smothering to avoid passing exception into Native: " + e);
-                return;
-            }
-
-            if (VERBOSE_DEBUG)
-                Debug.Log("Internal Callback converted to action");
-            
-            if (callback == null)
-            {
-                return;
-            }
-
-            try
-            {
-                callback(param1, param2);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Error encountered executing " + callbackName + ". " +
-                    "Smothering to avoid passing exception into Native: " + e);
-            }
+            InvokeConvertedCallback(callbackName, callback);
         }
 
         internal static void PerformInternalCallback<T>(string callbackName, Type callbackType,
@@ -221,12 +180,12 @@ namespace EasyMobile.Internal
         {
             if (VERBOSE_DEBUG)
                 Debug.Log("Entering internal callback for " + callbackName);
-            
+
             Action<T> callback = null;
             try
             {
-                callback = callbackType == Type.Permanent
-                    ? IntPtrToPermanentCallback<Action<T>>(callbackPtr)
+                callback = callbackType == Type.Permanent ?
+                    IntPtrToPermanentCallback<Action<T>>(callbackPtr)
                     : IntPtrToTempCallback<Action<T>>(callbackPtr);
             }
             catch (Exception e)
@@ -238,7 +197,82 @@ namespace EasyMobile.Internal
 
             if (VERBOSE_DEBUG)
                 Debug.Log("Internal Callback converted to action");
+
+            InvokeConvertedCallback(callbackName, callback, param);
+        }
+
+        internal static void PerformInternalCallback<T, P>(string callbackName, Type callbackType,
+                                                           T param1, P param2, IntPtr callbackPtr)
+        {
+            if (VERBOSE_DEBUG)
+                Debug.Log("Entering internal callback for " + callbackName);
             
+            Action<T, P> callback = null;
+            try
+            {
+                callback = callbackType == Type.Permanent ?
+                    IntPtrToPermanentCallback<Action<T, P>>(callbackPtr)
+                    : IntPtrToTempCallback<Action<T, P>>(callbackPtr);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Error encountered converting " + callbackName + ". " +
+                    "Smothering to avoid passing exception into Native: " + e);
+                return;
+            }
+
+            if (VERBOSE_DEBUG)
+                Debug.Log("Internal Callback converted to action");
+
+            InvokeConvertedCallback(callbackName, callback, param1, param2);
+        }
+
+        internal static P PerformInternalFunction<T, P>(string funcName, Type callbackType,
+                                                        T param, IntPtr funcPtr)
+        {
+            if (VERBOSE_DEBUG)
+                Debug.Log("Entering internal callback for " + funcName);
+
+            Func<T, P> function = null;
+            try
+            {
+                function = callbackType == Type.Permanent ?
+                    IntPtrToPermanentCallback<Func<T, P>>(funcPtr)
+                    : IntPtrToTempCallback<Func<T, P>>(funcPtr);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Error encountered converting " + funcName + ". " +
+                    "Smothering to avoid passing exception into Native: " + e);
+                return default(P);
+            }
+
+            if (VERBOSE_DEBUG)
+                Debug.Log("Internal Function converted to action");
+
+            return InvokeConvertedFunction(funcName, function, param);
+        }
+
+        private static void InvokeConvertedCallback(string callbackName, Action callback)
+        {
+            if (callback == null)
+            {
+                return;
+            }
+
+            try
+            {
+                callback();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Error encountered executing " + callbackName + ". " +
+                    "Smothering to avoid passing exception into Native: " + e);
+            }
+        }
+
+        private static void InvokeConvertedCallback<T>(string callbackName, Action<T> callback, T param)
+        {
             if (callback == null)
             {
                 return;
@@ -252,6 +286,43 @@ namespace EasyMobile.Internal
             {
                 Debug.LogError("Error encountered executing " + callbackName + ". " +
                     "Smothering to avoid passing exception into Native: " + e);
+            }
+        }
+
+        private static void InvokeConvertedCallback<T,P>(string callbackName, Action<T,P> callback, T param1, P param2)
+        {
+            if (callback == null)
+            {
+                return;
+            }
+
+            try
+            {
+                callback(param1, param2);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Error encountered executing " + callbackName + ". " +
+                    "Smothering to avoid passing exception into Native: " + e);
+            }
+        }
+
+        private static P InvokeConvertedFunction<T,P>(string funcName, Func<T,P> function, T param)
+        {
+            if (function == null)
+            {
+                return default(P);
+            }
+
+            try
+            {
+                return function(param);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Error encountered executing " + funcName + ". " +
+                    "Smothering to avoid passing exception into Native: " + e);
+                return default(P);
             }
         }
     }

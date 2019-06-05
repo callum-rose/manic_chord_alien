@@ -2,6 +2,7 @@
 using System.Collections;
 using System;
 using System.Reflection;
+using System.Linq.Expressions;
 
 namespace EasyMobile.Internal
 {
@@ -70,6 +71,18 @@ namespace EasyMobile.Internal
             }
 
             return outObj;
+        }
+
+        /// <summary>
+        /// Gets the member name from expression, e.g. "this.SomeProperty".
+        /// </summary>
+        /// <returns>The member name from expression.</returns>
+        /// <param name="propertyExpression">Property expression.</param>
+        /// <typeparam name="T">The 1st type parameter.</typeparam>
+        public static string GetMemberNameFromExpression<T>(Expression<Func<T>> propertyExpression)
+        {
+            var memExp = propertyExpression.Body as MemberExpression;
+            return memExp != null ? memExp.Member.Name : null;
         }
     }
 }

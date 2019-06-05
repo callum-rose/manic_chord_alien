@@ -11,7 +11,7 @@ namespace EasyMobile
     {
         private const string NO_SDK_MESSAGE = "SDK missing. Please import the MoPub plugin.";
 
-        #if EM_MOPUB
+#if EM_MOPUB
         private bool mIsDefaultBannerAdReady;
         private bool mIsDefaultInterstitialAdReady;
 
@@ -38,11 +38,11 @@ namespace EasyMobile
         /// We're gonna save all the loaded custom rewarded video ads here.
         /// </summary>
         private List<AdPlacement> mCustomRewardedVideoAds;
-        #endif
+#endif
 
         #region MoPub Events
 
-        #if EM_MOPUB
+#if EM_MOPUB
 
         /// <summary>
         /// Fired when the SDK has finished initializing
@@ -233,7 +233,7 @@ namespace EasyMobile
             remove { MoPubManager.OnRewardedVideoLeavingApplicationEvent -= value; }
         }
 
-        #endif
+#endif
 
         #endregion  // MoPub-Specific Events
 
@@ -274,11 +274,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_MOPUB
-                return mIsInitialized && MoPub.IsSdkInitialized; 
-                #else
+#if EM_MOPUB
+                return mIsInitialized && MoPub.IsSdkInitialized;
+#else
                 return mIsInitialized;
-                #endif
+#endif
             }
         }
 
@@ -286,17 +286,17 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_MOPUB
+#if EM_MOPUB
                 return true;
-                #else
+#else
                 return false;
-                #endif
+#endif
             }
         }
 
         public override bool IsValidPlacement(AdPlacement placement, AdType type)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             string id;
             if (placement == AdPlacement.Default)
             {
@@ -333,20 +333,20 @@ namespace EasyMobile
                 return false;
             else
                 return true;
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override Dictionary<AdPlacement, AdId> CustomInterstitialAdsDict
         {
             get
             {
-                #if EM_MOPUB
+#if EM_MOPUB
                 return mAdSettings == null ? null : mAdSettings.CustomInterstitialAdIds;
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -354,11 +354,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_MOPUB
+#if EM_MOPUB
                 return mAdSettings == null ? null : mAdSettings.CustomRewardedAdIds;
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -366,7 +366,7 @@ namespace EasyMobile
 
         protected override void InternalInit()
         {
-            #if EM_MOPUB
+#if EM_MOPUB
 
             if (!mIsInitialized)
             {
@@ -385,12 +385,12 @@ namespace EasyMobile
 
             InitMopubSdk();
 
-            #endif
+#endif
         }
 
         protected override void InternalShowBannerAd(AdPlacement placement, BannerAdPosition position, BannerAdSize size)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             string id = placement == AdPlacement.Default ?
                 mAdSettings.DefaultBannerId.Id :
                 FindIdForPlacement(mAdSettings.CustomBannerIds, placement);
@@ -427,23 +427,23 @@ namespace EasyMobile
                 bool shouldCreateFlag = !mCustomBanners.ContainsKey(placement) ||
                                         mCustomBanners[placement].Key != position ||
                                         mCustomBanners[placement].Value != size;
-                                        
+
                 if (shouldCreateFlag)
                 {
                     Debug.Log("Creating new custom banner...");
                     /// Create new banner & save its position & size to compare later.
-                    CreateBannerAd(id, position, size);           
+                    CreateBannerAd(id, position, size);
                     mCustomBanners[placement] = new KeyValuePair<BannerAdPosition, BannerAdSize>(position, size);
                 }
 
                 MoPub.ShowBanner(id, true);
             }
-            #endif
+#endif
         }
 
         protected override void InternalHideBannerAd(AdPlacement placement)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             if (placement.Equals(AdPlacement.Default)) // Default banner...
             {
                 if (!mIsDefaultBannerAdReady)
@@ -458,12 +458,12 @@ namespace EasyMobile
 
                 MoPub.ShowBanner(mAdSettings.CustomBannerIds[placement].Id, false);
             }
-            #endif
+#endif
         }
 
         protected override void InternalDestroyBannerAd(AdPlacement placement)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             if (placement.Equals(AdPlacement.Default)) // Default banner...
             {
                 if (!mIsDefaultBannerAdReady)
@@ -476,16 +476,16 @@ namespace EasyMobile
             {
                 if (!mCustomBanners.ContainsKey(placement) || !mAdSettings.CustomBannerIds.ContainsKey(placement))
                     return;
-                
+
                 MoPub.DestroyBanner(mAdSettings.CustomBannerIds[placement].Id);
                 mCustomBanners.Remove(placement);
             }
-            #endif
+#endif
         }
 
         protected override bool InternalIsInterstitialAdReady(AdPlacement placement)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             if (placement.Equals(AdPlacement.Default)) // Default interstitial
             {
                 return mIsDefaultInterstitialAdReady;
@@ -496,14 +496,14 @@ namespace EasyMobile
                 mCustomInterstitialAds.ContainsKey(placement) &&
                 mCustomInterstitialAds[placement];
             }
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalLoadInterstitialAd(AdPlacement placement)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             string id = placement == AdPlacement.Default ?
                 mAdSettings.DefaultInterstitialAdId.Id :
                 FindIdForPlacement(mAdSettings.CustomInterstitialAdIds, placement);
@@ -527,12 +527,12 @@ namespace EasyMobile
 
                 MoPub.RequestInterstitialAd(id);
             }
-            #endif
+#endif
         }
 
         protected override void InternalShowInterstitialAd(AdPlacement placement)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             if (placement.Equals(AdPlacement.Default)) // Default interstitial ad...
             {
                 MoPub.ShowInterstitialAd(mAdSettings.DefaultInterstitialAdId.Id);
@@ -542,16 +542,16 @@ namespace EasyMobile
             {
                 if (!mCustomInterstitialAds.ContainsKey(placement) || !mAdSettings.CustomInterstitialAdIds.ContainsKey(placement))
                     return;
-                
+
                 MoPub.ShowInterstitialAd(mAdSettings.CustomInterstitialAdIds[placement].Id);
                 mCustomInterstitialAds[placement] = false;
             }
-            #endif
+#endif
         }
 
         protected override bool InternalIsRewardedAdReady(AdPlacement placement)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             if (placement.Equals(AdPlacement.Default)) // Default rewarded ad...
             {
                 return MoPub.HasRewardedVideo(mAdSettings.DefaultRewardedAdId.Id);
@@ -561,16 +561,16 @@ namespace EasyMobile
                 if (mAdSettings.CustomRewardedAdIds.ContainsKey(placement))
                     return MoPub.HasRewardedVideo(mAdSettings.CustomRewardedAdIds[placement].Id);
                 else
-                    return false;   
+                    return false;
             }
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalLoadRewardedAd(AdPlacement placement)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             string id = placement == AdPlacement.Default ?
                 mAdSettings.DefaultRewardedAdId.Id :
                 FindIdForPlacement(mAdSettings.CustomRewardedAdIds, placement);
@@ -594,12 +594,12 @@ namespace EasyMobile
 
                 MoPub.RequestRewardedVideo(id);
             }
-            #endif
+#endif
         }
 
         protected override void InternalShowRewardedAd(AdPlacement placement)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             if (placement.Equals(AdPlacement.Default))
             {
                 MoPub.ShowRewardedVideo(mAdSettings.DefaultRewardedAdId.Id);
@@ -609,7 +609,7 @@ namespace EasyMobile
                 if (mAdSettings.CustomRewardedAdIds.ContainsKey(placement))
                     MoPub.ShowRewardedVideo(mAdSettings.CustomRewardedAdIds[placement].Id);
             }
-            #endif
+#endif
         }
 
         #endregion
@@ -622,10 +622,10 @@ namespace EasyMobile
 
         protected override void ApplyDataPrivacyConsent(ConsentStatus consent)
         {
-            #if EM_MOPUB
+#if EM_MOPUB
             if (!MoPub.IsSdkInitialized)
                 return;     // MoPub requires initialization before setting consent.
-            
+
             switch (consent)
             {
                 case ConsentStatus.Granted:
@@ -638,28 +638,28 @@ namespace EasyMobile
                 default:
                     break;
             }
-            #endif
+#endif
         }
 
         #endregion
 
-        #if EM_MOPUB
+#if EM_MOPUB
 
         #region Ad Event Handlers
 
         private void OnBannerAdClicked(string adUnitId)
         {
-            
+
         }
 
         private void OnBannerAdCollapsed(string adUnitId)
         {
-            
+
         }
 
         private void OnBannerAdExpanded(string adUnitId)
         {
-            
+
         }
 
         private void OnBannerAdFailed(string adUnitId, string message)
@@ -762,12 +762,12 @@ namespace EasyMobile
 
         private void OnRewardedAdExpired(string adUnitId)
         {
-            
+
         }
 
         private void OnRewardedAdFailed(string adUnitId, string errorMessage)
         {
-            
+
         }
 
         private void OnRewardedAdFailedToPlay(string adUnitId, string errorMessage)
@@ -782,7 +782,7 @@ namespace EasyMobile
 
         private void OnRewardedAdLoaded(string adUnitId)
         {
-            
+
         }
 
         private void OnRewardedAdRewardReceived(string adUnitId, string arg2, float arg3)
@@ -823,11 +823,11 @@ namespace EasyMobile
 
             if (mAdSettings.ReportAppOpen)
             {
-                #if UNITY_IOS
+#if UNITY_IOS
                 MoPub.ReportApplicationOpen(mAdSettings.ITuneAppID);
-                #elif UNITY_ANDROID
+#elif UNITY_ANDROID
                 MoPub.ReportApplicationOpen();
-                #endif
+#endif
             }
 
             MoPub.EnableLocationSupport(mAdSettings.EnableLocationPassing);
@@ -899,7 +899,7 @@ namespace EasyMobile
 
         protected MoPubBase.MediatedNetwork[] GetMediatedNetworks()
         {
-            return mAdSettings.MediatedNetworks.Select(network => network.ToMoPubMediatedNetwork()).ToArray(); 
+            return mAdSettings.MediatedNetworks.Select(network => network.ToMoPubMediatedNetwork()).ToArray();
         }
 
         protected void LoadAllAdUnits()
@@ -1019,15 +1019,15 @@ namespace EasyMobile
 
         protected void CreateBannerAd(string id, BannerAdPosition position, BannerAdSize size)
         {
-            #if UNITY_ANDROID
+#if UNITY_ANDROID
             // MoPub doesn't allow setting banner type on Android, so we'll ignore 'size'.
             MoPub.CreateBanner(id, ToMoPubAdPosition(position));
-            #else
+#else
             if (size == BannerAdSize.SmartBanner)
                 MoPub.CreateBanner(id, ToMoPubAdPosition(position));
             else
                 MoPub.CreateBanner(id, ToMoPubAdPosition(position), ToNearestMoPubBannerType(size));
-            #endif
+#endif
         }
 
         protected bool TryFindCustomBannerPlacementWithId(string id, out AdPlacement placement)
@@ -1072,7 +1072,7 @@ namespace EasyMobile
         /// <param name="loadedStatus">The status to check if the ad has been loaded or not.</param>
         /// <param name="adUnitId">Id of the ad unit.</param>
         /// <param name="adNotFoundMessage">Message to display when we couldn't find any ad with given id.</param>
-        protected void SetInterstitialAdLoadedState(bool loadedStatus, string adUnitId, 
+        protected void SetInterstitialAdLoadedState(bool loadedStatus, string adUnitId,
                                                     string adNotFoundMessage = "SetInterstitialAdLoadedState. Error: ad not found.")
         {
             /// If the interstitial ad is the default one.
@@ -1239,7 +1239,7 @@ namespace EasyMobile
         /// Flag indicating whether the MoPub consent dialog is currently loaded and showable.
         /// </summary>
         [Obsolete("Use IsConsentDialogReady instead.")]
-        public bool IsConsentDialogLoaded { get { return MoPub.IsConsentDialogLoaded; } }
+        public bool IsConsentDialogLoaded { get { return IsConsentDialogReady; } }
 
         /// <summary>
         /// If the MoPub consent dialog is loaded, this will take over the screen and show it.
@@ -1319,7 +1319,7 @@ namespace EasyMobile
 
         #endregion
 
-        #endif
+#endif
 
     }
 }

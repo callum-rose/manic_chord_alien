@@ -6,33 +6,12 @@ using EasyMobile.Internal;
 
 namespace EasyMobile.iOS.Foundation
 {
+    /// <summary>
+    /// Information about linguistic, cultural, and technological 
+    /// conventions for use in formatting data for presentation.
+    /// </summary>
     internal class NSLocale
     {
-        #region Native Methods
-
-        [DllImport("__Internal")]
-        private static extern int NSLocale_CurrentLocaleIdentifier([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int NSLocale_CurrentCountryCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int NSLocale_CurrentLanguageCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int NSLocale_CurrentScriptCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int NSLocale_CurrentVariantCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int NSLocale_CurrentCurrencyCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int NSLocale_CurrentCurrencySymbol([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        #endregion // Native Methods
-
         /// <summary>
         /// The identifier for the current locale.
         /// </summary>
@@ -40,7 +19,7 @@ namespace EasyMobile.iOS.Foundation
         public static string GetCurrentLocaleIdentifier()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSLocale_CurrentLocaleIdentifier(strBuffer, strLen));
+                C.NSLocale_currentLocale_localeIdentifier(strBuffer, strLen));
         }
 
         /// <summary>
@@ -50,7 +29,7 @@ namespace EasyMobile.iOS.Foundation
         public static string GetCurrentCountryCode()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSLocale_CurrentCountryCode(strBuffer, strLen));
+                C.NSLocale_currentLocale_countryCode(strBuffer, strLen));
         }
 
         /// <summary>
@@ -60,7 +39,7 @@ namespace EasyMobile.iOS.Foundation
         public static string GetCurrentLanguageCode()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSLocale_CurrentLanguageCode(strBuffer, strLen));
+                C.NSLocale_currentLocale_languageCode(strBuffer, strLen));
         }
 
         /// <summary>
@@ -70,7 +49,7 @@ namespace EasyMobile.iOS.Foundation
         public static string GetCurrentScriptCode()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSLocale_CurrentScriptCode(strBuffer, strLen));
+                C.NSLocale_currentLocale_scriptCode(strBuffer, strLen));
         }
 
         /// <summary>
@@ -80,7 +59,7 @@ namespace EasyMobile.iOS.Foundation
         public static string GetCurrentVariantCode()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSLocale_CurrentVariantCode(strBuffer, strLen));
+                C.NSLocale_currentLocale_variantCode(strBuffer, strLen));
         }
 
         /// <summary>
@@ -90,7 +69,7 @@ namespace EasyMobile.iOS.Foundation
         public static string GetCurrentCurrencyCode()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSLocale_CurrentCurrencyCode(strBuffer, strLen));
+                C.NSLocale_currentLocale_currencyCode(strBuffer, strLen));
         }
 
         /// <summary>
@@ -100,8 +79,36 @@ namespace EasyMobile.iOS.Foundation
         public static string GetCurrentCurrencySymbol()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                NSLocale_CurrentCurrencySymbol(strBuffer, strLen));
+                C.NSLocale_currentLocale_currencySymbol(strBuffer, strLen));
         }
+
+        #region C wrapper
+
+        private static class C
+        {
+            [DllImport("__Internal")]
+            internal static extern int NSLocale_currentLocale_localeIdentifier([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSLocale_currentLocale_countryCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSLocale_currentLocale_languageCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSLocale_currentLocale_scriptCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSLocale_currentLocale_variantCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSLocale_currentLocale_currencyCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSLocale_currentLocale_currencySymbol([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+        }
+
+        #endregion // Native Methods
     }
 }
 #endif

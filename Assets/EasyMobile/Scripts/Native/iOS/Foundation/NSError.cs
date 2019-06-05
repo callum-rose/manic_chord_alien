@@ -3,42 +3,19 @@ using System;
 using System.Runtime.InteropServices;
 using AOT;
 using EasyMobile.Internal;
+using EasyMobile.Internal.iOS;
 
 namespace EasyMobile.iOS.Foundation
 {
-    internal class NSError : iOSInteropObject
+    /// <summary>
+    /// Information about an error condition including a domain, 
+    /// a domain-specific error code, and application-specific information.
+    /// </summary>
+    internal class NSError : iOSObjectProxy
     {
-        [DllImport("__Internal")]
-        private static extern int _InteropNSError_Code(HandleRef self);
-
-        [DllImport("__Internal")]
-        private static extern int _InteropNSError_Domain(
-            HandleRef self, [In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int _InteropNSError_LocalizedDescription(
-            HandleRef self, [In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int _InteropNSError_LocalizedRecoverySuggestion(
-            HandleRef self, [In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int _InteropNSError_LocalizedFailureReason(
-            HandleRef self, [In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        public NSError(IntPtr selfPointer)
+        internal NSError(IntPtr selfPointer)
             : base(selfPointer)
         {
-        }
-
-        public static NSError FromPointer(IntPtr pointer)
-        {
-            if (pointer.Equals(IntPtr.Zero))
-            {
-                return null;
-            }
-            return new NSError(pointer);
         }
 
         /// <summary>
@@ -47,7 +24,7 @@ namespace EasyMobile.iOS.Foundation
         /// <value>The code.</value>
         public int Code
         {
-            get { return _InteropNSError_Code(SelfPtr()); }
+            get { return C.NSError_code(SelfPtr()); }
         }
 
         /// <summary>
@@ -59,7 +36,7 @@ namespace EasyMobile.iOS.Foundation
             get
             {
                 return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                    _InteropNSError_Domain(SelfPtr(), strBuffer, strLen));
+                    C.NSError_domain(SelfPtr(), strBuffer, strLen));
             }
         }
 
@@ -72,7 +49,7 @@ namespace EasyMobile.iOS.Foundation
             get
             {
                 return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                    _InteropNSError_LocalizedDescription(SelfPtr(), strBuffer, strLen));
+                    C.NSError_localizedDescription(SelfPtr(), strBuffer, strLen));
             }
         }
 
@@ -85,7 +62,7 @@ namespace EasyMobile.iOS.Foundation
             get
             {
                 return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                    _InteropNSError_LocalizedRecoverySuggestion(SelfPtr(), strBuffer, strLen));
+                    C.NSError_localizedRecoverySuggestion(SelfPtr(), strBuffer, strLen));
             }
         }
 
@@ -98,9 +75,36 @@ namespace EasyMobile.iOS.Foundation
             get
             {
                 return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                    _InteropNSError_LocalizedFailureReason(SelfPtr(), strBuffer, strLen));
+                    C.NSError_localizedFailureReason(SelfPtr(), strBuffer, strLen));
             }
         }
+
+        #region C Wrapper
+
+        private static class C
+        {
+            [DllImport("__Internal")]
+            internal static extern int NSError_code(HandleRef self);
+
+            [DllImport("__Internal")]
+            internal static extern int NSError_domain(
+                HandleRef self, [In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSError_localizedDescription(
+                HandleRef self, [In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSError_localizedRecoverySuggestion(
+                HandleRef self, [In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int NSError_localizedFailureReason(
+                HandleRef self, [In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+        }
+
+        #endregion
     }
 }
 #endif

@@ -12,16 +12,15 @@ namespace EasyMobile.Editor
     {
         #region Modules
 
-        public enum Module
+        public enum Section
         {
-            Advertising = 0,
-            InAppPurchase = 1,
-            GameService = 2,
-            Notification = 3,
-            Privacy = 4,
-            Utility = 5
+            None = -1,
+            Settings = 0,
+            Build = 1,
+            Tools = 2
         }
 
+        static Section activeSection = Section.Settings;
         static Module activeModule = Module.Advertising;
 
         #endregion
@@ -33,12 +32,11 @@ namespace EasyMobile.Editor
         SerializedProperty isIAPModuleEnable;
         SerializedProperty isGameServiceModuleEnable;
         SerializedProperty isNotificationModuleEnable;
+        SerializedProperty isSharingModuleEnable;
 
         // Active module (currently selected on the toolbar)
         SerializedProperty activeModuleIndex;
         SerializedProperty isSelectingModule;
-
-        Vector2 scrollPos;
 
         public class EMProperty
         {
@@ -63,6 +61,7 @@ namespace EasyMobile.Editor
             public static SerializedProperty mainProperty;
             public static SerializedProperty adColonySettings;
             public static SerializedProperty admobSettings;
+            public static SerializedProperty appLovinSettings;
             public static SerializedProperty chartboostSettings;
             public static SerializedProperty fbAudienceSettings;
             public static SerializedProperty heyzapSettings;
@@ -101,6 +100,17 @@ namespace EasyMobile.Editor
             public static EMProperty admobEnableTestMode = new EMProperty(new GUIContent("Enable Test Mode"));
             public static EMProperty admobTestDeviceIds = new EMProperty(new GUIContent("Test Device IDs"));
             public static EMProperty admobTargetingSettings = new EMProperty(new GUIContent("Targeting Settings"));
+
+            // AppLovin properties.
+            public static EMProperty appLovinSDKKey = new EMProperty(new GUIContent("SDK Key"));
+            public static EMProperty appLovinDefaultBannerAdId = new EMProperty(new GUIContent("Banner Ad"));
+            public static EMProperty appLovinDefaultInterstitialAdId = new EMProperty(new GUIContent("Interstitial Ad"));
+            public static EMProperty appLovinDefaultRewardedAdId = new EMProperty(new GUIContent("Rewarded Ad"));
+            public static EMProperty appLovinCustomBannerAdIds = new EMProperty(new GUIContent("Banner Ads"));
+            public static EMProperty appLovinCustomInterstitialAdIds = new EMProperty(new GUIContent("Interstitial Ads"));
+            public static EMProperty appLovinCustomRewardedAdIds = new EMProperty(new GUIContent("Rewarded Ads"));
+            public static EMProperty appLovinEnableTestMode = new EMProperty(new GUIContent("Enable Test Mode"));
+            public static EMProperty appLovinEnableAgeRestricted = new EMProperty(new GUIContent("Enable Age-Restricted"));
 
             // Chartboost properties.
             public static EMProperty chartboostCustomInterstitialPlacements = new EMProperty(new GUIContent("Interstitial Ads"));
@@ -154,16 +164,21 @@ namespace EasyMobile.Editor
             public static EMProperty tapjoyAutoReconnectInterval = new EMProperty(null, new GUIContent("Auto Reconnect Interval"));
 
             // UnityAds properties.
+            public static EMProperty unityAdsAppId = new EMProperty(new GUIContent("App ID"));
+            public static EMProperty unityAdsDefaultBannerAdId = new EMProperty(new GUIContent("Banner Ad"));
             public static EMProperty unityAdsDefaultInterstitialAdId = new EMProperty(new GUIContent("Interstitial Ad"));
             public static EMProperty unityAdsDefaultRewardedAdId = new EMProperty(new GUIContent("Rewarded Ad"));
+            public static EMProperty unityAdsCustomBannerAdId = new EMProperty(new GUIContent("Banner Ad"));
             public static EMProperty unityAdsCustomInterstitialAdIds = new EMProperty(new GUIContent("Interstitial Ads"));
             public static EMProperty unityAdsCustomRewardedAdIds = new EMProperty(new GUIContent("Rewarded Ads"));
+            public static EMProperty unityAdsEnableTestMode = new EMProperty(new GUIContent("Enable Test Mode"));
         }
 
         // In App Purchase module properties
         private static class IAPProperties
         {
             public static SerializedProperty mainProperty;
+            public static EMProperty autoInit = new EMProperty(null, new GUIContent("Auto Init", "Whether the module should automatically initialize itself"));
             public static EMProperty targetAndroidStore = new EMProperty(null, new GUIContent("Target Android Store", "Target Android store"));
             public static EMProperty enableAmazoneSandboxTesting = new EMProperty(null, new GUIContent("Enable Amazon Sandbox Testing", "Generate a JSON description of your product catalog on the device’s SD card to use Amazon’s local Sandbox testing app. " +
                                                                            "Remember to enable External (SDCard) write permission in Player settings for Android platform"));
@@ -173,39 +188,40 @@ namespace EasyMobile.Editor
             public static EMProperty validateGooglePlayReceipt = new EMProperty(null, new GUIContent("Validate Google Play Receipt", "Validate receipts from Google Play store"));
             public static EMProperty products = new EMProperty(null, new GUIContent("Products"));
         }
-            
-        // Game Service module properties
+
+        // Game Services module properties
         private static class GameServiceProperties
         {
             public static SerializedProperty mainProperty;
             public static EMProperty gpgsDebugLog = new EMProperty(null, new GUIContent("GPGS Debug Log", "Show debug log from Google Play Games plugin"));
             public static EMProperty gpgsPopupGravity = new EMProperty(null, new GUIContent("GPGS Popup Gravity", "Sets the gravity for popups on Google Play Games platform"));
             public static EMProperty gpgsXmlResources = new EMProperty(null, new GUIContent("Android XML Resources", "The XML resources exported from Google Play Console"));
-            public static EMProperty autoInit = new EMProperty(null, new GUIContent("Auto Init", "Should the service automatically initialize on start"));
+            public static EMProperty autoInit = new EMProperty(null, new GUIContent("Auto Init", "Whether the module should automatically initialize itself"));
             public static EMProperty autoInitDelay = new EMProperty(null, new GUIContent("Auto Init Delay", "Delay time (seconds) after Start() that the service is automatically initialized"));
-            public static EMProperty androidMaxLoginRequest = 
-                new EMProperty(null, 
-                    new GUIContent("[Android] Max Login Requests", 
+            public static EMProperty androidMaxLoginRequest =
+                new EMProperty(null,
+                    new GUIContent("[Android] Max Login Requests",
                         "[Auto-init and ManagedInit only] The total number of times the login popup can be displayed if the user has not logged in. " +
                         "When this value is reached, the init process will stop thus not showing the login popup anymore (avoid annoying the user). " +
                         "Set to 0 to ignore this limit."));
-            
+
             public static EMProperty leaderboards = new EMProperty(null, new GUIContent("Leaderboards"));
             public static EMProperty achievements = new EMProperty(null, new GUIContent("Achievements"));
 
-            // Saved Games is a PRO feature
-            #if EASY_MOBILE_PRO
-            public static EMProperty enableSavedGames = new EMProperty(null, new GUIContent("Enable Saved Games", "Enable the Saved Games service"));
+            // Saved Games and Multiplayer are PRO features
+#if EASY_MOBILE_PRO
+            public static EMProperty enableSavedGames = new EMProperty(null, new GUIContent("Enable Saved Games", "Enable the Saved Games feature"));
             public static EMProperty autoConflictResolutionStrategy = new EMProperty(null, new GUIContent("Conflict Resolution Strategy", "The default strategy used for automatic resolution of saved game conflicts"));
             public static EMProperty gpgsDataSource = new EMProperty(null, new GUIContent("[Android] Data Source", "The source from where saved game data should be fetched when using Google Play Games on Android"));
-            #endif
+            public static EMProperty enableMultiplayer = new EMProperty(null, new GUIContent("Enable Multiplayer", "Enable the Multiplayer feature"));
+#endif
         }
 
         // Notification module properties
         private static class NotificationProperties
         {
             public static SerializedProperty mainProperty;
-            public static EMProperty autoInit = new EMProperty(null, new GUIContent("Auto Init", "Should the service automatically initialize on start"));
+            public static EMProperty autoInit = new EMProperty(null, new GUIContent("Auto Init", "Whether the module should automatically initialize itself"));
             public static EMProperty autoInitDelay = new EMProperty(null, new GUIContent("Auto Init Delay", "Delay time (seconds) after Start() that the service is automatically initialized"));
             public static EMProperty iosAuthOptions = new EMProperty(null, new GUIContent("[iOS] Authorization Options", "The types of notification interaction your app requests on iOS"));
             public static EMProperty pushNotificationService = new EMProperty(null, new GUIContent("Push Notification Service", "The service used for push (remote) notifications"));
@@ -245,6 +261,22 @@ namespace EasyMobile.Editor
             public static EMProperty ignoreConstraintsInDevelopment = new EMProperty(null, new GUIContent("Ignore Constraints In Development", "Ignore all display constraints so the rating popup can be shown every time in development builds, unless it was disabled before"));
         }
 
+#if EASY_MOBILE_PRO
+        // Native APIs module properties
+        private static class NativeApisProperties
+        {
+            public static SerializedProperty mainProperty;
+            public static EMProperty isMediaEnabled = new EMProperty(null, new GUIContent("Enable Camera & Gallery", "Enable native camera & gallery apis."));
+            public static EMProperty isContactsEnabled = new EMProperty(null, new GUIContent("Enable Contacts", "Enable native contacts apis."));
+            public static EMProperty iOSPhotoUsageDescription = new EMProperty(null, new GUIContent("Photo Usage Description", "[iOS] Will be added into Info.plist if the Media module is enabled."));
+            public static EMProperty iOSAddPhotoUsageDescription = new EMProperty(null, new GUIContent("Add Photo Usage Description", "[IOS] Will be added into Info.plist of the Media module is enabled. Used when adding photo(s) into device."));
+            public static EMProperty iOSCameraUsageDescription = new EMProperty(null, new GUIContent("Camera Usage Description", "[iOS] Will be added into Info.plist if the Media module is enabled."));
+            public static EMProperty iOSMicrophoneUsageDescription = new EMProperty(null, new GUIContent("Microphone Usage Description", "[iOS] Will be added into Info.plist if the Media module is enabled. Used when recording video."));
+            public static EMProperty iOSContactUsageDescription = new EMProperty(null, new GUIContent("Contacts Usage Description", "[iOS] Will be added into Info.plist if the Contact module is enabled."));
+            public static EMProperty iOSExtraUsageDescriptions = new EMProperty(null, new GUIContent("Extra iOS Usage Descriptions", "Define usage descriptions here to add them into Info.plist when building to iOS."));
+        }
+#endif
+
         #endregion
 
         #region Variables
@@ -252,11 +284,20 @@ namespace EasyMobile.Editor
         // List of Android leaderboard and achievement ids constructed from the generated GPGSIds class.
         private SortedDictionary<string, string> gpgsIdDict;
 
-        #if EM_UIAP
+        /// <summary>
+        /// Little trick to draw the setting GUI only in editor window.
+        /// </summary>
+        public static bool callFromEditorWindow = false;
+
+        // Show this message to users if they open the EM_Setting ScriptableObject directly in the inspector.
+        public const string OpenInInspectorWarning = "This ScriptableObject holds all the settings of EasyMobile. " +
+                                                     "Please go to menu Window > EasyMobile or click the button below to edit it.";
+
+#if EM_UIAP
         // Booleans indicating whether AppleTangle and GooglePlayTangle are not dummy classes.
         bool isAppleTangleValid;
         bool isGooglePlayTangleValid;
-        #endif
+#endif
 
         #endregion
 
@@ -269,6 +310,7 @@ namespace EasyMobile.Editor
             isIAPModuleEnable = serializedObject.FindProperty("mIsIAPModuleEnable");
             isGameServiceModuleEnable = serializedObject.FindProperty("mIsGameServiceModuleEnable");
             isNotificationModuleEnable = serializedObject.FindProperty("mIsNotificationModuleEnable");
+            isSharingModuleEnable = serializedObject.FindProperty("mIsSharingModuleEnable");
 
             activeModuleIndex = serializedObject.FindProperty("mActiveModuleIndex");
             isSelectingModule = serializedObject.FindProperty("mIsSelectingModule");
@@ -315,6 +357,18 @@ namespace EasyMobile.Editor
             AdProperties.admobEnableTestMode.property = AdProperties.admobSettings.FindPropertyRelative("mEnableTestMode");
             AdProperties.admobTestDeviceIds.property = AdProperties.admobSettings.FindPropertyRelative("mTestDeviceIds");
             AdProperties.admobTargetingSettings.property = AdProperties.admobSettings.FindPropertyRelative("mTargetingSettings");
+
+            // AppLovin properties.
+            AdProperties.appLovinSettings = AdProperties.mainProperty.FindPropertyRelative("mAppLovin");
+            AdProperties.appLovinSDKKey.property = AdProperties.appLovinSettings.FindPropertyRelative("mSDKKey");
+            AdProperties.appLovinDefaultBannerAdId.property = AdProperties.appLovinSettings.FindPropertyRelative("mDefaultBannerAdId");
+            AdProperties.appLovinDefaultInterstitialAdId.property = AdProperties.appLovinSettings.FindPropertyRelative("mDefaultInterstitialAdId");
+            AdProperties.appLovinDefaultRewardedAdId.property = AdProperties.appLovinSettings.FindPropertyRelative("mDefaultRewardedAdId");
+            AdProperties.appLovinCustomBannerAdIds.property = AdProperties.appLovinSettings.FindPropertyRelative("mCustomBannerAdIds");
+            AdProperties.appLovinCustomInterstitialAdIds.property = AdProperties.appLovinSettings.FindPropertyRelative("mCustomInterstitialAdIds");
+            AdProperties.appLovinCustomRewardedAdIds.property = AdProperties.appLovinSettings.FindPropertyRelative("mCustomRewardedAdIds");
+            AdProperties.appLovinEnableTestMode.property = AdProperties.appLovinSettings.FindPropertyRelative("mEnableTestMode");
+            AdProperties.appLovinEnableAgeRestricted.property = AdProperties.appLovinSettings.FindPropertyRelative("mAgeRestrictMode");
 
             // Chartboost properties.
             AdProperties.chartboostSettings = AdProperties.mainProperty.FindPropertyRelative("mChartboost");
@@ -377,13 +431,18 @@ namespace EasyMobile.Editor
 
             // UnityAds properties.
             AdProperties.unityAdsSettings = AdProperties.mainProperty.FindPropertyRelative("mUnityAds");
+            AdProperties.unityAdsAppId.property = AdProperties.unityAdsSettings.FindPropertyRelative("mAppId");
+            AdProperties.unityAdsDefaultBannerAdId.property = AdProperties.unityAdsSettings.FindPropertyRelative("mDefaultBannerAdId");
             AdProperties.unityAdsDefaultInterstitialAdId.property = AdProperties.unityAdsSettings.FindPropertyRelative("mDefaultInterstitialAdId");
             AdProperties.unityAdsDefaultRewardedAdId.property = AdProperties.unityAdsSettings.FindPropertyRelative("mDefaultRewardedAdId");
+            AdProperties.unityAdsCustomBannerAdId.property = AdProperties.unityAdsSettings.FindPropertyRelative("mCustomBannerAdIds");
             AdProperties.unityAdsCustomInterstitialAdIds.property = AdProperties.unityAdsSettings.FindPropertyRelative("mCustomInterstitialAdIds");
             AdProperties.unityAdsCustomRewardedAdIds.property = AdProperties.unityAdsSettings.FindPropertyRelative("mCustomRewardedAdIds");
+            AdProperties.unityAdsEnableTestMode.property = AdProperties.unityAdsSettings.FindPropertyRelative("mEnableTestMode");
 
             // In App Purchase module properties.
             IAPProperties.mainProperty = serializedObject.FindProperty("mInAppPurchaseSettings");
+            IAPProperties.autoInit.property = IAPProperties.mainProperty.FindPropertyRelative("mAutoInit");
             IAPProperties.targetAndroidStore.property = IAPProperties.mainProperty.FindPropertyRelative("mTargetAndroidStore");
             IAPProperties.enableAmazoneSandboxTesting.property = IAPProperties.mainProperty.FindPropertyRelative("mEnableAmazonSandboxTesting");
             IAPProperties.simulateAppleAskToBuy.property = IAPProperties.mainProperty.FindPropertyRelative("mSimulateAppleAskToBuy");
@@ -403,11 +462,12 @@ namespace EasyMobile.Editor
             GameServiceProperties.leaderboards.property = GameServiceProperties.mainProperty.FindPropertyRelative("mLeaderboards");
             GameServiceProperties.achievements.property = GameServiceProperties.mainProperty.FindPropertyRelative("mAchievements");
 
-            #if EASY_MOBILE_PRO
+#if EASY_MOBILE_PRO
             GameServiceProperties.enableSavedGames.property = GameServiceProperties.mainProperty.FindPropertyRelative("mEnableSavedGames");
             GameServiceProperties.autoConflictResolutionStrategy.property = GameServiceProperties.mainProperty.FindPropertyRelative("mAutoConflictResolutionStrategy");
             GameServiceProperties.gpgsDataSource.property = GameServiceProperties.mainProperty.FindPropertyRelative("mGpgsDataSource");
-            #endif
+            GameServiceProperties.enableMultiplayer.property = GameServiceProperties.mainProperty.FindPropertyRelative("mEnableMultiplayer");
+#endif
 
             // Notification module properties.
             NotificationProperties.mainProperty = serializedObject.FindProperty("mNotificationSettings");
@@ -444,14 +504,27 @@ namespace EasyMobile.Editor
             RatingRequestProperties.coolingOffPeriod.property = RatingRequestProperties.mainProperty.FindPropertyRelative("mCoolingOffPeriod");
             RatingRequestProperties.ignoreConstraintsInDevelopment.property = RatingRequestProperties.mainProperty.FindPropertyRelative("mIgnoreContraintsInDevelopment");
 
+#if EASY_MOBILE_PRO
+            // Native Apis module properties.
+            NativeApisProperties.mainProperty = serializedObject.FindProperty("mNativeApisSettings");
+            NativeApisProperties.iOSCameraUsageDescription.property = NativeApisProperties.mainProperty.FindPropertyRelative("mIOSCameraUsageDescription");
+            NativeApisProperties.iOSPhotoUsageDescription.property = NativeApisProperties.mainProperty.FindPropertyRelative("mIOSPhotoUsageDescription");
+            NativeApisProperties.iOSAddPhotoUsageDescription.property = NativeApisProperties.mainProperty.FindPropertyRelative("mIOSAddPhotoUsageDescription");
+            NativeApisProperties.iOSMicrophoneUsageDescription.property = NativeApisProperties.mainProperty.FindPropertyRelative("mIOSMicrophoneUsageDescription");
+            NativeApisProperties.iOSContactUsageDescription.property = NativeApisProperties.mainProperty.FindPropertyRelative("mIOSContactUsageDescription");
+            NativeApisProperties.isMediaEnabled.property = NativeApisProperties.mainProperty.FindPropertyRelative("mIsMediaEnabled");
+            NativeApisProperties.isContactsEnabled.property = NativeApisProperties.mainProperty.FindPropertyRelative("mIsContactsEnabled");
+            NativeApisProperties.iOSExtraUsageDescriptions.property = NativeApisProperties.mainProperty.FindPropertyRelative("miOSExtraUsageDescriptions");
+#endif
+
             // Get the sorted list of GPGS leaderboard and achievement ids.
             gpgsIdDict = new SortedDictionary<string, string>(EM_EditorUtil.GetGPGSIds());
 
-            #if EM_UIAP
+#if EM_UIAP
             // Determine if AppleTangle and GooglePlayTangle classes are valid ones (generated by UnityIAP's receipt validation obfuscator).
             isAppleTangleValid = EM_EditorUtil.IsValidAppleTangleClass();
             isGooglePlayTangleValid = EM_EditorUtil.IsValidGooglePlayTangleClass();
-            #endif
+#endif
         }
 
         private enum UIMode
@@ -464,6 +537,15 @@ namespace EasyMobile.Editor
 
         public override void OnInspectorGUI()
         {
+            if (!callFromEditorWindow)
+            {
+                EditorGUILayout.Space();
+                EditorGUILayout.HelpBox(OpenInInspectorWarning, MessageType.Info);
+                if (GUILayout.Button("Edit"))
+                    EM_SettingsWindow.ShowWindow();
+                return;
+            }
+
             // Update the serializedProperty - always do this in the beginning of OnInspectorGUI.
             serializedObject.Update();
 
@@ -474,34 +556,45 @@ namespace EasyMobile.Editor
             if (!EditorApplication.isCompiling)
                 currentUIMode = isSelectingModule.boolValue ? UIMode.HomePage : UIMode.ModulePage;
 
-            /// Body.
-            EditorGUILayout.Space();
-            if (currentUIMode == UIMode.HomePage)
+            if (activeSection == Section.Settings)
             {
-                scrollPos = GUILayout.BeginScrollView(scrollPos);
-                DrawSelectModulePage();
-                GUILayout.EndScrollView();
+                EditorGUILayout.Space();
+                if (currentUIMode == UIMode.HomePage)
+                {
+                    DrawSelectModulePage();
+                }
+                else
+                {
+                    EditorGUILayout.BeginVertical();
+                    if (GUILayout.Button(new GUIContent("Back", EM_GUIStyleManager.BackIcon), EM_GUIStyleManager.GetCustomStyle("Module Back Button Text")))
+                    {
+                        isSelectingModule.boolValue = true;
+                    }
+                    EditorGUILayout.EndVertical();
+                    GetModuleDrawAction((Module)activeModuleIndex.intValue)();
+                    EditorGUILayout.Space();
+                }
+            }
+            else if (activeSection == Section.Build)
+            {
+                DrawBuildSectionGUI();
+            }
+            else if (activeSection == Section.Tools)
+            {
+                DrawToolsSectionGUI();
             }
             else
             {
-                EditorGUILayout.BeginVertical(EM_GUIStyleManager.FullWidthBottomSeparatorBox);
-                if (GUILayout.Button(new GUIContent("Back To Home", EM_GUIStyleManager.HomeIcon), EM_GUIStyleManager.GetCustomStyle("Module Back Button Text")))
-                {
-                    isSelectingModule.boolValue = true;
-                }
-                EditorGUILayout.EndVertical();
-                scrollPos = GUILayout.BeginScrollView(scrollPos);
-                GetModuleDrawAction((Module)activeModuleIndex.intValue)();
-                GUILayout.EndScrollView();
+                EditorGUILayout.HelpBox("Unable to display a valid GUI section.", MessageType.Error);
             }
 
             EditorGUI.EndDisabledGroup();
-                
+
             // Apply changes to the serializedProperty - always do this in the end of OnInspectorGUI.
             serializedObject.ApplyModifiedProperties();
         }
 
-        #if !DRAW_DEFAULT_INSPECTOR_HEADER
+#if !DRAW_DEFAULT_INSPECTOR_HEADER
         /// <summary>
         /// Draws our custom header.
         /// </summary>
@@ -515,11 +608,11 @@ namespace EasyMobile.Editor
             EditorGUILayout.BeginVertical();
 
             // EM title.
-            #if EASY_MOBILE_PRO
+#if EASY_MOBILE_PRO
             string title = "EASY MOBILE Pro";
-            #else
+#else
             string title = "EASY MOBILE Basic";
-            #endif
+#endif
             EditorGUILayout.LabelField(title, EM_GUIStyleManager.InspectorHeaderTitle);
 
             // EM version.
@@ -527,8 +620,9 @@ namespace EasyMobile.Editor
 
             EditorGUILayout.EndVertical();
             EditorGUILayout.EndHorizontal();
+            DrawSectionSelectionGUI();
         }
-        #endif
+#endif
 
         #endregion
     }

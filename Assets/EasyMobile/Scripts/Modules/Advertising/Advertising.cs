@@ -14,6 +14,7 @@ namespace EasyMobile
         // Supported ad clients.
         private static AdColonyClientImpl sAdColonyClient;
         private static AdMobClientImpl sAdMobClient;
+        private static AppLovinClientImpl sAppLovinClient;
         private static ChartboostClientImpl sChartboostClient;
         private static AudienceNetworkClientImpl sAudienceNetworkClient;
         private static HeyzapClientImpl sHeyzapClient;
@@ -104,6 +105,21 @@ namespace EasyMobile
                 return sAdMobClient;
             }
         }
+
+        /// <summary>
+        /// Gets the AppLovin client.
+        /// </summary>
+        /// <value>The AppLovin client.</value>
+        public static AppLovinClientImpl AppLovinClient
+        {
+            get
+            {
+                if (sAppLovinClient == null)
+                    sAppLovinClient = SetupAdClient(AdNetwork.AppLovin) as AppLovinClientImpl;
+                return sAppLovinClient;
+            }
+        }
+
 
         /// <summary>
         /// Gets the Chartboost client.
@@ -1162,6 +1178,8 @@ namespace EasyMobile
                     return AdColonyClientImpl.CreateClient();
                 case AdNetwork.AdMob:
                     return AdMobClientImpl.CreateClient();
+                case AdNetwork.AppLovin:
+                    return AppLovinClientImpl.CreateClient();
                 case AdNetwork.Chartboost:
                     return ChartboostClientImpl.CreateClient();
                 case AdNetwork.AudienceNetwork:
@@ -1221,6 +1239,8 @@ namespace EasyMobile
                     return AdColonyClient;
                 case AdNetwork.AdMob:
                     return AdMobClient;
+                case AdNetwork.AppLovin:
+                    return AppLovinClient;
                 case AdNetwork.Chartboost:
                     return ChartboostClient;
                 case AdNetwork.AudienceNetwork:

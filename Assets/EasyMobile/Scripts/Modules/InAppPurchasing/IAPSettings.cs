@@ -7,12 +7,22 @@ namespace EasyMobile
     public class IAPSettings
     {
         /// <summary>
+        /// Whether the In-App Purchasing module should initialize itself automatically.
+        /// </summary>
+        /// <value><c>true</c> if is auto init; otherwise, <c>false</c>.</value>
+        public bool IsAutoInit
+        {
+            get { return mAutoInit; }
+            set { mAutoInit = value; }
+        }
+
+        /// <summary>
         /// Gets the target Android store. This value can be set
         /// in the settings UI of the In-App Purchasing module.
         /// </summary>
         /// <value>The target android store.</value>
         public IAPAndroidStore TargetAndroidStore
-        { 
+        {
             get { return mTargetAndroidStore; }
         }
 
@@ -61,7 +71,7 @@ namespace EasyMobile
         /// </summary>
         /// <value><c>true</c> if validate Apple receipt; otherwise, <c>false</c>.</value>
         public bool ValidateAppleReceipt
-        { 
+        {
             get { return mValidateAppleReceipt; }
             set { mValidateAppleReceipt = value; }
         }
@@ -71,7 +81,7 @@ namespace EasyMobile
         /// </summary>
         /// <value><c>true</c> if validate Google Play receipt; otherwise, <c>false</c>.</value>
         public bool ValidateGooglePlayReceipt
-        { 
+        {
             get { return mValidateGooglePlayReceipt; }
             set { mValidateGooglePlayReceipt = value; }
         }
@@ -81,11 +91,13 @@ namespace EasyMobile
         /// </summary>
         /// <value>The products.</value>
         public IAPProduct[] Products
-        { 
+        {
             get { return mProducts; }
             set { mProducts = value; }
         }
 
+        [SerializeField]
+        private bool mAutoInit = true;
         [SerializeField]
         private IAPAndroidStore mTargetAndroidStore = IAPAndroidStore.GooglePlay;
         [SerializeField]

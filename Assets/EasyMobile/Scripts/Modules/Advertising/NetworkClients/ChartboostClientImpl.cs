@@ -420,12 +420,14 @@ namespace EasyMobile
             switch (consent)
             {
                 case ConsentStatus.Granted:
-                    Chartboost.restrictDataCollection(false);
+                    Chartboost.setPIDataUseConsent(CBPIDataUseConsent.YesBehavioral);
                     break;
                 case ConsentStatus.Revoked:
-                    Chartboost.restrictDataCollection(true);
+                    Chartboost.setPIDataUseConsent(CBPIDataUseConsent.NoBehavioral);
                     break;
                 case ConsentStatus.Unknown:
+                    Chartboost.setPIDataUseConsent(CBPIDataUseConsent.Unknown);
+                    break;
                 default:
                     break;
             }

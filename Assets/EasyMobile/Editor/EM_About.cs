@@ -6,8 +6,6 @@ namespace EasyMobile.Editor
 {
     public class EM_About : EditorWindow
     {
-        const string MAIN_IMAGE_PATH = EM_Constants.SkinTextureFolder + "/about-em.png";
-
         const int WINDOW_WIDTH = 512;
         const int WINDOW_HEIGHT = 240;
         const int IMAGE_WIDTH = 512;
@@ -25,7 +23,7 @@ namespace EasyMobile.Editor
             #endif
 
             // Load the main image
-            mainImage = AssetDatabase.LoadAssetAtPath(MAIN_IMAGE_PATH, typeof(Texture2D)) as Texture2D;
+            mainImage = EM_GUIStyleManager.AboutEMTex;
 
             // Set sizes
             Vector2 fixedSizes = new Vector2(WINDOW_WIDTH, WINDOW_HEIGHT);

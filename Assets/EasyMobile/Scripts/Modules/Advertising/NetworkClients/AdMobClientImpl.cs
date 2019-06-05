@@ -9,7 +9,8 @@ namespace EasyMobile
     using GoogleMobileAds;
     using GoogleMobileAds.Api;
     using EasyMobile.Internal;
-    #endif
+    using System.Text;
+#endif
 
     public class AdMobClientImpl : AdClientImpl
     {
@@ -29,6 +30,7 @@ namespace EasyMobile
         private InterstitialAd mDefaultInterstitialAd = null;
         private RewardBasedVideoAd mRewardedAd = null;
         private ConsentStatus mCurrentConsent = ConsentStatus.Unknown;
+        private string testDeviceID = null;
 
         /// <summary>
         /// We will store all the banner ads loaded with custom key here.
@@ -291,6 +293,17 @@ namespace EasyMobile
 
             mCustomBannerAds = new Dictionary<AdPlacement, KeyValuePair<BannerAdSize, BannerView>>();
             mCustomInterstitialAds = new Dictionary<AdPlacement, InterstitialAd>();
+
+            if (mAdSettings.EnableTestMode)
+            {                
+#if UNITY_ANDROID
+                testDeviceID = SystemInfo.deviceUniqueIdentifier.ToUpper();
+#elif UNITY_IOS
+                testDeviceID = UnityEngine.iOS.Device.advertisingIdentifier;
+                testDeviceID = CreateMD5(testDeviceID);
+                testDeviceID = testDeviceID.ToLower();
+#endif
+            }
 
             mIsInitialized = true;
 
@@ -587,8 +600,24 @@ namespace EasyMobile
 
         #region Private Methods
 
-        #if EM_ADMOB
-        
+#if EM_ADMOB
+
+        private static string CreateMD5(string input)
+        {
+            using (System.Security.Cryptography.MD5 md5 = System.Security.Cryptography.MD5.Create())
+            {
+                byte[] inputBytes = System.Text.Encoding.ASCII.GetBytes(input);
+                byte[] hashBytes = md5.ComputeHash(inputBytes);
+
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < hashBytes.Length; i++)
+                {
+                    sb.Append(hashBytes[i].ToString("X2"));
+                }
+                return sb.ToString();
+            }
+        }
+
         private AdSize ToAdMobAdSize(BannerAdSize adSize)
         {
             return adSize.IsSmartBanner ? AdSize.SmartBanner : new AdSize(adSize.Width, adSize.Height);
@@ -643,8 +672,8 @@ namespace EasyMobile
                 adBuilder.AddTestDevice(AdRequest.TestDeviceSimulator);
 
                 // Add user-specified test devices
-                for (int i = 0; i < mAdSettings.TestDeviceIds.Length; i++)
-                    adBuilder.AddTestDevice(Util.AutoTrimId(mAdSettings.TestDeviceIds[i]));
+                if (!String.IsNullOrEmpty(testDeviceID))
+                    adBuilder.AddTestDevice(Util.AutoTrimId(testDeviceID));
             }
 
             // Configure the ad request to serve non-personalized ads.

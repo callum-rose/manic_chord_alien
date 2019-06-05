@@ -6,34 +6,19 @@ using EasyMobile.Internal;
 
 namespace EasyMobile.iOS.Telephony
 {
+    /// <summary>
+    /// Use the CTCarrier class to obtain information about the user’s home cellular service provider, 
+    /// such as its unique identifier and whether or not it allows VoIP (Voice over Internet Protocol) calls on its network.
+    /// </summary>
     internal class CTCarrier
     {
-        #region Native Methods
-
-        [DllImport("__Internal")]
-        private static extern bool CTCarrier_AllowsVOIP();
-
-        [DllImport("__Internal")]
-        private static extern int CTCarrier_CarrierName([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int CTCarrier_IsoCountryCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int CTCarrier_MobileCountryCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        [DllImport("__Internal")]
-        private static extern int CTCarrier_MobileNetworkCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
-
-        #endregion // Native Methods
-
         /// <summary>
         /// Indicates if the carrier allows VoIP calls to be made on its network.
         /// </summary>
         /// <returns><c>true</c>, if allows VoIP, <c>false</c> otherwise.</returns>
         public static bool GetAllowsVOIP()
         {
-            return CTCarrier_AllowsVOIP();
+            return C.CTCarrier_allowsVOIP();
         }
 
         /// <summary>
@@ -43,7 +28,7 @@ namespace EasyMobile.iOS.Telephony
         public static string GetCarrierName()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                CTCarrier_CarrierName(strBuffer, strLen));
+                C.CTCarrier_carrierName(strBuffer, strLen));
         }
 
         /// <summary>
@@ -53,7 +38,7 @@ namespace EasyMobile.iOS.Telephony
         public static string GetIsoCountryCode()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                CTCarrier_IsoCountryCode(strBuffer, strLen));
+                C.CTCarrier_isoCountryCode(strBuffer, strLen));
         }
 
         /// <summary>
@@ -63,7 +48,7 @@ namespace EasyMobile.iOS.Telephony
         public static string GetMobileCountryCode()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                CTCarrier_MobileCountryCode(strBuffer, strLen));
+                C.CTCarrier_mobileCountryCode(strBuffer, strLen));
         }
 
         /// <summary>
@@ -73,8 +58,30 @@ namespace EasyMobile.iOS.Telephony
         public static string GetMobileNetworkCode()
         {
             return PInvokeUtil.GetNativeString((strBuffer, strLen) => 
-                CTCarrier_MobileNetworkCode(strBuffer, strLen));
+                C.CTCarrier_mobileNetworkCode(strBuffer, strLen));
         }
+
+        #region C wrapper
+
+        private static class C
+        {
+            [DllImport("__Internal")]
+            internal static extern bool CTCarrier_allowsVOIP();
+
+            [DllImport("__Internal")]
+            internal static extern int CTCarrier_carrierName([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int CTCarrier_isoCountryCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int CTCarrier_mobileCountryCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+
+            [DllImport("__Internal")]
+            internal static extern int CTCarrier_mobileNetworkCode([In,Out] /* from(char *) */ byte[] strBuffer, int strLen);
+        }
+
+        #endregion
     }
 }
 #endif

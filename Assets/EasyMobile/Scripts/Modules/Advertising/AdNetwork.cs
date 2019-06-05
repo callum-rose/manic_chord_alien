@@ -9,6 +9,7 @@ namespace EasyMobile
         None,
         AdColony,
         AdMob,
+        AppLovin,
         AudienceNetwork,
         Chartboost,
         Heyzap,
@@ -22,10 +23,12 @@ namespace EasyMobile
     {
         None = AdNetwork.None,
         AdMob = AdNetwork.AdMob,
+        AppLovin = AdNetwork.AppLovin,
         AudienceNetwork = AdNetwork.AudienceNetwork,
         Heyzap = AdNetwork.Heyzap,
         IronSource = AdNetwork.IronSource,
         MoPub = AdNetwork.MoPub,
+        UnityAds = AdNetwork.UnityAds
     }
 
     public enum InterstitialAdNetwork
@@ -33,6 +36,7 @@ namespace EasyMobile
         None = AdNetwork.None,
         AdColony = AdNetwork.AdColony,
         AdMob = AdNetwork.AdMob,
+        AppLovin = AdNetwork.AppLovin,
         AudienceNetwork = AdNetwork.AudienceNetwork,
         Chartboost = AdNetwork.Chartboost,
         Heyzap = AdNetwork.Heyzap,
@@ -47,6 +51,7 @@ namespace EasyMobile
         None = AdNetwork.None,
         AdColony = AdNetwork.AdColony,
         AdMob = AdNetwork.AdMob,
+        AppLovin = AdNetwork.AppLovin,
         AudienceNetwork = AdNetwork.AudienceNetwork,
         Chartboost = AdNetwork.Chartboost,
         Heyzap = AdNetwork.Heyzap,

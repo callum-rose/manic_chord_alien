@@ -32,7 +32,7 @@ namespace EasyMobile.Internal
         {
             if (value == null)
             {
-                throw new ArgumentNullException();
+                throw new ArgumentNullException(typeof(T).ToString());
             }
 
             return value;

@@ -7,16 +7,6 @@ namespace EasyMobile.iOS.UIKit
 {
     internal class UIApplication
     {
-        #region Native Methods
-
-        [DllImport("__Internal")]
-        private static extern int _InteropUIApplication_GetApplicationIconBadgeNumber();
-
-        [DllImport("__Internal")]
-        private static extern void _InteropUIApplication_SetApplicationIconBadgeNumber(int value);
-
-        #endregion // Native Methods
-
         public static UIApplication SharedApplication
         {
             get
@@ -36,13 +26,26 @@ namespace EasyMobile.iOS.UIKit
 
         public int GetApplicationIconBadgeNumber()
         {
-            return _InteropUIApplication_GetApplicationIconBadgeNumber();
+            return C.UIApplication_applicationIconBadgeNumber();
         }
 
         public void SetApplicationIconBadgeNumber(int value)
         {
-            _InteropUIApplication_SetApplicationIconBadgeNumber(value);
+            C.UIApplication_setApplicationIconBadgeNumber(value);
         }
+
+        #region C wrapper
+
+        private static class C
+        {
+            [DllImport("__Internal")]
+            internal static extern int UIApplication_applicationIconBadgeNumber();
+
+            [DllImport("__Internal")]
+            internal static extern void UIApplication_setApplicationIconBadgeNumber(int value);
+        }
+
+        #endregion
     }
 }
 #endif

@@ -18,6 +18,16 @@ namespace EasyMobile.Editor
         }
 
         /// <summary>
+        /// Replaces os specific separator in file path to /.
+        /// </summary>
+        /// <returns>The separator to slashes.</returns>
+        /// <param name="path">Path.</param>
+        public static string PlatformSeparatorToSlashes(string path)
+        {
+            return path.Replace(Path.DirectorySeparatorChar.ToString(), "/");
+        }
+
+        /// <summary>
         /// Checks if folder exists.
         /// </summary>
         /// <returns><c>true</c>, if exists, <c>false</c> otherwise.</returns>
@@ -138,6 +148,44 @@ namespace EasyMobile.Editor
             {
                 File.Delete(path);
             }
+        }
+
+        /// <summary>
+        /// Deletes the folder at path if it exists.
+        /// </summary>
+        /// <param name="path">Path.</param>
+        /// <param name="recursive">If set to <c>true</c> recursive.</param>
+        public static void DeleteFolder(string path, bool recursive)
+        {
+            path = SlashesToPlatformSeparator(path);
+
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive);
+            }
+        }
+
+        /// <summary>
+        /// Converts the relative path to absolute path (by combining with Application.dataPath)
+        /// and replace the slash separator with platform-specific separator.
+        /// </summary>
+        /// <returns>The relative path.</returns>
+        /// <param name="path">Path.</param>
+        public static string ToAbsolutePath(string path)
+        {
+            return FileIO.SlashesToPlatformSeparator(Path.Combine(UnityEngine.Application.dataPath, path));
+        }
+
+        /// <summary>
+        /// Gets the paths of all files matching the search pattern.
+        /// </summary>
+        /// <param name="path"></param>
+        /// <param name="searchPattern"></param>
+        /// <returns></returns>
+        public static string[] GetFiles(string path, string searchPattern)
+        {
+            path = SlashesToPlatformSeparator(path);
+            return Directory.GetFiles(path, searchPattern);
         }
     }
 }

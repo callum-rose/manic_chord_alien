@@ -75,6 +75,10 @@ namespace EasyMobile.Editor
             if (!isNotificationModuleEnable.boolValue)
                 return;
 
+            DrawAndroidPermissionsRequiredSection(Module.Notifications);
+            EditorGUILayout.Space();
+            DrawIOSInfoPlistItemsRequiredSection(Module.Notifications);
+
             // Remote notification setup 
             EditorGUILayout.Space();
             DrawUppercaseSection("REMOTE_NOTIFICATION_SETUP_FOLDOUT_KEY", "REMOTE NOTIFICATIONS", () =>

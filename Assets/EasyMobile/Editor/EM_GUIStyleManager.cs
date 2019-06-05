@@ -20,6 +20,25 @@ namespace EasyMobile.Editor
 
         #region Textures
 
+        private static Texture2D _aboutEMTex;
+
+        public static Texture2D AboutEMTex
+        {
+            get
+            {
+                if (_aboutEMTex == null)
+                {
+#if EASY_MOBILE_PRO
+                    string imageName = "em-about-pro.psd";
+#else
+                    string imageName = "em-about-basic.psd";
+#endif
+                    _aboutEMTex = AssetDatabase.LoadAssetAtPath(EM_Constants.SkinTextureFolder + "/" + imageName, typeof(Texture2D)) as Texture2D;
+                }
+                return _aboutEMTex;
+            }
+        }
+
         private static Texture2D _homeIcon;
 
         public static Texture2D HomeIcon
@@ -163,11 +182,11 @@ namespace EasyMobile.Editor
             {
                 if (_easymobileIcon == null)
                 {
-                    #if EASY_MOBILE_PRO
+#if EASY_MOBILE_PRO
                     string iconName = "easymobile-icon-pro.png";
-                    #else
+#else
                     string iconName = "easymobile-icon-basic.png";
-                    #endif
+#endif
                     _easymobileIcon = AssetDatabase.LoadAssetAtPath(EM_Constants.SkinTextureFolder + "/" + iconName, typeof(Texture2D)) as Texture2D;
                 }
 
@@ -325,6 +344,21 @@ namespace EasyMobile.Editor
             }
         }
 
+        private static Texture2D _sharingIcon;
+
+        public static Texture2D SharingIcon
+        {
+            get
+            {
+                if (_sharingIcon == null)
+                {
+                    string iconName = "Module Icons/sharing-icon.psd";
+                    _sharingIcon = AssetDatabase.LoadAssetAtPath(EM_Constants.SkinTextureFolder + "/" + iconName, typeof(Texture2D)) as Texture2D;
+                }
+                return _sharingIcon;
+            }
+        }
+
         private static Texture2D _utilityIcon;
 
         public static Texture2D UtilityIcon
@@ -337,6 +371,201 @@ namespace EasyMobile.Editor
                     _utilityIcon = AssetDatabase.LoadAssetAtPath(EM_Constants.SkinTextureFolder + "/" + iconName, typeof(Texture2D)) as Texture2D;
                 }
                 return _utilityIcon;
+            }
+        }
+
+        private static Texture2D _nativeApisIcon;
+
+        public static Texture2D NativeApisIcon
+        {
+            get
+            {
+                if (_nativeApisIcon == null)
+                {
+                    string iconName = "Module Icons/native-apis-icon.psd";
+                    _nativeApisIcon = AssetDatabase.LoadAssetAtPath(EM_Constants.SkinTextureFolder + "/" + iconName, typeof(Texture2D)) as Texture2D;
+                }
+                return _nativeApisIcon;
+            }
+        }
+
+        private static Texture2D _permissionsIcon;
+
+        public static Texture2D PermissionIcon
+        {
+            get
+            {
+                if (_permissionsIcon == null)
+                {
+                    string iconName = "Module Icons/permissions-icon.png";
+                    _permissionsIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _permissionsIcon;
+            }
+        }
+
+        private static Texture2D _easymobileSmallIcon;
+
+        public static Texture2D EasyMobileSmallIcon
+        {
+            get
+            {
+                if (_easymobileSmallIcon == null)
+                {
+                    string iconName = "em_icon_small.psd";
+                    _easymobileSmallIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _easymobileSmallIcon;
+            }
+        }
+
+        private static Texture2D _toolReimpotGPSRIcon;
+
+        public static Texture2D ToolReimportGPSRIcon
+        {
+            get
+            {
+                if (_toolReimpotGPSRIcon == null)
+                {
+                    string iconName = "Tool Icons/google-play.psd";
+                    _toolReimpotGPSRIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolReimpotGPSRIcon;
+            }
+        }
+
+        private static Texture2D _toolImportPlaymakerActionsIcon;
+
+        public static Texture2D ToolImportPlaymakerActionsIcon
+        {
+            get
+            {
+                if (_toolImportPlaymakerActionsIcon == null)
+                {
+                    string iconName = "Tool Icons/playmaker.psd";
+                    _toolImportPlaymakerActionsIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolImportPlaymakerActionsIcon;
+            }
+        }
+
+        private static Texture2D _toolExportEMSettingsIcon;
+
+        public static Texture2D ToolExportEMSettingsIcon
+        {
+            get
+            {
+                if (_toolExportEMSettingsIcon == null)
+                {
+                    string iconName = "Tool Icons/export.psd";
+                    _toolExportEMSettingsIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolExportEMSettingsIcon;
+            }
+        }
+
+        private static Texture2D _toolUserGuideIcon;
+
+        public static Texture2D ToolUserGuideIcon
+        {
+            get
+            {
+                if (_toolUserGuideIcon == null)
+                {
+                    string iconName = "Tool Icons/manual.psd";
+                    _toolUserGuideIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolUserGuideIcon;
+            }
+        }
+
+        private static Texture2D _toolScriptingRefIcon;
+
+        public static Texture2D ToolScriptingRefIcon
+        {
+            get
+            {
+                if (_toolScriptingRefIcon == null)
+                {
+                    string iconName = "Tool Icons/api.psd";
+                    _toolScriptingRefIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolScriptingRefIcon;
+            }
+        }
+
+        private static Texture2D _toolVideoTutorialsIcon;
+
+        public static Texture2D ToolVideoTutorialsIcon
+        {
+            get
+            {
+                if (_toolVideoTutorialsIcon == null)
+                {
+                    string iconName = "Tool Icons/video-tutorials.psd";
+                    _toolVideoTutorialsIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolVideoTutorialsIcon;
+            }
+        }
+
+        private static Texture2D _toolSupportIcon;
+
+        public static Texture2D ToolSupportIcon
+        {
+            get
+            {
+                if (_toolSupportIcon == null)
+                {
+                    string iconName = "Tool Icons/support.psd";
+                    _toolSupportIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolSupportIcon;
+            }
+        }
+
+        private static Texture2D _toolRateIcon;
+
+        public static Texture2D ToolRateIcon
+        {
+            get
+            {
+                if (_toolRateIcon == null)
+                {
+                    string iconName = "Tool Icons/fivestars.psd";
+                    _toolRateIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolRateIcon;
+            }
+        }
+
+        private static Texture2D _toolGenerateManifestIcon;
+
+        public static Texture2D ToolGenerateManifestIcon
+        {
+            get
+            {
+                if (_toolGenerateManifestIcon == null)
+                {
+                    string iconName = "Tool Icons/xml.psd";
+                    _toolGenerateManifestIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolGenerateManifestIcon;
+            }
+        }
+
+        private static Texture2D _toolAboutIcon;
+
+        public static Texture2D ToolAboutIcon
+        {
+            get
+            {
+                if (_toolAboutIcon == null)
+                {
+                    string iconName = "Tool Icons/about.psd";
+                    _toolAboutIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(EM_Constants.SkinTextureFolder + "/" + iconName);
+                }
+                return _toolAboutIcon;
             }
         }
 
@@ -630,7 +859,7 @@ namespace EasyMobile.Editor
                 {
                     _uppercaseSectionHeaderCollapse = new GUIStyle(GetCustomStyle("Uppercase Section Header"))
                     {
-                        normal = new GUIStyleState()      
+                        normal = new GUIStyleState()
                     };
                 }
                 return _uppercaseSectionHeaderCollapse;
@@ -641,7 +870,7 @@ namespace EasyMobile.Editor
 
         #region Methods
 
-        private static Dictionary<string,GUIStyle> _customStyles = new Dictionary<string,GUIStyle>();
+        private static Dictionary<string, GUIStyle> _customStyles = new Dictionary<string, GUIStyle>();
 
         public static GUIStyle GetCustomStyle(string styleName)
         {

@@ -6,28 +6,38 @@ using System.Collections.Generic;
 
 namespace EasyMobile
 {
-    #if EM_HEYZAP
+#if EM_HEYZAP
     using Heyzap;
-    #endif
+#endif
 
     public class HeyzapClientImpl : AdClientImpl
     {
         private const string NO_SDK_MESSAGE = "SDK missing. Please import the Heyzap plugin.";
 
-        #if EM_HEYZAP
+#if EM_HEYZAP
         private const string HEY_ZAP_DEFAULT_TAG = "default";
 
         private HeyzapSettings mGlobalAdSettings = null;
-        #endif
+#endif
 
         #region Heyzap Events
 
-        #if EM_HEYZAP
+#if EM_HEYZAP
+        /// <summary>
+        /// Event for banner ad activities.
+        /// </summary>
         public event HZBannerAd.AdDisplayListener BannerAdCallbackListener;
+
+        /// <summary>
+        /// Event for interstitial ad activities.
+        /// </summary>
         public event HZInterstitialAd.AdDisplayListener InterstitialAdCallbackListener;
+
+        /// <summary>
+        /// Event for rewarded ad activities.
+        /// </summary>
         public event HZIncentivizedAd.AdDisplayListener RewardedAdCallbackListener;
-        public event HeyzapAds.NetworkCallbackListener NetworkCallbackListener;
-        #endif
+#endif
 
         #endregion  // Heyzap Events
 
@@ -68,11 +78,11 @@ namespace EasyMobile
         {
             get
             {
-                #if EM_HEYZAP
+#if EM_HEYZAP
                 return true;
-                #else
+#else
                 return false;
-                #endif
+#endif
             }
         }
 
@@ -86,26 +96,26 @@ namespace EasyMobile
         }
 
         protected override Dictionary<AdPlacement, AdId> CustomInterstitialAdsDict
-        { 
+        {
             get
             {
-                #if EM_HEYZAP 
+#if EM_HEYZAP
                 return mGlobalAdSettings == null ? null : mGlobalAdSettings.CustomInterstitialPlacements.ToDictionary(key => key, _ => new AdId("", ""));
-                #else
+#else
                 return null;
-                #endif 
-            } 
+#endif
+            }
         }
 
         protected override Dictionary<AdPlacement, AdId> CustomRewardedAdsDict
-        { 
+        {
             get
             {
-                #if EM_HEYZAP
+#if EM_HEYZAP
                 return mGlobalAdSettings == null ? null : mGlobalAdSettings.CustomRewardedPlacements.ToDictionary(key => key, _ => new AdId("", ""));
-                #else
+#else
                 return null;
-                #endif
+#endif
             }
         }
 
@@ -113,7 +123,7 @@ namespace EasyMobile
 
         protected override void InternalInit()
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             // Store a reference to the global settings.
             mGlobalAdSettings = EM_Settings.Advertising.Heyzap;
 
@@ -129,13 +139,12 @@ namespace EasyMobile
             HZBannerAd.SetDisplayListener(BannerAdCallback);
             HZInterstitialAd.SetDisplayListener(InterstitialAdCallback);
             HZIncentivizedAd.SetDisplayListener(RewardedAdCallback);
-            HeyzapAds.SetNetworkCallbackListener(NetworkCallbackListener);
 
             mIsInitialized = true;
             Debug.Log("Heyzap client has been initialized.");
-            #else
+#else
             Debug.LogError(NO_SDK_MESSAGE);
-            #endif
+#endif
         }
 
         //------------------------------------------------------------
@@ -144,11 +153,11 @@ namespace EasyMobile
 
         public void ShowTestSuite()
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             HeyzapAds.ShowMediationTestSuite();
-            #else
+#else
             Debug.LogError(NO_SDK_MESSAGE);
-            #endif
+#endif
         }
 
         //------------------------------------------------------------
@@ -157,28 +166,28 @@ namespace EasyMobile
 
         protected override void InternalShowBannerAd(AdPlacement placement, BannerAdPosition position, BannerAdSize __)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             HZBannerShowOptions showOptions = new HZBannerShowOptions
             {
                 Position = ToHeyzapAdPosition(position),
                 Tag = ToHeyzapAdTag(placement)
             };
             HZBannerAd.ShowWithOptions(showOptions);
-            #endif
+#endif
         }
 
         protected override void InternalHideBannerAd(AdPlacement _)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             HZBannerAd.Hide();
-            #endif
+#endif
         }
 
         protected override void InternalDestroyBannerAd(AdPlacement _)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             HZBannerAd.Destroy();
-            #endif
+#endif
         }
 
         //------------------------------------------------------------
@@ -187,29 +196,29 @@ namespace EasyMobile
 
         protected override void InternalLoadInterstitialAd(AdPlacement placement)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             if (placement == AdPlacement.Default)
                 HZInterstitialAd.Fetch();
             else
                 HZInterstitialAd.Fetch(ToHeyzapAdTag(placement));
-            #endif
+#endif
         }
 
         protected override bool InternalIsInterstitialAdReady(AdPlacement placement)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             if (placement == AdPlacement.Default)
                 return HZInterstitialAd.IsAvailable();
             else
                 return HZInterstitialAd.IsAvailable(ToHeyzapAdTag(placement));
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalShowInterstitialAd(AdPlacement placement)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             if (placement == AdPlacement.Default)
             {
                 HZInterstitialAd.Show();
@@ -219,7 +228,7 @@ namespace EasyMobile
                 var options = new HZShowOptions() { Tag = ToHeyzapAdTag(placement) };
                 HZInterstitialAd.ShowWithOptions(options);
             }
-            #endif
+#endif
         }
 
         //------------------------------------------------------------
@@ -228,29 +237,29 @@ namespace EasyMobile
 
         protected override void InternalLoadRewardedAd(AdPlacement placement)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             if (placement == AdPlacement.Default)
                 HZIncentivizedAd.Fetch();
             else
                 HZIncentivizedAd.Fetch(ToHeyzapAdTag(placement));
-            #endif
+#endif
         }
 
         protected override bool InternalIsRewardedAdReady(AdPlacement placement)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             if (placement == AdPlacement.Default)
                 return HZIncentivizedAd.IsAvailable();
             else
                 return HZIncentivizedAd.IsAvailable(ToHeyzapAdTag(placement));
-            #else
+#else
             return false;
-            #endif
+#endif
         }
 
         protected override void InternalShowRewardedAd(AdPlacement placement)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             if (placement == AdPlacement.Default)
             {
                 HZIncentivizedAd.Show();
@@ -260,7 +269,7 @@ namespace EasyMobile
                 var options = new HZIncentivizedShowOptions() { Tag = ToHeyzapAdTag(placement) };
                 HZIncentivizedAd.ShowWithOptions(options);
             }
-            #endif
+#endif
         }
 
         #endregion  // AdClient Overrides
@@ -273,7 +282,7 @@ namespace EasyMobile
 
         protected override void ApplyDataPrivacyConsent(ConsentStatus consent)
         {
-            #if EM_HEYZAP
+#if EM_HEYZAP
             // Only set the GDPR consent if an explicit one is specified.
             switch (consent)
             {
@@ -287,15 +296,15 @@ namespace EasyMobile
                 default:
                     break;
             }
-            #endif
+#endif
         }
 
         #endregion
 
         #region Helpers
 
-        #if EM_HEYZAP
-        
+#if EM_HEYZAP
+
         private string ToHeyzapAdPosition(BannerAdPosition pos)
         {
             switch (pos)
@@ -325,14 +334,14 @@ namespace EasyMobile
                     : AdPlacement.PlacementWithName(heyzapAdTag);
         }
 
-        #endif
+#endif
 
         #endregion
 
         #region Ad Event Handlers
 
-        #if EM_HEYZAP
-        
+#if EM_HEYZAP
+
         private void BannerAdCallback(string adState, string adTag)
         {
             if (adState == "loaded")
@@ -446,7 +455,7 @@ namespace EasyMobile
                 RewardedAdCallbackListener(adState, adTag);
         }
 
-        #endif
+#endif
 
         #endregion  // Ad Event Handlers
     }
