@@ -17,6 +17,15 @@ public class MapGeneratorEditor : Editor {
 
         GUILayout.BeginVertical();
 
+        if (GUILayout.Button("Generate"))
+        {
+            MapData data = mapGenerator.CreateMapData();
+            Utils.FileUtil.SaveAsJsonToResources("map_data", data);
+            Debug.Log("Generated Map");
+        }
+
+        GUILayout.Label("Input", EditorStyles.boldLabel);
+
         scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(100));
 
         coordinatesString = GUILayout.TextArea(coordinatesString, GUILayout.ExpandHeight(true));
@@ -28,14 +37,6 @@ public class MapGeneratorEditor : Editor {
             List<Coordinate> coords;
             if (TryParseCoords(coordinatesString, out coords))
                 mapGenerator.perimeterCoordinates = coords;
-        }
-
-
-        if (GUILayout.Button("Generate"))
-        {
-            MapData data = mapGenerator.CreateMapData();
-            Utils.FileUtil.SaveAsJsonToResources("map_data", data);
-            Debug.Log("Generated Map");
         }
 
         GUILayout.EndVertical();

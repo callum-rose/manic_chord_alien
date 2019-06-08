@@ -19,6 +19,8 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     public static bool m_spoofLocationRoutineRunning;
 
+    public bool Initialised { get; set; }
+
     private void OnEnable()
     {
         SettingsManager.OnSettingChange += SettingsManager_OnSettingChange;
@@ -37,15 +39,9 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
     private void SettingsManager_OnSettingChange()
     {
         Init();
-    }
 
-#if UNITY_EDITOR
-    private void OnValidate()
-    {
-        if (Application.isPlaying)
-            Init();
+        Initialised = true;
     }
-#endif
 
     public void Init()
     {
@@ -139,9 +135,9 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
             Coordinate velCoord = new Coordinate();
 
             if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
-                SettingsManager.SpoofCoordinate += new Coordinate(0, 0.0001f * Time.deltaTime);
+                SettingsManager.SpoofCoordinate += new Coordinate(0, 0.0001f * 2 * Time.deltaTime);
             else if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
-                SettingsManager.SpoofCoordinate -= new Coordinate(0, 0.0001f * Time.deltaTime);
+                SettingsManager.SpoofCoordinate -= new Coordinate(0, 0.0001f * 2 * Time.deltaTime);
 
             if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
                 SettingsManager.SpoofCoordinate += new Coordinate(0.0001f * Time.deltaTime, 0);
@@ -175,6 +171,10 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
     private void RequestPermissions()
     {
 #if UNITY_ANDROID
+
+        if (PermissionsManager.Instance == null)
+            return;
+
         void grantAccessAction() => PermissionsManager.Instance.RequestPermission(PermissionType.LOCATION);
         PermissionsManager.Instance.OnPermissionAccepted += OnPermissionAccepted;
         PermissionsManager.Instance.OnPermissionAccepted += OnPermissionDeclined;

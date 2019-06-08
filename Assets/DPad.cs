@@ -3,59 +3,51 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using DG.Tweening;
 
-public class DPad : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler
+public class DPad : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
-    [SerializeField] GameObject leftArrow, upArrow, rightArrow, downArrow;
+    [SerializeField] RectTransform joyTrans;
 
-    public delegate void DPadEvent(Direction direction);
+    public delegate void DPadEvent(Vector2 delta);
     public event DPadEvent OnPress;
 
+    private const float m_maxMagnitude = 200;
+
     private bool m_pointerDown;
-    private GameObject m_currentPointerGameObj;
 
     public void OnPointerDown(PointerEventData eventData)
     {
         m_pointerDown = true;
-
-        m_currentPointerGameObj = eventData.pointerEnter.gameObject;
-    }
-
-    private void Update()
-    {
-        if (m_currentPointerGameObj == null)
-            return;
-
-        if (m_currentPointerGameObj == leftArrow)
-        {
-            OnPress?.Invoke(Direction.LEFT);
-        }
-        else if (m_currentPointerGameObj == upArrow)
-        {
-            OnPress?.Invoke(Direction.UP);
-        }
-        else if(m_currentPointerGameObj == rightArrow)
-        {
-            OnPress?.Invoke(Direction.RIGHT);
-        }
-        else if (m_currentPointerGameObj == downArrow)
-        {
-            OnPress?.Invoke(Direction.DOWN);
-        }
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         m_pointerDown = false;
-        m_currentPointerGameObj = null;
+        joyTrans.DOAnchorPos(Vector2.zero, 0.25f);
+        joyTrans.rotation = Quaternion.identity;
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    private void Update()
     {
         if (!m_pointerDown)
             return;
 
-        m_currentPointerGameObj = eventData.pointerEnter.gameObject;
+        if (Input.touchCount == 0)
+            return;
+
+        Vector2 posFromCenter = Input.touches[0].position - (Vector2)(transform as RectTransform).position;
+
+        if (posFromCenter.magnitude > m_maxMagnitude)
+            posFromCenter = posFromCenter.normalized * m_maxMagnitude;
+
+        Vector2 delta = posFromCenter / m_maxMagnitude;
+
+        OnPress?.Invoke(delta);
+        
+        // set joy
+        joyTrans.anchoredPosition = posFromCenter;
+        joyTrans.rotation = Quaternion.Euler(new Vector3(delta.y, -delta.x) * 40);
     }
 
     public enum Direction

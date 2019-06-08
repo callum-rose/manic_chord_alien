@@ -26,6 +26,8 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     private MaterialPropertyBlock m_block;
 
+    public bool Initialised { get; set; }
+
     public void Init()
     {
         m_hexTilePool = new Pool<HexTileObj>("Hex Tile", hexTilePrefab);
@@ -57,8 +59,10 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                 tilesForItems.Add(spawnableTiles[i]);
         }
 
-        AlienPositionManager.Instance.SetSpawnableTiles(tilesForAliens);
-        ItemPositionManager.Instance.SetSpawnableTiles(tilesForItems);
+        AlienPositionManager.Instance?.SetSpawnableTiles(tilesForAliens);
+        ItemPositionManager.Instance?.SetSpawnableTiles(tilesForItems);
+
+        Initialised = true;
     }
 
     public Vector2 GetPosOnMapFromCoordinate(Coordinate coordinate)

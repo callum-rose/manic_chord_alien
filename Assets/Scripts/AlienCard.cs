@@ -48,9 +48,9 @@ public class AlienCard : MyButton, IDataObject<Alien> {
         // make model
         AlienObj newAlienObj = AlienObjectManager.Instance.CreateAlienGameObject(DataObject, false);
         newAlienObj.transform.SetParent(transform);
-        newAlienObj.transform.localPosition = Vector3.back * 50;
+        newAlienObj.transform.localPosition = new Vector3(0, 40, -50);
         newAlienObj.transform.localRotation = Quaternion.Euler(0, 90, 0);
-        newAlienObj.transform.localScale = Vector3.one * 50;
+        newAlienObj.transform.localScale = Vector3.one * 60;
     }
 
     public void SetFavouriteItemState(bool doesHave)

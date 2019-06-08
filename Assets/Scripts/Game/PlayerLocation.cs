@@ -85,7 +85,7 @@ public class PlayerLocation : MonoBehaviour
     {
         switch (state)
         {
-            case GameState.MAIN:
+            case GameState.IN_GAME:
                 // jump to pos
                 playerTransform.position = m_prevTargetPosition.XY2XZ();
                 break;

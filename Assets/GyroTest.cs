@@ -16,7 +16,9 @@ public class GyroTest : MonoBehaviour
     void Update()
     {
         cube.rotation = Quaternion.Euler(Vector3.right * 90) * ToUnity(Input.gyro.attitude);
-        print(cube.rotation.eulerAngles.y + ", " + Input.compass.magneticHeading);
+        Input.compass.enabled = true;
+
+        print(cube.rotation.eulerAngles.y + ", " + Input.compass.trueHeading);
     }
 
     Quaternion ToUnity(Quaternion q)

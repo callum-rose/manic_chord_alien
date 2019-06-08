@@ -8,6 +8,7 @@ public class WorldBendManager : Singleton<WorldBendManager>
 {
     [SerializeField] Transform mainCamTransform;
     [SerializeField] Transform playerTransform;
+    [SerializeField] AnimationCurve worldBendForCamYCurve;
 
     private CurvedWorld_Controller m_curvedWorldController;
 
@@ -19,17 +20,20 @@ public class WorldBendManager : Singleton<WorldBendManager>
     private void OnEnable()
     {
         GameStateManager.OnStateChange += OnGameStateChange;
+        GameCameraManager.Instance.OnCameraY += GameCamManager_OnCameraY;
     }
 
     private void OnDisable()
     {
         GameStateManager.OnStateChange -= OnGameStateChange;
+        GameCameraManager.Instance.OnCameraY -= GameCamManager_OnCameraY;
     }
 
     protected override void OnDestroy()
     {
         base.OnDestroy();
         GameStateManager.OnStateChange -= OnGameStateChange;
+        GameCameraManager.Instance.OnCameraY -= GameCamManager_OnCameraY;
     }
 
     private void OnGameStateChange(GameState state, GameState prevState)
@@ -49,11 +53,19 @@ public class WorldBendManager : Singleton<WorldBendManager>
                 m_curvedWorldController.curvatureSize = 0;
                 break;
 
-            case GameState.MAIN:
+            case GameState.IN_GAME:
             default:
-                m_curvedWorldController.curvatureSize = 10;
+                m_curvedWorldController.curvatureSize = worldBendForCamYCurve.Evaluate(0.5f);
                 m_curvedWorldController.pivotPoint = playerTransform;
                 break;
         }
+    }
+
+    private void GameCamManager_OnCameraY(float y)
+    {
+        if (GameStateManager.Instance.CurrentState != GameState.IN_GAME)
+            return;
+
+        m_curvedWorldController.curvatureSize = worldBendForCamYCurve.Evaluate(y);
     }
 }

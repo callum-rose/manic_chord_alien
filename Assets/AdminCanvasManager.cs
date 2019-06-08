@@ -11,29 +11,42 @@ public class AdminCanvasManager : MonoBehaviour
         dPad.OnPress += DPad_OnPress;
     }
 
-    private void DPad_OnPress(DPad.Direction direction)
+    private void OnEnable()
     {
-        const double dist = 0.000001;
+        GameStateManager.OnStateChange += GameStateManager_OnStateChange;
+        DeviceOrientationManager.OnCompassUpdateEvent += DeviceOrientationManager_OnCompassUpdateEvent;
+    }
 
-        Coordinate velCoord;
-        switch(direction)
-        {
-            case DPad.Direction.UP:
-                velCoord = new Coordinate(dist / 2, 0);
-                break;
-            case DPad.Direction.RIGHT:
-                velCoord = new Coordinate(0, dist);
-                break;
-            case DPad.Direction.DOWN:
-                velCoord = new Coordinate(-dist / 2, 0);
-                break;
-            case DPad.Direction.LEFT:
-                velCoord = new Coordinate(0, -dist);
-                break;
-            default:
-                velCoord = new Coordinate();
-                break;
-        }
+    private void OnDisable()
+    {
+        GameStateManager.OnStateChange -= GameStateManager_OnStateChange;
+        DeviceOrientationManager.OnCompassUpdateEvent -= DeviceOrientationManager_OnCompassUpdateEvent;
+    }
+
+    private void OnDestroy()
+    {
+        GameStateManager.OnStateChange -= GameStateManager_OnStateChange;
+        DeviceOrientationManager.OnCompassUpdateEvent -= DeviceOrientationManager_OnCompassUpdateEvent;
+    }
+
+    private void GameStateManager_OnStateChange(GameState state, GameState lastState)
+    {
+        if (state == GameState.PRE_GAME)
+            dPad.gameObject.SetActive(false);
+        else
+            dPad.gameObject.SetActive(true);
+    }
+
+    private void DPad_OnPress(Vector2 delta)
+    {
+        const double factor = 0.000001;
+
+        Coordinate velCoord = new Coordinate(delta.x * factor / 2, delta.y * factor);
         SettingsManager.SpoofCoordinate += velCoord;
+    }
+
+    private void DeviceOrientationManager_OnCompassUpdateEvent(float yAngle)
+    {
+        
     }
 }

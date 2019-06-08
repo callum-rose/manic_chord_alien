@@ -1,28 +1,25 @@
-﻿using UnityEngine;
+﻿#define TEST_COMPASS
+
+using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Utils;
+using CustomExtensions;
 
 public class DeviceOrientationManager : MonoBehaviour
 {
+    [SerializeField] float lowPassFilter = 0.1f;
+    [SerializeField] float rotationChangeThreshold = 3;
+
     public delegate void CompassEvent(float yAngle);
     public static event CompassEvent OnCompassUpdateEvent;
 
-    private const float m_compassUpdateWait = 1;
-
     private bool m_compassBroadcastRoutineRunning;
-    private bool m_compassRoutineRunning;
 
     private bool m_locationServiceActive;
 
-    private Queue<float> m_headingDataPoints = new Queue<float>();
-    private float m_filteredHeading;
-
-    private List<float> m_compassDataWeights;
-    private int MaxDataPoints => m_compassDataWeights.Count;
-
-    private const float m_lowPassFilter = 0.5f;
+    private Queue<Quaternion> m_prevQuats = new Queue<Quaternion>();
 
 #if UNITY_EDITOR
     private bool m_spoofCompassRoutineRunning;
@@ -32,17 +29,6 @@ public class DeviceOrientationManager : MonoBehaviour
         
     }
 #endif
-
-    private void Awake()
-    {
-        m_compassDataWeights = new List<float>
-        {
-            1, 2, 4, 8, 16, 32, 64, 128, 256, 512
-        };
-        m_compassDataWeights = m_compassDataWeights
-            .Select(f => f / m_compassDataWeights.Sum())
-            .ToList();
-    }
 
     private void OnEnable()
     {
@@ -63,7 +49,7 @@ public class DeviceOrientationManager : MonoBehaviour
     {
         m_locationServiceActive = enabled;
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR && !TEST_COMPASS
         if (DeviceLocationManager.m_spoofLocationRoutineRunning)
         {
             StartCoroutine(UpdateSpoofCompassRoutine());
@@ -79,7 +65,6 @@ public class DeviceOrientationManager : MonoBehaviour
         if (!m_locationServiceActive)
             return;
             
-        //StartCoroutine(FilterCompassRoutine());
         StartCoroutine(CompassBroadcastRoutine());
     }
 
@@ -96,21 +81,39 @@ public class DeviceOrientationManager : MonoBehaviour
 
         Input.compass.enabled = true;
 
-        float lastHeading = Input.compass.trueHeading;
+        Quaternion lastQuat = Quaternion.identity;
 
-        while (m_locationServiceActive && Input.compass.enabled && Input.location.isEnabledByUser
+        while (m_locationServiceActive
+#if !TEST_COMPASS
+             && Input.compass.enabled && Input.location.isEnabledByUser
 #if UNITY_EDITOR
-             && !DeviceLocationManager.m_spoofLocationRoutineRunning
+            && !SettingsManager.DoSpoofLocation
 #endif
-        )
+#endif
+            )
         {
-            float filteredHeading = Mathf.Lerp(lastHeading, Input.compass.trueHeading, m_lowPassFilter);
+#if TEST_COMPASS
+            Input.compass.enabled = true;
+#endif
 
-            OnCompassUpdateEvent?.Invoke(filteredHeading);
+            // turn compass in quaternion
+            Quaternion newQuat = Quaternion.Euler(0, Input.compass.trueHeading, 0);
+            // filter
+            Quaternion filteredQuat = Quaternion.Slerp(lastQuat, newQuat, lowPassFilter);
 
-            lastHeading = filteredHeading;
+            if (Quaternion.Angle(newQuat, filteredQuat) > rotationChangeThreshold)
+            {
+                print(Input.acceleration);
 
-            yield return new WaitForSeconds(m_compassUpdateWait);
+                // get y angle
+                float filteredHeading = filteredQuat.eulerAngles.y;
+
+                OnCompassUpdateEvent?.Invoke(filteredHeading);
+
+                lastQuat = filteredQuat;
+            }
+
+            yield return null;
         }
 
         Input.compass.enabled = false;
@@ -119,44 +122,7 @@ public class DeviceOrientationManager : MonoBehaviour
         m_compassBroadcastRoutineRunning = false;
     }
 
-    private IEnumerator FilterCompassRoutine()
-    {
-        if (m_compassRoutineRunning)
-            yield break;
-
-        m_compassRoutineRunning = true;
-
-        LogUtil.Write();
-
-
-        while (m_locationServiceActive && Input.compass.enabled && Input.location.isEnabledByUser && !SettingsManager.DoSpoofLocation)
-        {
-            // add new value
-            m_headingDataPoints.Enqueue(Input.compass.trueHeading);
-
-            if (m_headingDataPoints.Count < MaxDataPoints)
-                continue;
-
-            // remove old values
-            while (m_headingDataPoints.Count > MaxDataPoints)
-                m_headingDataPoints.Dequeue();
-
-            // calc weighted sum
-            List<float> dataPoints = m_headingDataPoints.ToList();
-            List<float> weightedDataPoints = new List<float>(dataPoints.Count);
-            for (int i = 0; i < m_headingDataPoints.Count; i++)
-                weightedDataPoints[i] = dataPoints[i] * m_compassDataWeights[i];
-
-            // set
-            m_filteredHeading = weightedDataPoints.Sum();
-
-            yield return null;
-        }
-
-        m_compassRoutineRunning = false;
-    }
-
-#if UNITY_EDITOR
+#if UNITY_EDITOR && !TEST_COMPASS
     private IEnumerator UpdateSpoofCompassRoutine()
     {
         if (m_spoofCompassRoutineRunning)
@@ -170,9 +136,9 @@ public class DeviceOrientationManager : MonoBehaviour
 
         while (SettingsManager.DoSpoofLocation)
         {
-            OnCompassUpdateEvent?.Invoke(Time.time % 360);
+            OnCompassUpdateEvent?.Invoke(Time.time);
 
-            yield return new WaitForSeconds(m_compassUpdateWait);
+            yield return null;
         }
 
         LogUtil.Write("Stopping spoof compass service");

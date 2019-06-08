@@ -13,6 +13,8 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
     private List<Alien> m_aliensMet;
 
+    public bool Initialised { get; set; }
+
     private void OnEnable()
     {
         AlienObj.OnPlayerInteract += OnNearAlien;
@@ -35,6 +37,8 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
         if (m_aliensMet == null)
             m_aliensMet = new List<Alien>();
+
+        Initialised = true;
     }
 
     public List<Alien> GetAllAliensMet()

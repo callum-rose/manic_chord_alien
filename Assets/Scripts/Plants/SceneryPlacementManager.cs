@@ -8,6 +8,8 @@ public class SceneryPlacementManager : MonoBehaviour, IInitialisable
 {
     private Vector3[] m_inHexTilePlacementPoints;
 
+    public bool Initialised { get; set; }
+
     private void Awake()
     {
         m_inHexTilePlacementPoints = new Vector3[3];
@@ -24,6 +26,8 @@ public class SceneryPlacementManager : MonoBehaviour, IInitialisable
     public void Init()
     {
         gameObject.SetActive(true);
+
+        Initialised = true;
     }
 
     private void OnEnable()
@@ -34,17 +38,20 @@ public class SceneryPlacementManager : MonoBehaviour, IInitialisable
 
     private void OnDisable()
     {
+        if (MapManager.Instance == null)
+            return;
+
         MapManager.Instance.OnNewHexTiles -= OnNewHexTilesPlaced;
         MapManager.Instance.OnPooledHexTiles -= OnHexTilesPooled;
     }
 
     private void OnDestroy()
     {
-        if (MapManager.Instance != null)
-        {
-            MapManager.Instance.OnNewHexTiles -= OnNewHexTilesPlaced;
-            MapManager.Instance.OnPooledHexTiles -= OnHexTilesPooled;
-        }
+        if (MapManager.Instance == null)
+            return;
+
+        MapManager.Instance.OnNewHexTiles -= OnNewHexTilesPlaced;
+        MapManager.Instance.OnPooledHexTiles -= OnHexTilesPooled;
     }
 
     void OnNewHexTilesPlaced(List<HexTileObj> hexTileObjs)

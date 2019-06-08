@@ -35,7 +35,7 @@ public class GameObjectPool
 			if (mainTranform == null)
 			{
 				mainTranform = new GameObject("GameObject Pool Container").transform;
-				MonoBehaviour.DontDestroyOnLoad(mainTranform);
+                DontDestroyOnLoadManager.DontDestroy(mainTranform.gameObject);
 			}
 			return mainTranform;
 		}
@@ -83,7 +83,7 @@ public class GameObjectPool
 		// nameT is the first word in name
 		nameT = name.Split(' ')[0];
 		// So that the pool is saved between scenes
-		MonoBehaviour.DontDestroyOnLoad(parent);
+		DontDestroyOnLoadManager.DontDestroy(parent.gameObject);
 	}
 
 	/// <summary>

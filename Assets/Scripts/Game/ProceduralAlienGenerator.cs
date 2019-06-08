@@ -12,6 +12,8 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
     public delegate void AlienEvent(Alien alien);
     public event AlienEvent OnNewAlien;
 
+    public bool Initialised { get; set; }
+
     private List<string> m_alienNamesList;
 
     private DateTime m_eventStartTime;
@@ -62,6 +64,8 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
         m_lastId = GetId(now);
 
         StartCoroutine(GenerateAlienRoutine());
+
+        Initialised = true;
     }
 
     private IEnumerator GenerateAlienRoutine()

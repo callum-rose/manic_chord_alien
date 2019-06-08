@@ -28,6 +28,7 @@ public class CompassWidget : MonoBehaviour
 
     private void OnCompassEvent(float heading)
     {
-        pointerTransform.DORotate(new Vector3(0, 0, heading), 0.5f, RotateMode.FastBeyond360);
+        pointerTransform.rotation = Quaternion.Euler(0, 0, heading);
+        //pointerTransform.DORotate(new Vector3(0, 0, heading), 0.5f, RotateMode.FastBeyond360);
     }
 }

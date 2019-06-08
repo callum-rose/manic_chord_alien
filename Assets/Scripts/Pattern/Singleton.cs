@@ -1,24 +1,26 @@
 ﻿using UnityEngine;
 using Utils;
+using UnityEngine.SceneManagement;
 
 public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 {
 	static T _instance;
 	static object _lock = new object();
 
-    static bool isBeingDestroyed;
+    static bool _isBeingDestroyed;
 
-	public static T Instance
+    public static T Instance
 	{
 		get
 		{
 			lock(_lock)
 			{
-                if (isBeingDestroyed)
+                if (_isBeingDestroyed)
                 {
                     LogUtil.WriteWarning("[Singleton] Attempted to access singleton");
                     return null;
                 }
+
 				if (_instance == null)
 				{
 					_instance = (T) FindObjectOfType(typeof(T));
@@ -37,7 +39,7 @@ public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 						_instance = singleton.AddComponent<T>();
 						singleton.name = "(singleton) "+ typeof(T).ToString();
 
-						DontDestroyOnLoad(singleton);
+                        DontDestroyOnLoadManager.DontDestroy(singleton);
 
 						LogUtil.Write("[Singleton] An instance of " + typeof(T) + 
 							" is needed in the scene, so '" + singleton +
@@ -50,18 +52,36 @@ public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 		}
 	}
 
-	//private static bool applicationIsQuitting = false;
-	/// <summary>
-	/// When Unity quits, it destroys objects in a random order.
-	/// In principle, a Singleton is only destroyed when application quits.
-	/// If any script calls Instance after it have been destroyed, 
-	///   it will create a buggy ghost object that will stay on the Editor scene
-	///   even after stopping playing the Application. Really bad!
-	/// So, this was made to be sure we're not creating that buggy ghost object.
-	/// </summary>
+    private void Awake()
+    {
+        SceneManager.activeSceneChanged += SceneManager_activeSceneChanged;
+    }
+
+    //private static bool applicationIsQuitting = false;
+    /// <summary>
+    /// When Unity quits, it destroys objects in a random order.
+    /// In principle, a Singleton is only destroyed when application quits.
+    /// If any script calls Instance after it have been destroyed, 
+    ///   it will create a buggy ghost object that will stay on the Editor scene
+    ///   even after stopping playing the Application. Really bad!
+    /// So, this was made to be sure we're not creating that buggy ghost object.
+    /// </summary>
     protected virtual void OnDestroy () 
 	{
-		isBeingDestroyed = true;
+		_isBeingDestroyed = true;
 		_instance = null;
-	}
+
+        SceneManager.activeSceneChanged -= SceneManager_activeSceneChanged;
+    }
+
+    /// <summary>
+    /// A special case for resetting the app
+    /// </summary>
+    private static void SceneManager_activeSceneChanged(Scene from, Scene to)
+    {
+        if (to.name != "Reset")
+            return;
+
+        _isBeingDestroyed = false;
+    }
 }

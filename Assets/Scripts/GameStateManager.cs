@@ -11,7 +11,7 @@ public class GameStateManager : Singleton<GameStateManager>
     public delegate void GameStateLoadedEvent(GameState state);
     public static event GameStateLoadedEvent OnGameStateLoaded;
 
-    public GameState CurrentState => m_prevStates.Peek();
+    public GameState CurrentState => m_prevStates.Count > 0 ? m_prevStates.Peek() : GameState.NONE;
 
     private Stack<GameState> m_prevStates = new Stack<GameState>();
 
@@ -20,7 +20,7 @@ public class GameStateManager : Singleton<GameStateManager>
     public readonly Dictionary<GameState, View> m_gameStateAssociatedViewDict = new Dictionary<GameState, View>
     {
         { GameState.PRE_GAME, View.GAME },
-        { GameState.MAIN, View.GAME },
+        { GameState.IN_GAME, View.GAME },
         { GameState.MET_ALIEN, View.ALIEN },
         { GameState.GOT_ITEM, View.GAME },
         { GameState.VIEWING_FRIENDS, View.FRIENDS },
@@ -68,10 +68,18 @@ public class GameStateManager : Singleton<GameStateManager>
         ViewManager.OnViewLoaded -= OnViewLoaded;
     }
 
+    private void Update()
+    {
+#if UNITY_ANDROID
+        if (Input.GetKeyDown(KeyCode.Escape))
+            BackState();
+#endif
+    }
+
     private void DeviceLocationManager_OnLocationServices(bool enabled)
     {
         if (enabled)
-            SetState(GameState.MAIN);
+            SetState(GameState.IN_GAME);
         else
             SetState(GameState.PRE_GAME);
     }
@@ -101,7 +109,7 @@ public class GameStateManager : Singleton<GameStateManager>
             ViewManager.Instance.ShowView(requiredView, m_toViewData);
         };
 
-        TransitionManager.Instance.Go(action);
+        TransitionManager.Instance?.Go(action);
     }
 
     public void BackState()
@@ -193,7 +201,7 @@ public class GameStateManager : Singleton<GameStateManager>
 public enum GameState
 {
     NONE,
-    PRE_GAME, MAIN,
+    PRE_GAME, IN_GAME,
     MET_ALIEN, GOT_ITEM,
     VIEWING_FRIENDS, VIEWING_ALIEN,
     VIEWING_INVENTORY,

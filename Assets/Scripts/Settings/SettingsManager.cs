@@ -7,6 +7,7 @@ public class SettingsManager : MonoBehaviour, IInitialisable
 {
     public delegate void SettingsEvent();
     public static event SettingsEvent OnSettingChange;
+    public bool Initialised { get; set; }
 
     public static bool DoSpoofLocation
     {
@@ -18,7 +19,9 @@ public class SettingsManager : MonoBehaviour, IInitialisable
                 m_spoofLocation = value;
                 PlayerPrefs.SetInt(m_setting2KeyDict[Setting.SPOOF_LOCATION], value ? 1 : 0);
 
-                OnSettingChange?.Invoke();
+                //OnSettingChange?.Invoke();
+
+                ResetManager.ResetApp();
             }
         }
     }
@@ -55,6 +58,8 @@ public class SettingsManager : MonoBehaviour, IInitialisable
         Load();
 
         LogUtil.Write("Settings loaded");
+
+        Initialised = true;
     }
 
     private void Load()

@@ -37,7 +37,7 @@ public class LevelUpManager : MonoBehaviour
 
     private void OnGameStateLoaded(GameState toState, GameState lastState)
     {
-        if (toState == GameState.MAIN)
+        if (toState == GameState.IN_GAME)
             if (lastState == GameState.MET_ALIEN || lastState == GameState.GOT_ITEM)
                 if (m_actionQueue.Count > 0)
                     m_actionQueue.Dequeue()();

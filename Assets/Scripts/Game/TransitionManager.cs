@@ -17,7 +17,7 @@ public class TransitionManager : Singleton<TransitionManager>
     {
         m_gradients = Resources.LoadAll<Sprite>("Textures/Transitions");
 
-        DontDestroyOnLoad(transitionCanvasObj);
+        DontDestroyOnLoadManager.DontDestroy(transitionCanvasObj);
     }
 
     public void Go(Action midPointAction = null)

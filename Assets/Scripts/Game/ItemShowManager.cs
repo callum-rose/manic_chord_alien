@@ -6,8 +6,10 @@ using System;
 using CustomExtensions;
 using Utils;
 
-public class ItemShowManager : MonoBehaviour, IInitialisable {
-    
+public class ItemShowManager : MonoBehaviour, IInitialisable
+{
+    public bool Initialised { get; set; }
+
     private List<Item> m_allCurrentItems = new List<Item>();
 
     private List<InventoryItemObj> m_existingItemObjs = new List<InventoryItemObj>();
@@ -16,6 +18,9 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
 
     private void OnEnable()
     {
+        if (ProceduralItemGenerator.Instance == null)
+            return;
+
         ProceduralItemGenerator.Instance.OnNewItem += OnNewItem;
         //MapManager.Instance.OnTilesShowingUpdate += OnNewHexTilesShown;
     }
@@ -39,6 +44,8 @@ public class ItemShowManager : MonoBehaviour, IInitialisable {
     {
         StopAllCoroutines();
         StartCoroutine(ManageItemsRoutine());
+
+        Initialised = true;
     }
 
     private IEnumerator ManageItemsRoutine()

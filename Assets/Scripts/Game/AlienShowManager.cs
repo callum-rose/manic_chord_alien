@@ -17,10 +17,13 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
 
     private Dictionary<Alien, GameObject> m_alien2ParticleEffectDict = new Dictionary<Alien, GameObject>();
 
-    //private List<HexTile> m_shownTiles;
+    public bool Initialised { get; set; }
 
     private void OnEnable()
     {
+        if (ProceduralAlienGenerator.Instance == null)
+            return;
+
         ProceduralAlienGenerator.Instance.OnNewAlien += OnNewAlien;
         //MapManager.Instance.OnTilesShowingUpdate += OnNewHexTilesShown;
     }
@@ -44,6 +47,8 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
     {
         StopAllCoroutines();
         StartCoroutine(ManageAliensRoutine());
+
+        Initialised = true;
     }
 
     private IEnumerator ManageAliensRoutine()

@@ -154,7 +154,7 @@ public class StatsManager : Singleton<StatsManager>
 
     private void OnGameStateLoad(GameState state)
     {
-        if (state != GameState.MAIN)
+        if (state != GameState.IN_GAME)
             return;
 
         StartCoroutine(AnimateQueuedScoresRoutine());

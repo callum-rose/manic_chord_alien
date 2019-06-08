@@ -10,6 +10,8 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
     public View CurrentView => m_viewStack.Peek();
 
+    public bool Initialised { get; set; }
+
     public delegate void ViewEvent(View view);
     public static ViewEvent OnViewLoaded;
     public static ViewEvent OnViewActivated;
@@ -37,6 +39,8 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
         ShowView(View.GAME);
         UnloadView(View.START);
+
+        Initialised = true;
     }
 
     private void OnEnable()

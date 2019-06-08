@@ -2,12 +2,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class SignalWidget : MonoBehaviour
 {
     [SerializeField] Vector2 accuracyBounds;
     [SerializeField] Color offColour, onColour;
     [SerializeField] List<Image> barImages;
+    [SerializeField] TextMeshProUGUI strengthText;
 
     private void Awake()
     {
@@ -35,6 +37,8 @@ public class SignalWidget : MonoBehaviour
 
         for (int i = filledBarCount; i < barImages.Count; i++)
             barImages[i].color = offColour;
+
+        strengthText.text = accuracy.ToString();
     }
 
 

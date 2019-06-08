@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 6c9d702831baf438d9f9db5b1bc97996, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.37311953, g: 0.38074014, b: 0.3587274, a: 1}
+  m_IndirectSpecularColor: {r: 0.19897676, g: 0.27991992, b: 0.4070578, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -516,7 +516,7 @@ GameObject:
   - component: {fileID: 929252923}
   - component: {fileID: 929252924}
   m_Layer: 0
-  m_Name: Location
+  m_Name: Sensors
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -545,12 +545,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 929252921}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6f8f648bbe6934d7a9b1f6fde56265d2, type: 3}
+  m_Script: {fileID: 11500000, guid: 9cce0d5f4b3e33846a4e551f53285f44, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  doSpoofCoordinates: 1
-  spoofLatitude: 53.81072
-  spoofLongitude: -1.5611621
 --- !u!114 &929252924
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -560,9 +557,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 929252921}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 00c51d9541cc07447a723caa8503f329, type: 3}
+  m_Script: {fileID: 11500000, guid: 9593d8b2acc4a6346bb91faec6bb3a2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  lowPassFilter: 0.1
+  rotationChangeThreshold: 3
 --- !u!1 &1195851823
 GameObject:
   m_ObjectHideFlags: 0
@@ -700,13 +699,13 @@ MonoBehaviour:
   m_Script: {fileID: 1980459831, guid: f70555f144d8491a825f0804e09c671c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1080, y: 1920}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0
-  m_PhysicalUnit: 3
+  m_PhysicalUnit: 1
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1

@@ -29,11 +29,11 @@ public class ScheduleManager : Singleton<ScheduleManager> {
 
     private void UpdateNotifications()
     {
-        NotificationsManager.Instance.ClearAllScheduled();
+        NotificationsManager.Instance?.ClearAllScheduled();
 
         foreach (FestEvent f in m_festEvents)
         {
-            NotificationsManager.Instance.ScheduleEventNotification(
+            NotificationsManager.Instance?.ScheduleEventNotification(
                 "A Manic Chord Event Starts Soon!",
                 string.Format("{0} starts in an hour", f.Name),
                 f.StartTime - new TimeSpan(1, 0, 0)

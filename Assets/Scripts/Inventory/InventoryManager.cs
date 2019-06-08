@@ -8,11 +8,15 @@ public class InventoryManager : Singleton<InventoryManager>, IInitialisable
     public delegate void InventoryEvent(Item item);
     public static event InventoryEvent OnGotItem;
 
+    public bool Initialised { get; set; }
+
     private List<Item> m_ownedItems;
 
     public void Init()
     {
         Load();
+
+        Initialised = true;
     }
 
     private void OnEnable()

@@ -5,16 +5,23 @@ using Cinemachine;
 using DG.Tweening;
 using CustomExtensions;
 
-public class GameCameraManager : MonoBehaviour, IInitialisable
+public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
 {
     [SerializeField] CinemachineFreeLook mainCam;
     [SerializeField] CinemachineVirtualCameraBase preGamePanCam;
     [SerializeField] Transform playerTrans;
 
+    public delegate void CameraYEvent(float y);
+    public event CameraYEvent OnCameraY;
+
+    public bool Initialised { get; set; }
+
     private Transform lookTrans;
 
-    private readonly float touchRotateFactor = 360f / Screen.width;
-    private readonly float touchZoomFactor = 2f / Screen.height;
+    //private readonly float m_touchRotateFactor = 360f / Screen.width;
+    //private readonly float m_touchZoomFactor = 2f / Screen.height;
+
+    private float m_lastCompassReading;
 
     public void Init()
     {
@@ -24,11 +31,14 @@ public class GameCameraManager : MonoBehaviour, IInitialisable
 
         mainCam.Follow = lookTrans;
         mainCam.m_Heading.m_Definition = CinemachineOrbitalTransposer.Heading.HeadingDefinition.TargetForward;
+
+        Initialised = true;
     }
 
     private void OnEnable()
     {
         GameStateManager.OnStateChange += OnGameStateChange;
+        DeviceOrientationManager.OnCompassUpdateEvent += DeviceOrientationManager_OnCompassUpdateEvent;
     }
 
     private void OnDisable()
@@ -43,19 +53,26 @@ public class GameCameraManager : MonoBehaviour, IInitialisable
 
     private void LateUpdate()
     {
+        if (!Initialised)
+            return;
+
         lookTrans.position = playerTrans.position;
 
-        if (Input.touchCount == 0)
+        bool touchesExist = Input.touchCount > 0;
+        mainCam.m_RecenterToTargetHeading.m_enabled = !touchesExist;
+        
+        if (touchesExist)
         {
-            lookTrans.forward = playerTrans.forward;
+            mainCam.m_XAxis.m_InputAxisValue = Input.touches[0].deltaPosition.x * 0.1f;
+            mainCam.m_YAxis.m_InputAxisValue = Input.touches[0].deltaPosition.y * 0.1f;
 
-            mainCam.m_Heading.m_Bias += (Input.compass.trueHeading - mainCam.m_Heading.m_Bias) / 10;
-
-            return;
+            OnCameraY?.Invoke(mainCam.m_YAxis.Value);
         }
-
-        mainCam.m_Heading.m_Bias += Input.touches[0].deltaPosition.x * touchRotateFactor;
-        mainCam.m_YAxis.Value += Input.touches[0].deltaPosition.y * touchZoomFactor;
+        else
+        {
+            mainCam.m_XAxis.m_InputAxisValue = 0;
+            mainCam.m_YAxis.m_InputAxisValue = 0;
+        }
     }
 
     private void OnGameStateChange(GameState state, GameState prevState)
@@ -67,11 +84,19 @@ public class GameCameraManager : MonoBehaviour, IInitialisable
                 preGamePanCam.gameObject.SetActive(true);
                 break;
 
-            case GameState.MAIN:
+            case GameState.IN_GAME:
             default:
                 mainCam.gameObject.SetActive(true);
                 preGamePanCam.gameObject.SetActive(false);
+
+                OnCameraY?.Invoke(mainCam.m_YAxis.Value);
+
                 break;
         }
+    }
+
+    private void DeviceOrientationManager_OnCompassUpdateEvent(float yAngle)
+    {
+        mainCam.m_Heading.m_Bias = yAngle;
     }
 }

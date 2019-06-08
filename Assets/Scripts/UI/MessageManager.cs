@@ -10,7 +10,7 @@ public class MessageManager : Singleton<MessageManager>
     public void Show(string message, string firstButtonMessage, string secondButtonMessage = null, Action secondButtonAction = null, Action firstButtonAction = null)
     {
         MessageCanvasManager newMessageCanvas = Instantiate(messageCanvasPrefab);
-        DontDestroyOnLoad(newMessageCanvas.gameObject);
+        DontDestroyOnLoadManager.DontDestroy(newMessageCanvas.gameObject);
         newMessageCanvas.SetupAndShow(message, firstButtonMessage, secondButtonMessage, secondButtonAction, firstButtonAction);
     }
 }

@@ -11,6 +11,8 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
     public delegate void ItemEvent(Item item);
     public event ItemEvent OnNewItem;
 
+    public bool Initialised { get; set; }
+
     private DateTime m_eventStartTime;
 
     private readonly int m_generateItemEveryXSeconds = 30;
@@ -45,6 +47,8 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
         m_lastId = GetId(now);
 
         StartCoroutine(GenerateItemRoutine());
+
+        Initialised = true;
     }
 
     public Item GenerateFromTime(DateTime time)

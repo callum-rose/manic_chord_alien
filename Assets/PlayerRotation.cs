@@ -35,7 +35,16 @@ public class PlayerRotation : MonoBehaviour
 
     private void OnDeviceRotationUpdate(float yAngle)
     {
-        playerTransform.DORotate(new Vector3(0, yAngle, 0), 0.5f, RotateMode.FastBeyond360);
+        const float lowPassFilter = 0.1f;
+
+        Quaternion newQuat = Quaternion.Euler(0, yAngle, 0);
+
+        Quaternion filteredQuat = Quaternion.Slerp(playerTransform.rotation, newQuat, lowPassFilter);
+
+        playerTransform.rotation = filteredQuat;
+
+        print(playerTransform.rotation.eulerAngles.y);
+
         //playerTransform.forward = Vector2.up
         //        .Rotate(yAngle * Mathf.PI / 180)
         //        .XY2XZ();

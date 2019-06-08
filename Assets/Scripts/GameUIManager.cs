@@ -31,7 +31,7 @@ public class GameUIManager : MonoBehaviour {
         StatsManager.OnLevelChange += OnLevelChange;
         InventoryManager.OnGotItem += OnGotItem;
 
-        levelText.text = StatsManager.Instance.CurrentLevel.Number.ToString();
+        levelText.text = StatsManager.Instance?.CurrentLevel.Number.ToString() ?? "X";
     }
 
     private void OnDisable()
