@@ -24,5 +24,22 @@ namespace CustomExtensions
                 toDestroy.Add(child);
             toDestroy.ForEach(t => Object.Destroy(t.gameObject));
         }
+
+        public static T GetComponentInParents<T>(this Transform transform) where T : Component
+        {
+            Transform parent = transform.parent;
+
+            if (parent == null)
+                // is root
+                return null;
+
+            T comp = parent.GetComponent<T>();
+
+            if (comp == null)
+                // recursive
+                return GetComponentInParents<T>(parent);
+
+            return comp;
+        }
     }
 }

@@ -63,8 +63,10 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
         
         if (touchesExist)
         {
-            mainCam.m_XAxis.m_InputAxisValue = Input.touches[0].deltaPosition.x * 0.1f;
-            mainCam.m_YAxis.m_InputAxisValue = Input.touches[0].deltaPosition.y * 0.1f;
+            mainCam.m_XAxis.m_InputAxisValue = Input.touches[0].deltaPosition.x * 0.05f;
+            mainCam.m_YAxis.m_InputAxisValue = Input.touches[0].deltaPosition.y * 0.05f;
+
+            mainCam.m_YAxisRecentering.m_enabled = false;
 
             OnCameraY?.Invoke(mainCam.m_YAxis.Value);
         }
@@ -72,6 +74,12 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
         {
             mainCam.m_XAxis.m_InputAxisValue = 0;
             mainCam.m_YAxis.m_InputAxisValue = 0;
+
+            // check need to recenter Y
+            mainCam.m_YAxisRecentering.m_enabled = mainCam.m_YAxis.Value > 0.51f || mainCam.m_YAxis.Value < 0.49f;
+
+            if (mainCam.m_YAxisRecentering.m_enabled)
+                OnCameraY?.Invoke(mainCam.m_YAxis.Value);
         }
     }
 

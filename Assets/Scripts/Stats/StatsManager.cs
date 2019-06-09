@@ -30,6 +30,8 @@ public class StatsManager : Singleton<StatsManager>
 
     public int TotalPoints { get; private set; }
 
+    public int PlayCount { get; private set; }
+
     private Level m_storedCurrentLevel;
 
     private readonly Dictionary<PointEvent, int> m_event2PointsDict = new Dictionary<PointEvent, int>
@@ -67,6 +69,9 @@ public class StatsManager : Singleton<StatsManager>
     {
         TotalPoints = PlayerPrefs.GetInt("Points", 0);
         m_storedCurrentLevel = CurrentLevel;
+
+        PlayCount = PlayerPrefs.GetInt("Play Count", 0) + 1;
+        PlayerPrefs.SetInt("Play Count", PlayCount);
     }
 
     private void OnEnable()

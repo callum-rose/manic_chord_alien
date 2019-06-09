@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 8f71430f0aa75964f9db7b1b30583b29
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontName: Latin Modern Roman Dunhill
+  fontNames:
+  - Latin Modern Roman Dunhill
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 5e1973935ab195d41bf4ae7dd8000ae8, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

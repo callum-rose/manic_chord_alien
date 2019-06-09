@@ -75,7 +75,7 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         OnLocationServices?.Invoke(m_locationServiceActive && Input.location.isEnabledByUser);
 
-        while (m_locationServiceActive && Input.location.isEnabledByUser && SettingsManager.DoSpoofLocation)
+        while (m_locationServiceActive && Input.location.isEnabledByUser && !SettingsManager.DoSpoofLocation)
         { 
             Coordinate coordinate = new Coordinate
             {

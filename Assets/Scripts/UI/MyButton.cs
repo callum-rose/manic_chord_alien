@@ -16,6 +16,16 @@ public class MyButton : Selectable, IInitializePotentialDragHandler, IBeginDragH
     private bool m_isPointerInside;
     private bool m_isDrag;
 
+    private ScrollRect m_parentScrollRect;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        // if there is a scroll rect as a parent get it here so that drags initialised on this button can be passed to it
+        m_parentScrollRect = transform.GetComponentInParent<ScrollRect>();
+    }
+
     protected override void Start()
     {
         base.Start();
@@ -67,19 +77,41 @@ public class MyButton : Selectable, IInitializePotentialDragHandler, IBeginDragH
 
     public void OnInitializePotentialDrag(PointerEventData eventData)
     {
+        if (m_parentScrollRect != null)
+        {
+            // pass drag upwards
+            m_parentScrollRect.OnInitializePotentialDrag(eventData);
+        }
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
         m_isDrag = true;
+
+        if (m_parentScrollRect != null)
+        {
+            // pass drag upwards
+            m_parentScrollRect.OnBeginDrag(eventData);
+        }
     }
 
     public void OnDrag(PointerEventData eventData)
     {
+        if (m_parentScrollRect != null)
+        {
+            // pass drag upwards
+            m_parentScrollRect.OnDrag(eventData);
+        }
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
         m_isDrag = false;
+
+        if (m_parentScrollRect != null)
+        {
+            // pass drag upwards
+            m_parentScrollRect.OnEndDrag(eventData);
+        }
     }
 }

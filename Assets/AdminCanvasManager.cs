@@ -41,7 +41,7 @@ public class AdminCanvasManager : MonoBehaviour
     {
         const double factor = 0.000001;
 
-        Coordinate velCoord = new Coordinate(delta.x * factor / 2, delta.y * factor);
+        Coordinate velCoord = new Coordinate(delta.x * factor / 2, -delta.y * factor);
         SettingsManager.SpoofCoordinate += velCoord;
     }
 

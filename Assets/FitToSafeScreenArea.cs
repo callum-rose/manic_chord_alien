@@ -5,9 +5,15 @@ using UnityEngine;
 [ExecuteInEditMode, RequireComponent(typeof(RectTransform))]
 public class FitToSafeScreenArea : MonoBehaviour
 {
-#if !UNITY_EDITOR
     private void OnEnable()
     {
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+            return;
+#endif
+
+        Utils.LogUtil.Write(Screen.safeArea);
+
         if (Screen.safeArea == default)
             return;
 
@@ -15,11 +21,11 @@ public class FitToSafeScreenArea : MonoBehaviour
             return;
 
         RectTransform rectTrans = transform as RectTransform;
-        rectTrans.anchorMin = Vector2.zero;
-        rectTrans.anchorMax = Vector2.zero;
+        rectTrans.anchorMin = Vector2.one * 0.5f;
+        rectTrans.anchorMax = Vector2.one * 0.5f;
 
-        rectTrans.anchoredPosition = Screen.safeArea.min;
+        rectTrans.pivot = Vector2.one * 0.5f;
         rectTrans.sizeDelta = Screen.safeArea.size;
+        rectTrans.anchoredPosition = Screen.safeArea.min;
     }
-#endif
 }

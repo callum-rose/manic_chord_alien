@@ -12,6 +12,8 @@ public class WorldBendManager : Singleton<WorldBendManager>
 
     private CurvedWorld_Controller m_curvedWorldController;
 
+    private Transform m_fakeTrans;
+
     private void Awake()
     {
         m_curvedWorldController = GetComponent<CurvedWorld_Controller>();
@@ -43,20 +45,28 @@ public class WorldBendManager : Singleton<WorldBendManager>
             case GameState.PRE_GAME:
                 m_curvedWorldController.curvatureSize = 40;
                 m_curvedWorldController.pivotPoint = mainCamTransform;
+                m_curvedWorldController.curvatureOffset = 0;
                 break;
 
             case GameState.MET_ALIEN:
             case GameState.VIEWING_ALIEN:
+                m_curvedWorldController.curvatureSize = 25;
+                m_curvedWorldController.pivotPoint = null;
+                m_curvedWorldController.curvatureOffset = 1;
+                break;
+
             case GameState.VIEWING_FRIENDS:
             case GameState.VIEWING_INVENTORY:
             case GameState.VIEWING_SCHEDULE:
                 m_curvedWorldController.curvatureSize = 0;
+                m_curvedWorldController.curvatureOffset = 0;
                 break;
 
             case GameState.IN_GAME:
             default:
                 m_curvedWorldController.curvatureSize = worldBendForCamYCurve.Evaluate(0.5f);
                 m_curvedWorldController.pivotPoint = playerTransform;
+                m_curvedWorldController.curvatureOffset = 0;
                 break;
         }
     }

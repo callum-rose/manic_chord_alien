@@ -68,13 +68,13 @@ public class GameStateManager : Singleton<GameStateManager>
         ViewManager.OnViewLoaded -= OnViewLoaded;
     }
 
-    private void Update()
-    {
-#if UNITY_ANDROID
-        if (Input.GetKeyDown(KeyCode.Escape))
-            BackState();
-#endif
-    }
+//    private void Update()
+//    {
+//#if UNITY_ANDROID
+//        if (Input.GetKeyDown(KeyCode.Escape))
+//            BackState();
+//#endif
+//    }
 
     private void DeviceLocationManager_OnLocationServices(bool enabled)
     {

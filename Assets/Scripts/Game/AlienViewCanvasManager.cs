@@ -13,6 +13,8 @@ public class AlienViewCanvasManager : MonoBehaviour, IDataObject<Alien>
     [SerializeField] TextMeshProUGUI itemText;
     [Space]
     [SerializeField] TextButton giveItemButton;
+    [Space]
+    [SerializeField] AlienViewContainerManager alienViewContainer;
 
     public Alien DataObject { get; set; }
 
@@ -47,6 +49,11 @@ public class AlienViewCanvasManager : MonoBehaviour, IDataObject<Alien>
                 giveItemButton.OnClick += () => GiveItem(asset.GetItem());
             }
         }
+        else
+        {
+            alienViewContainer.ShowItem();
+            itemText.gameObject.SetActive(false);
+        }
     }
 
     private void GiveItem(Item item)
@@ -59,5 +66,8 @@ public class AlienViewCanvasManager : MonoBehaviour, IDataObject<Alien>
         itemText.fontStyle = FontStyles.Strikethrough;
 
         giveItemButton.gameObject.SetActive(false);
+        itemText.gameObject.SetActive(false);
+
+        alienViewContainer.ShowItem();
     }
 }

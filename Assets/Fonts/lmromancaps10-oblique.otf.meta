@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 8a4f3033de55d7544b70d2bd8cb9c6bd
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontName: Latin Modern Roman Caps
+  fontNames:
+  - Latin Modern Roman Caps
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 4f616358753eb1249bfecd6e90652fba, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

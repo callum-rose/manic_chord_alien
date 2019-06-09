@@ -1,0 +1,24 @@
+fileFormatVersion: 2
+guid: 838cd589ad8206c4091ad9650587f44e
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontName: Latin Modern Roman
+  fontNames:
+  - Latin Modern Roman
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 2537188187f68244bafdc70c9581ae3e, type: 3}
+  - {fileID: 12800000, guid: 527f649f1846b144493931da6eccff65, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

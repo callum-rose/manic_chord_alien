@@ -12,7 +12,7 @@ public class ClickShield : MonoBehaviour
     public void Show()
     {
         gameObject.SetActive(true);
-        raycastImage.DOColor(Color.black.SetAlpha(0.1f), 0.25f);
+        raycastImage.DOColor(Color.black.SetAlpha(0.5f), 0.25f);
     }
 
     public void Hide()

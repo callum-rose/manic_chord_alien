@@ -280,10 +280,20 @@ MonoBehaviour:
       mValue: android.permission.RECEIVE_BOOT_COMPLETED
   mPrivacySettings:
     mDefaultConsentDialog:
-      mContent: 
+      mContent: 'Click here to view the privacy policy <a href="https://www.iubenda.com/privacy-policy/51911123/full-legal">https://www.iubenda.com/privacy-policy/51911123/full-legal</a>
+
+
+'
       mTitle: Privacy Consent
       mToggles: []
-      mActionButtons: []
+      mActionButtons:
+      - id: 
+        title: 
+        interactable: 0
+        titleColor: {r: 0, g: 0, b: 0, a: 0}
+        backgroundColor: {r: 0, g: 0, b: 0, a: 0}
+        uninteractableTitleColor: {r: 0, g: 0, b: 0, a: 0}
+        uninteractableBackgroundColor: {r: 0, g: 0, b: 0, a: 0}
     mConsentDialogComposerSettings:
       mToggleSelectedIndex: 0
       mButtonSelectedIndex: 0
@@ -291,8 +301,8 @@ MonoBehaviour:
   mRatingRequestSettings:
     mDefaultRatingDialogContent:
       mTitle: Rate $PRODUCT_NAME
-      mMessage: How would you rate $PRODUCT_NAME?
-      mLowRatingMessage: That's bad. Would you like to give us some feedback instead?
+      mMessage: What's ya score of $PRODUCT_NAME?
+      mLowRatingMessage: Would you like to give us some feedback so we can do better?
       mHighRatingMessage: Awesome! Let's do it!
       mPostponeButtonText: Not Now
       mRefuseButtonText: Don't Ask Again
@@ -300,11 +310,11 @@ MonoBehaviour:
       mCancelButtonText: Cancel
       mFeedbackButtonText: Send Feedback
     mMinimumAcceptedStars: 4
-    mSupportEmail: 
+    mSupportEmail: callumrose1995@gmail.com
     mIosAppId: 
-    mAnnualCap: 12
-    mDelayAfterInstallation: 10
-    mCoolingOffPeriod: 10
+    mAnnualCap: 3
+    mDelayAfterInstallation: 1
+    mCoolingOffPeriod: 1
     mIgnoreContraintsInDevelopment: 0
   mSharingSettings:
     mAndroidPermissions:
@@ -319,6 +329,6 @@ MonoBehaviour:
   mIsIAPModuleEnable: 0
   mIsGameServiceModuleEnable: 0
   mIsNotificationModuleEnable: 1
-  mIsSharingModuleEnable: 1
-  mActiveModuleIndex: 7
+  mIsSharingModuleEnable: 0
+  mActiveModuleIndex: 6
   mIsSelectingModule: 0

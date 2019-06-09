@@ -21,44 +21,47 @@ public class AlienViewCamManager : MonoBehaviour
 
     private IEnumerator CheckTouchMovedRoutine()
     {
+        CinemachineVirtualCameraBase dollyCam = mixCam.ChildCameras[0];
+        CinemachineFreeLook freeCam = mixCam.ChildCameras[1].GetComponent<CinemachineFreeLook>();
+
+        freeCam.gameObject.SetActive(false);
+
         // wait for dolly cart to reach the end
         while (dollyCart.m_Position < dollyCart.m_Path.PathLength - 0.2f)
             yield return null;
 
-        CinemachineVirtualCameraBase dollyCam = mixCam.ChildCameras[0];
-        CinemachineFreeLook freeCam = mixCam.ChildCameras[1].GetComponent<CinemachineFreeLook>();
+        freeCam.gameObject.SetActive(true);
 
-        freeCam.enabled = false;
+        // mix from dolly to free
+        yield return StartCoroutine(MixCams(0, 1));
+
+        dollyCam.gameObject.SetActive(false);
 
         while (true)
         {
-            // wait for input
-            while (Input.touchCount == 0)
-                yield return null;
+            // pan free cam
+            bool touchesExist = Input.touchCount > 0;
+            freeCam.m_RecenterToTargetHeading.m_enabled = !touchesExist;
 
-            // has input, move to free look cam
-            freeCam.enabled = true;
-            // set free view cam to normal cam pos
-            freeCam.transform.position = dollyCam.transform.position;
-            freeCam.transform.rotation = dollyCam.transform.rotation;
-
-            yield return StartCoroutine(MixCams(0, 1));
-
-            // wait for no input
-            while (Input.touchCount > 0)
+            if (touchesExist)
             {
-                freeCam.m_Heading.m_Bias += Input.touches[0].deltaPosition.x * touchRotateFactor;
-                freeCam.m_YAxis.Value += Input.touches[0].deltaPosition.y * touchZoomFactor;
+                freeCam.m_XAxis.m_InputAxisValue = Input.touches[0].deltaPosition.x * 0.05f;
+                freeCam.m_YAxis.m_InputAxisValue = Input.touches[0].deltaPosition.y * 0.05f;
 
-                yield return null;
+                freeCam.m_XAxis.m_Recentering.m_enabled = false;
+                freeCam.m_YAxisRecentering.m_enabled = false;
+            }
+            else
+            {
+                freeCam.m_XAxis.m_InputAxisValue = 0;
+                freeCam.m_YAxis.m_InputAxisValue = 0;
+
+                // check need to recenter
+                freeCam.m_XAxis.m_Recentering.m_enabled = true;
+                freeCam.m_YAxisRecentering.m_enabled = true;
             }
 
-            // has no input, move to normal cam
-            yield return StartCoroutine(MixCams(1, 0));
-
-            freeCam.enabled = false;
-
-            // restart
+            yield return null;
         }
     }
 
@@ -73,6 +76,9 @@ public class AlienViewCamManager : MonoBehaviour
 
             yield return null;
         }
+
+        mixCam.SetWeight(fromIndex, 0);
+        mixCam.SetWeight(toIndex, 1);
     }
 
     private bool IsMouseInScreen()

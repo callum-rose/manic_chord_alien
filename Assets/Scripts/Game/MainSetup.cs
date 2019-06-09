@@ -14,8 +14,7 @@ public class MainSetup : MonoBehaviour
     {
         LogUtil.Write("\nAPP START v: " + Application.version);
 
-        Application.targetFrameRate = 60;
-        Input.simulateMouseWithTouches = true;
+        Application.targetFrameRate = 30;
 
         (settingsManager as IInitialisable).Init();
         (deviceLocationManager as IInitialisable).Init();

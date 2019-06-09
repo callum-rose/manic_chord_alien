@@ -10,9 +10,9 @@ public class PointsEventObj : MonoBehaviour, IDataObject<PointEvent>
 
     private static readonly Dictionary<PointEvent, string> m_pointsEvent2MessageDict = new Dictionary<PointEvent, string>
     {
-        { PointEvent.GOT_ITEM, "For picking up an item!" },
-        { PointEvent.MET_ALIEN, "For meeting an alien!" },
-        { PointEvent.GAVE_ALIEN_ITEM, "For giving a present!" }
+        { PointEvent.GOT_ITEM, "picking up an item!" },
+        { PointEvent.MET_ALIEN, "Meeting an alien!" },
+        { PointEvent.GAVE_ALIEN_ITEM, "Giving a present!" }
     };
 
     public PointEvent DataObject { get; set; }
