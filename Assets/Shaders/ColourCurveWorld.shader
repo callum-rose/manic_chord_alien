@@ -49,7 +49,7 @@ Shader "Custom Curved World/Colour"
 }
 /*ASEBEGIN
 Version=16500
-6;0.4;1524;797;1539.082;441.0015;1.538402;True;True
+1927;1;1906;1011;1832.917;605.6105;1.538402;True;True
 Node;AmplifyShaderEditor.FunctionNode;104;-839.7846,397.6988;Float;False;WorldBendVertexFunction;1;;52;22a56d3b715744a07a23494b5bfcb5f4;0;0;2;FLOAT4;0;FLOAT4;31
 Node;AmplifyShaderEditor.FunctionNode;148;-505.885,514.2185;Float;False;WorldBendVertexFunction 1;-1;;73;7615b2532a78c4ad78c84ddb7e044a91;0;0;2;FLOAT4;0;FLOAT3;74
 Node;AmplifyShaderEditor.ColorNode;1;-847.6965,48.42193;Float;False;Property;_Color;Colour;0;0;Create;False;0;0;False;0;1,1,1,1;0.4114071,0.6698113,0.2780349,1;True;0;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4
@@ -58,4 +58,4 @@ WireConnection;0;0;1;0
 WireConnection;0;11;148;0
 WireConnection;0;12;148;74
 ASEEND*/
-//CHKSM=1E1489BF80235EABC568078FAC6581BCABBCAE88
+//CHKSM=0956EE6D75F9A0268B478DC45FE8C01D91829181

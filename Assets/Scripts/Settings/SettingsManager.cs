@@ -11,7 +11,7 @@ public class SettingsManager : MonoBehaviour, IInitialisable
 
     public static bool DoSpoofLocation
     {
-        get => false; // m_spoofLocation;
+        get => true; // m_spoofLocation;
         set
         {
             if (value != m_spoofLocation)
