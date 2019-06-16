@@ -25,7 +25,7 @@ public class FestEventUIElement : MonoBehaviour, IDataObject<FestEvent> {
             DataObject.StartTime,
             DataObject.StartTime + dataObj.Duration 
         );
-        locationText.text = DataObject.Stage.ToString();
+        locationText.text = DataObject.Location;
         descriptionText.text = DataObject.Description;
 
         (transform as RectTransform).sizeDelta = new Vector3(DataObject.Duration.Hours * pixelsPerHour, 0);

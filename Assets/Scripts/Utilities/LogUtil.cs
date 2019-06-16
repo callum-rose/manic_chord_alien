@@ -16,6 +16,23 @@ namespace Utils
 
         static readonly int numFramesShownInStackTrace = 20;
 
+        public static string GetMostRecentLog()
+        {
+            DirectoryInfo directory = new DirectoryInfo(fileDirectory);
+
+            if (directory.GetFiles().Length == 0)
+                Write("Attempted to get logs but none exist");
+
+            FileInfo logFile = directory.GetFiles()
+                .OrderByDescending(fi => fi.LastWriteTime)
+                .First();
+
+            using (StreamReader sr = logFile.OpenText())
+            {
+                return sr.ReadToEnd();
+            }
+        }
+
         public static void Write(object message, bool withStackTrace)
         {
             StackFrame stackFrame = GetFirstFrameOutside();

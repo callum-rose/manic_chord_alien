@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using CustomExtensions;
 using DG.Tweening;
+using TMPro;
 
 public class MyButton : Selectable, IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {

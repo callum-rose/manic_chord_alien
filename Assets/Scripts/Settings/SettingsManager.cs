@@ -5,13 +5,20 @@ using Utils;
 
 public class SettingsManager : MonoBehaviour, IInitialisable
 {
+
     public delegate void SettingsEvent();
     public static event SettingsEvent OnSettingChange;
+
     public bool Initialised { get; set; }
 
     public static bool DoSpoofLocation
     {
-        get => false; // m_spoofLocation;
+        get =>
+#if !UNITY_EDITOR
+            false;
+#else
+        true; // m_spoofLocation;
+#endif
         set
         {
             if (value != m_spoofLocation)
@@ -43,14 +50,38 @@ public class SettingsManager : MonoBehaviour, IInitialisable
         }
     }
 
+    public static bool InAdminMode
+    {
+        get =>
+#if !UNITY_EDITOR
+            m_inAdminMode;
+#else
+        true;
+#endif
+        set
+        {
+            if (value != m_inAdminMode)
+            {
+                m_inAdminMode = value;
+                PlayerPrefs.SetInt(m_setting2KeyDict[Setting.ADMIN_MODE], value ? 1 : 0);
+
+                //OnSettingChange?.Invoke();
+
+                ResetManager.ResetApp();
+            }
+        }
+    }
+
     private static bool m_spoofLocation;
     private static Coordinate m_spoofCoordinate;
+    private static bool m_inAdminMode;
 
     private static Dictionary<Setting, string> m_setting2KeyDict = new Dictionary<Setting, string>
     {
         { Setting.SPOOF_LOCATION, "SpoofLocation" },
         { Setting.SPOOF_LATITUDE, "SpoofLatitude" },
-        { Setting.SPOOF_LONGITUDE, "SpoofLongitude" }
+        { Setting.SPOOF_LONGITUDE, "SpoofLongitude" },
+        { Setting.ADMIN_MODE, "InAdminMode" }
     };
 
     public void Init()
@@ -66,9 +97,6 @@ public class SettingsManager : MonoBehaviour, IInitialisable
     {
         m_spoofLocation = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.SPOOF_LOCATION], 0) == 1;
 
-        PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], "53.810614");
-        PlayerPrefs.SetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], "-1.561274");
-
         string latString = PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], "53.810614");
         string lonString = PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], "-1.561274");
 
@@ -76,10 +104,13 @@ public class SettingsManager : MonoBehaviour, IInitialisable
         double lon = double.Parse(lonString);
 
         m_spoofCoordinate = new Coordinate(lat, lon);
+
+        m_inAdminMode = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.ADMIN_MODE], 0) == 1;
     }
 
     private enum Setting
     {
-        SPOOF_LOCATION, SPOOF_LATITUDE, SPOOF_LONGITUDE
+        SPOOF_LOCATION, SPOOF_LATITUDE, SPOOF_LONGITUDE,
+        ADMIN_MODE
     }
 }

@@ -4,31 +4,43 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.Networking;
-using AngleSharp.Html.Parser;
-using AngleSharp;
-using AngleSharp;
+using Utils;
 using EasyMobile;
 
 public class SettingsCanvasManager : MonoBehaviour
 {
     [SerializeField] Toggle spoofLocationToggle;
     [SerializeField] TMP_InputField latitudeInputField, longitudeInputField;
-    [SerializeField] MyButton sendLogsButton;
-    [SerializeField] MyButton viewPrivacyPolicyButton;
+    [SerializeField] TextButton sendLogsButton;
+    [SerializeField] TextButton viewPrivacyPolicyButton;
+    [SerializeField] TextButton adminModeButton;
+    [SerializeField] TextMeshProUGUI versionText;
 
     private void Awake()
     {
-        spoofLocationToggle.onValueChanged.AddListener(isOn => SettingsManager.DoSpoofLocation = isOn);
+        //spoofLocationToggle.onValueChanged.AddListener(isOn => SettingsManager.DoSpoofLocation = isOn);
 
-        latitudeInputField.text = SettingsManager.SpoofCoordinate.latitude.ToString();
-        longitudeInputField.text = SettingsManager.SpoofCoordinate.longitude.ToString();
-        spoofLocationToggle.isOn = SettingsManager.DoSpoofLocation;
+        //latitudeInputField.text = SettingsManager.SpoofCoordinate.latitude.ToString();
+        //longitudeInputField.text = SettingsManager.SpoofCoordinate.longitude.ToString();
+        //spoofLocationToggle.isOn = SettingsManager.DoSpoofLocation;
 
-        latitudeInputField.onValueChanged.AddListener(s => ParseTextToCoord());
-        longitudeInputField.onValueChanged.AddListener(s => ParseTextToCoord());
+        //latitudeInputField.onValueChanged.AddListener(s => ParseTextToCoord());
+        //longitudeInputField.onValueChanged.AddListener(s => ParseTextToCoord());
 
         sendLogsButton.OnClick += SendLogsButton_OnClick;
         viewPrivacyPolicyButton.OnClick += ViewPrivacyPolicyButton_OnClick;
+        adminModeButton.OnClick += AdminModeButton_OnClick;
+
+        adminModeButton.Text = !SettingsManager.InAdminMode ? "Turn On Admin Mode" : "Turn Off Admin Mode";
+
+        versionText.text = Application.version;
+    }
+
+    private void AdminModeButton_OnClick()
+    {
+        SettingsManager.InAdminMode = !SettingsManager.InAdminMode;
+
+        adminModeButton.Text = !SettingsManager.InAdminMode ? "Turn On Admin Mode" : "Turn Off Admin Mode";
     }
 
     private void ViewPrivacyPolicyButton_OnClick()
@@ -38,7 +50,19 @@ public class SettingsCanvasManager : MonoBehaviour
 
     private void SendLogsButton_OnClick()
     {
-        //Sharing.ShareText("HI", "subject");
+        string log = LogUtil.GetMostRecentLog();
+
+        EmailManager.OpenDefaultApp(
+            "Manic Chords Dev Logs",
+            string.Format(
+                "Dearest Developer,\n\n" +
+                "This may look like nonsense I'm sending you but hopefully you'll be able to work out what it means!\n\n" +
+                "Sincerely,\n\n" +
+                "Friend\n\n" +
+                "{0}\n\n",
+                ZipUtil.CompressToString(log)
+            )
+        );
     }
 
     private void ParseTextToCoord()

@@ -354,6 +354,7 @@ GameObject:
   m_Component:
   - component: {fileID: 613807897}
   - component: {fileID: 613807898}
+  - component: {fileID: 613807899}
   m_Layer: 0
   m_Name: Schedule
   m_TagString: Untagged
@@ -385,6 +386,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ef520c238823c401daa2dd4989bf72f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &613807899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 613807896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75ae31da589e25c42a1defb6c07f8ad5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &632898676
@@ -951,7 +964,7 @@ GameObject:
   - component: {fileID: 1944685050}
   m_Layer: 0
   m_Name: Internal
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -982,7 +995,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0af9ab1d49cac7439827f2f522df654, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  scale: 1
+  scale: 2
   suffix: screen_shot
 --- !u!1 &2057650639
 GameObject:

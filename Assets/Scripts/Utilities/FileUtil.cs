@@ -145,7 +145,7 @@ namespace Utils
         // ********************************
 
         /// <summary>
-        /// Loads object from a json string. Object must implement <see cref="IJsonable"/>.
+        /// Loads object from a json string/>.
         /// </summary>
         public static T LoadFromPersistantData<T>(string filename)
         {
@@ -153,7 +153,7 @@ namespace Utils
         }
 
         /// <summary>
-        /// Loads object from a json string. Object must implement <see cref="IJsonable"/>.
+        /// Loads object from a json string/>.
         /// </summary>
         public static T LoadJsonFromResources<T>(string filename)
         {
@@ -183,7 +183,7 @@ namespace Utils
         }
 
         /// <summary>
-        /// Loads object from a json string. Object must implement <see cref="IJsonable"/>.
+        /// Loads object from a json string/>.
         /// </summary>
         public static T LoadJson<T>(string directory, string filename)
         {

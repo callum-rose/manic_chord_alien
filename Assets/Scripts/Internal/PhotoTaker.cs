@@ -18,13 +18,15 @@ public class PhotoTaker : MonoBehaviour
             TakeScreenShot();
     }
 
-    private void TakeScreenShot()
+    public void TakeScreenShot()
     {
         int screenShotNum = PlayerPrefs.GetInt("screen_shot", 0);
         string path = string.Format(
-                @"C:\Users\callu\Documents\GitHub\manic_chord_alien\Photos\{0}_{1}@{2}x.png",
+                @"C:\Users\callu\Documents\GitHub\manic_chord_alien\Photos\{0}_{1}_{2}x{3}@{4}x.png",
                 suffix,
                 screenShotNum,
+                Screen.width,
+                Screen.height,
                 scale
             );
 

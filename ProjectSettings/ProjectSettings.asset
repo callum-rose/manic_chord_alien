@@ -120,7 +120,7 @@ PlayerSettings:
     16:10: 1
     16:9: 1
     Others: 1
-  bundleVersion: 1.0.3
+  bundleVersion: 1.0.4
   preloadedAssets: []
   metroInputSource: 0
   wsaTransparentSwapchain: 0
@@ -164,8 +164,8 @@ PlayerSettings:
     Android: com.BalsamicBits.TheUnknown
     iPhone: com.BalsamicBits.TheUnknown
   buildNumber:
-    iPhone: 4
-  AndroidBundleVersionCode: 4
+    iPhone: 6
+  AndroidBundleVersionCode: 6
   AndroidMinSdkVersion: 16
   AndroidTargetSdkVersion: 0
   AndroidPreferredInstallLocation: 1
@@ -765,7 +765,7 @@ PlayerSettings:
   scriptingDefineSymbols:
     1: EASY_MOBILE
     4: EASY_MOBILE;CROSS_PLATFORM_INPUT;MOBILE_INPUT
-    7: EASY_MOBILE
+    7: EASY_MOBILE;AMPLIFY_SHADER_EDITOR
     13: EASY_MOBILE;CROSS_PLATFORM_INPUT
     14: EASY_MOBILE;CROSS_PLATFORM_INPUT;MOBILE_INPUT
     18: EASY_MOBILE

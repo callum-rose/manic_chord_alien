@@ -26,8 +26,9 @@ public class FestEventScriptableObject : ScriptableObject
             name,
             time,
             new TimeSpan(0, duration, 0),
-            stageId,
-            description
+            stageId.ToString(),
+            description,
+            -1
         );
     }
 }

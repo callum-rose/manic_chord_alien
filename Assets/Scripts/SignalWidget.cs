@@ -38,7 +38,7 @@ public class SignalWidget : MonoBehaviour
         for (int i = filledBarCount; i < barImages.Count; i++)
             barImages[i].color = offColour;
 
-        strengthText.text = accuracy.ToString();
+        strengthText.text = string.Format("{0:0}", accuracy);
     }
 
 

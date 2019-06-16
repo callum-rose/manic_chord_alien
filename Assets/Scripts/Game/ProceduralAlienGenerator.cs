@@ -41,7 +41,7 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
 
     public void Init()
     {
-        m_eventStartTime = ScheduleManager.Instance.GetScheduledEvents().Min(e => e.StartTime).AddDays(-1);
+        m_eventStartTime = new DateTime(2019, 6, 16);
 
         float aliensOverLastLifeSpan = (float)m_alienLifeSpan.TotalSeconds / m_generateAlienEveryXSeconds;
 

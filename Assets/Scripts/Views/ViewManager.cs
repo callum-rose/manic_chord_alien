@@ -98,7 +98,7 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         m_viewStack.Push(view);
     }
 
-    public void BackView()
+    public void BackView(ViewPassThroughData data = null)
     {
         if (m_viewStack.Count == 0)
             return;

@@ -1,22 +1,31 @@
 ﻿using UnityEngine;
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
+[Serializable]
 public struct FestEvent : IEquatable<FestEvent>
 {
+    // jsonable ones
     public string Name { get; private set; }
+    public string Location { get; private set; }
+    public string Description { get; private set; }
     public DateTime StartTime { get; private set; }
     public TimeSpan Duration { get; private set; }
-    public int Stage { get; private set; }
-    public string Description { get; private set; }
+    // used for editting events
+    public int Id { get; set; }
 
-    public FestEvent(string name, DateTime date, TimeSpan duration, int stage, string description)
+    private static readonly DateTime m_newYear19 = new DateTime(2019, 1, 1);
+
+    [JsonConstructor]
+    public FestEvent(string Name, DateTime StartTime, TimeSpan Duration, string Location, string Description, int Id)
     {
-        Name = name;
-        StartTime = date;
-        Duration = duration;
-        Stage = stage;
-        Description = description;
+        this.Name = Name;
+        this.StartTime = StartTime;
+        this.Duration = Duration;
+        this.Location = Location;
+        this.Description = Description;
+        this.Id = Id;
     }
 
     public override bool Equals(object obj)
@@ -28,23 +37,17 @@ public struct FestEvent : IEquatable<FestEvent>
     {
         return Name == other.Name &&
                StartTime == other.StartTime &&
-               Stage == other.Stage;
+               Location == other.Location;
     }
 
     public override string ToString()
     {
-        return string.Format("Event {0} at {1} on stage {2}", Name, StartTime, Stage);
+        return string.Format("Event {0} at {1} on {2}", Name, StartTime, Location);
     }
 
     public override int GetHashCode()
     {
-        var hashCode = 1175341983;
-        hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Name);
-        hashCode = hashCode * -1521134295 + StartTime.GetHashCode();
-        hashCode = hashCode * -1521134295 + EqualityComparer<TimeSpan>.Default.GetHashCode(Duration);
-        hashCode = hashCode * -1521134295 + Stage.GetHashCode();
-        hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Description);
-        return hashCode;
+        return Id;
     }
 
     public static bool operator ==(FestEvent event1, FestEvent event2)
