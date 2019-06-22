@@ -24,6 +24,8 @@ public class EventDataServerClient : Singleton<EventDataServerClient>
 
     private IEnumerator GetEventsRoutine(Action<bool, StoredEventData> callback, bool forceGet)
     {
+        LogUtil.Write("Trying to get new event data");
+
         // get last update time
         DateTime lastUpdated;
         if (!forceGet)
@@ -37,10 +39,19 @@ public class EventDataServerClient : Singleton<EventDataServerClient>
             lastUpdated = new DateTime(0);
         }
 
+        LogUtil.Write("Trying to get new event data 2");
+
+
         WWWForm form = new WWWForm();
         form.AddField("date", lastUpdated.ConvertToUnixTime().ToString());
 
-        UnityWebRequest www = UnityWebRequest.Get(m_url);
+        LogUtil.Write("Trying to get new event data 3");
+
+
+        UnityWebRequest www = UnityWebRequest.Get(@"http://balsamicbits.ddns.net");
+
+        LogUtil.Write("Trying to get new event data 4");
+
 
         yield return www.SendWebRequest();
 
@@ -66,7 +77,6 @@ public class EventDataServerClient : Singleton<EventDataServerClient>
         }
 
         string decompressedData = ZipUtil.Decompress(data);
-
         StoredEventData eventData = JsonConvert.DeserializeObject<StoredEventData>(decompressedData);
 
         callback?.Invoke(true, eventData);
@@ -76,6 +86,8 @@ public class EventDataServerClient : Singleton<EventDataServerClient>
 
     private IEnumerator UploadEventsRoutine(StoredEventData events, Action<bool> callback)
     {
+        LogUtil.Write("Trying to upload new event data");
+
         string data = JsonConvert.SerializeObject(events);
 
         WWWForm form = new WWWForm();

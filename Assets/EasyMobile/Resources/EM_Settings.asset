@@ -280,7 +280,8 @@ MonoBehaviour:
       mValue: android.permission.RECEIVE_BOOT_COMPLETED
   mPrivacySettings:
     mDefaultConsentDialog:
-      mContent: 'Click here to view the privacy policy <a href="https://www.iubenda.com/privacy-policy/51911123/full-legal">https://www.iubenda.com/privacy-policy/51911123/full-legal</a>
+      mContent: '</EM_CONSENT_BUTTON. Id = >Click here to view the privacy policy
+        <a href="https://www.iubenda.com/privacy-policy/51911123/full-legal">https://www.iubenda.com/privacy-policy/51911123/full-legal</a>
 
 
 '

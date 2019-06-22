@@ -11,11 +11,10 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
     public delegate void LocationServicesEvent(bool enabled);
     public static event LocationServicesEvent OnLocationServices;
 
-    private const float m_locationUpdateWait = 1;
-
     private bool m_locationServiceActive;
 
     private bool m_locationRoutineRunning;
+    private const double m_lowPassFilter = 0.5;
 
     public static bool m_spoofLocationRoutineRunning;
 
@@ -75,6 +74,12 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         OnLocationServices?.Invoke(m_locationServiceActive && Input.location.isEnabledByUser);
 
+        Coordinate lastFilteredCoord = new Coordinate
+        {
+            latitude = Input.location.lastData.latitude,
+            longitude = Input.location.lastData.longitude
+        };
+
         while (m_locationServiceActive && Input.location.isEnabledByUser && !SettingsManager.DoSpoofLocation)
         { 
             Coordinate coordinate = new Coordinate
@@ -83,11 +88,11 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
                 longitude = Input.location.lastData.longitude
             };
 
-            LogUtil.Write($"h: +-{Input.location.lastData.horizontalAccuracy}");
+            lastFilteredCoord = Coordinate.Lerp(lastFilteredCoord, coordinate, m_lowPassFilter);
 
-            OnLocationUpdateEvent?.Invoke(coordinate);
-                
-            yield return new WaitForSeconds(m_locationUpdateWait);
+            OnLocationUpdateEvent?.Invoke(lastFilteredCoord);
+
+            yield return null;
         }
 
         OnLocationServices?.Invoke(false);
@@ -115,9 +120,13 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         StartCoroutine(UpdateSpoofValuesRoutine());
 
+        Coordinate filteredCoord = SettingsManager.SpoofCoordinate;
+
         while (SettingsManager.DoSpoofLocation)
         {
-            OnLocationUpdateEvent?.Invoke(SettingsManager.SpoofCoordinate);
+            filteredCoord = Coordinate.Lerp(filteredCoord, SettingsManager.SpoofCoordinate, m_lowPassFilter * Time.deltaTime);
+
+            OnLocationUpdateEvent?.Invoke(filteredCoord);
 
             yield return null;
         }
