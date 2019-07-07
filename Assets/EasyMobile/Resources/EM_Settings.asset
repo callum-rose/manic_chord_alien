@@ -227,8 +227,8 @@ MonoBehaviour:
     mAutoInit: 1
     mAutoInitDelay: 0
     mIosAuthOptions: 7
-    mPushNotificationService: 0
-    mOneSignalAppId: 
+    mPushNotificationService: 1
+    mOneSignalAppId: 7734dc50-8875-46bc-99f8-c74eecdc7347
     mFirebaseTopics: []
     mCategoryGroups: []
     mDefaultCategory:
@@ -264,6 +264,20 @@ MonoBehaviour:
     - id: notification.category.event
       groupId: 
       name: Event
+      description: 
+      importance: 0
+      enableBadge: 1
+      lights: 1
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      vibration: 1
+      vibrationPattern: 
+      lockScreenVisibility: 2
+      sound: 1
+      soundName: 
+      actionButtons: []
+    - id: notification.category.push
+      groupId: 
+      name: Push
       description: 
       importance: 0
       enableBadge: 1
@@ -312,8 +326,8 @@ MonoBehaviour:
       mFeedbackButtonText: Send Feedback
     mMinimumAcceptedStars: 4
     mSupportEmail: callumrose1995@gmail.com
-    mIosAppId: 
-    mAnnualCap: 3
+    mIosAppId: 1465589450
+    mAnnualCap: 5
     mDelayAfterInstallation: 1
     mCoolingOffPeriod: 1
     mIgnoreContraintsInDevelopment: 0
@@ -331,5 +345,5 @@ MonoBehaviour:
   mIsGameServiceModuleEnable: 0
   mIsNotificationModuleEnable: 1
   mIsSharingModuleEnable: 0
-  mActiveModuleIndex: 6
+  mActiveModuleIndex: 8
   mIsSelectingModule: 0

@@ -61,7 +61,7 @@ public class GameCameraBoundsManager : MonoBehaviour
     {
         switch (state)
         {
-            case GameState.PRE_GAME:
+            case GameState.PRE_GAME_WAITING_FOR_NETWORK:
                 m_usingScale = preGameScale;
                 break;
 

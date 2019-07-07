@@ -8,8 +8,9 @@ namespace EasyMobile
 {
 	public static class EM_NotificationsConstants
 	{
-		public const string UserCategory_notification_category_game = "notification.category.game";
 		public const string UserCategory_notification_category_event = "notification.category.event";
+		public const string UserCategory_notification_category_game = "notification.category.game";
+		public const string UserCategory_notification_category_push = "notification.category.push";
 
 	}
 }

@@ -11,9 +11,10 @@ public struct Alien : IJsonable, IEquatable<Alien>
     public string Name;
     public DateTime AppearTime ;
     public DateTime DisappearTime ;
-    public Color Colour ;
     public Planet Planet;
     public InventoryItem FavouriteItem;
+
+    public int ColourId => Id;
 
     //public HexTile Tile { get; set; }
 
@@ -43,7 +44,7 @@ public struct Alien : IJsonable, IEquatable<Alien>
 
     public override string ToString()
     {
-        return string.Format("Alien ID {3} -> Name: {0}, Planet: {1}, Col: {2}", Name, Planet, Colour, Id);
+        return string.Format("Alien ID {2} -> Name: {0}, Planet: {1}", Name, Planet, Id);
     }
 
     public override int GetHashCode()

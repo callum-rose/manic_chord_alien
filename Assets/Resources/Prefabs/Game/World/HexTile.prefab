@@ -61,7 +61,7 @@ MeshRenderer:
   m_RenderingLayerMask: 4294967295
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 07808e70ffe0f4ed489c5b586d33fab8, type: 2}
+  - {fileID: 2100000, guid: 7a1f43ab7f6c15245bed6bdd1f3cefd7, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -109,6 +109,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sceneryContainer: {fileID: 4317366891518752708}
   alienContainer: {fileID: 6604680802858771575}
+  grassMaterial: {fileID: 2100000, guid: 07808e70ffe0f4ed489c5b586d33fab8, type: 2}
+  waterMaterial: {fileID: 2100000, guid: 7a1f43ab7f6c15245bed6bdd1f3cefd7, type: 2}
 --- !u!1 &1783135613520441085
 GameObject:
   m_ObjectHideFlags: 0

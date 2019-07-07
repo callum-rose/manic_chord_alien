@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using Utils;
 
-public class SettingsManager : MonoBehaviour, IInitialisable
-{
+public class SettingsManager : MonoBehaviour, IInitialisable {
+
+    [SerializeField] Coordinate spoofCoord;
 
     public delegate void SettingsEvent();
     public static event SettingsEvent OnSettingChange;
@@ -65,23 +66,37 @@ public class SettingsManager : MonoBehaviour, IInitialisable
                 m_inAdminMode = value;
                 PlayerPrefs.SetInt(m_setting2KeyDict[Setting.ADMIN_MODE], value ? 1 : 0);
 
-                //OnSettingChange?.Invoke();
-
                 ResetManager.ResetApp();
             }
         }
     }
 
+    public static bool UseCompassView
+    {
+        get => m_useCompassView;
+        set
+        {
+            if (value != m_useCompassView)
+            {
+                m_useCompassView = value;
+                PlayerPrefs.SetInt(m_setting2KeyDict[Setting.USE_COMPASS_VIEW], value ? 1 : 0);
+
+                OnSettingChange?.Invoke();
+            }
+        }
+    }
     private static bool m_spoofLocation;
     private static Coordinate m_spoofCoordinate;
     private static bool m_inAdminMode;
+    private static bool m_useCompassView;
 
     private static Dictionary<Setting, string> m_setting2KeyDict = new Dictionary<Setting, string>
     {
         { Setting.SPOOF_LOCATION, "SpoofLocation" },
         { Setting.SPOOF_LATITUDE, "SpoofLatitude" },
         { Setting.SPOOF_LONGITUDE, "SpoofLongitude" },
-        { Setting.ADMIN_MODE, "InAdminMode" }
+        { Setting.ADMIN_MODE, "InAdminMode" },
+        { Setting.USE_COMPASS_VIEW, "UseCompassView" },
     };
 
     public void Init()
@@ -90,13 +105,25 @@ public class SettingsManager : MonoBehaviour, IInitialisable
 
         LogUtil.Write("Settings loaded");
 
+        spoofCoord = SpoofCoordinate;
+
         Initialised = true;
+    }
+
+    private void OnValidate()
+    {
+        if (Time.time > 1)
+        {
+            SpoofCoordinate = spoofCoord;
+        }
     }
 
     private void Load()
     {
+        //
         m_spoofLocation = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.SPOOF_LOCATION], 0) == 1;
 
+        //
         string latString = PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LATITUDE], "53.810614");
         string lonString = PlayerPrefs.GetString(m_setting2KeyDict[Setting.SPOOF_LONGITUDE], "-1.561274");
 
@@ -105,12 +132,17 @@ public class SettingsManager : MonoBehaviour, IInitialisable
 
         m_spoofCoordinate = new Coordinate(lat, lon);
 
+        //
         m_inAdminMode = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.ADMIN_MODE], 0) == 1;
+
+        //
+        m_useCompassView = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.USE_COMPASS_VIEW], 0) == 1;
     }
 
     private enum Setting
     {
         SPOOF_LOCATION, SPOOF_LATITUDE, SPOOF_LONGITUDE,
-        ADMIN_MODE
+        ADMIN_MODE,
+        USE_COMPASS_VIEW
     }
 }

@@ -15,7 +15,7 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
 
     private DateTime m_eventStartTime;
 
-    private readonly int m_generateItemEveryXSeconds = 30;
+    private readonly int m_generateItemEveryXSeconds = 120;
     private readonly TimeSpan m_itemLifeSpan = new TimeSpan(2, 0, 0);
 
     private static readonly InventoryItem[] m_allItems = (InventoryItem[])Enum.GetValues(typeof(InventoryItem));

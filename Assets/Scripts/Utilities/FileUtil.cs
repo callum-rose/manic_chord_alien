@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace Utils
 {
@@ -61,8 +62,7 @@ namespace Utils
             //    return;
             //}
 
-            string dataString = JsonUtility.ToJson(data);
-            int initialByteSize = dataString.Length;
+            string dataString = JsonConvert.SerializeObject(data);
 
             WriteText(directory, filename, dataString, WriteMode.OVERWRITE);
         }
@@ -80,7 +80,7 @@ namespace Utils
             //    return;
             //}
 
-            string dataString = JsonUtility.ToJson(data);
+            string dataString = JsonConvert.SerializeObject(data);
 
             WriteText(directory, filename, dataString, WriteMode.APPEND_JSON);
         }
@@ -170,7 +170,7 @@ namespace Utils
             T dataObj;
             try
             {
-                dataObj = JsonUtility.FromJson<T>(dataString);
+                dataObj = JsonConvert.DeserializeObject<T>(dataString);
             }
             catch (Exception e)
             {
@@ -203,7 +203,7 @@ namespace Utils
             T dataObj;
             try
             {
-                dataObj = JsonUtility.FromJson<T>(dataString);
+                dataObj = JsonConvert.DeserializeObject<T>(dataString);
             }
             catch (Exception e)
             {
@@ -256,7 +256,7 @@ namespace Utils
             {
                 try
                 {
-                    T alien = JsonUtility.FromJson<T>(s);
+                    T alien = JsonConvert.DeserializeObject<T>(s);
                     dataList.Add(alien);
                 }
                 catch (Exception e)

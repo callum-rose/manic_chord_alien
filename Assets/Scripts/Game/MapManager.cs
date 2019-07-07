@@ -10,7 +10,6 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     [SerializeField] HexTileObj hexTilePrefab;
     [SerializeField] LayerMask mapLayerMask;
-    [SerializeField] Color waterCol, grassCol, dirtCol;
 
     public float HexSize => m_mapData.HexSize;
 
@@ -36,8 +35,27 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
         m_mapContainerTrans = new GameObject("Map Container").transform;
         m_mapContainerTrans.position = Vector3.zero;
 
-        m_mapData = FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
+        //if (MapDataManager.Instance.ReceivedData)
+        //{
+            // use existing data
+            m_mapData = MapDataManager.Instance.Data;
+            DeployMap();
+        //}
+        //else
+        //{
+        //    // wait for data
+        //    MapDataManager.Instance.WaitForData(
+        //        () =>
+        //        {
+        //            m_mapData = MapDataManager.Instance.Data;
+        //            DeployMap();
+        //        }
+        //    );
+        //}
+    }
 
+    private void DeployMap()
+    {
         if (m_mapData == null || !m_mapData.CheckPropertiesValid())
         {
             LogUtil.WriteError("Map data invalid. " + m_mapData);
@@ -218,13 +236,19 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
         tile.transform.localScale = Vector3.one * m_mapData.HexSize;
 
-        tile.transform.position = GetTilePosFromGrid(col, row);
+        float y;
+        switch (tile.DataObject.type)
+        {
+            case TileType.WATER:
+                y = -0.5f;
+                break;
 
-        tile.MeshRnderer.GetPropertyBlock(m_block);
+            default:
+                y = 0;
+                break;
+        }
 
-        Color colour = grassCol;
-        m_block.SetColor("_Colour", colour);
-        tile.MeshRnderer.SetPropertyBlock(m_block);
+        tile.transform.position = GetTilePosFromGrid(col, row).SetY(y);
     }
 
     private Vector3 GetTilePosFromGrid(int col, int row)

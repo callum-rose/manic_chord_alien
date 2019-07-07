@@ -42,7 +42,7 @@ public class AlienCard : MyButton, IDataObject<Alien> {
         DataObject = dataObj;
 
         nameText.text = DataObject.Name;
-        itemText.text = DataObject.Planet.ToString();
+        itemText.text = PlanetHelper.GetNameForPlanet(DataObject.Planet);
         itemText.text = ItemObjectManager.Instance.GetAssetForItem(DataObject.FavouriteItem).name;
 
         // make model

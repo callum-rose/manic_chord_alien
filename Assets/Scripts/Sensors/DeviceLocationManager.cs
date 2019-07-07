@@ -2,6 +2,7 @@
 using UnityEngine;
 using Utils;
 using CustomExtensions;
+using System;
 
 public class DeviceLocationManager : MonoBehaviour, IInitialisable
 {
@@ -18,7 +19,15 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     public static bool m_spoofLocationRoutineRunning;
 
+    private DateTime m_lastAccuracyPoorNotificationTime;
+
     public bool Initialised { get; set; }
+
+    private void Awake()
+    {
+        PermissionsManager.Instance.OnPermissionAccepted += OnPermissionAccepted;
+        PermissionsManager.Instance.OnPermissionAccepted += OnPermissionDeclined;
+    }
 
     private void OnEnable()
     {
@@ -81,14 +90,16 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         };
 
         while (m_locationServiceActive && Input.location.isEnabledByUser && !SettingsManager.DoSpoofLocation)
-        { 
+        {
+            TestLocationAccuracy();
+
             Coordinate coordinate = new Coordinate
             {
                 latitude = Input.location.lastData.latitude,
                 longitude = Input.location.lastData.longitude
             };
 
-            lastFilteredCoord = Coordinate.Lerp(lastFilteredCoord, coordinate, m_lowPassFilter);
+            lastFilteredCoord = Coordinate.Lerp(lastFilteredCoord, coordinate, m_lowPassFilter * Time.deltaTime);
 
             OnLocationUpdateEvent?.Invoke(lastFilteredCoord);
 
@@ -101,6 +112,22 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         LogUtil.Write("Stopping location service");
 
         m_locationRoutineRunning = false;
+
+
+    }
+
+    private void TestLocationAccuracy()
+    {
+        if (Input.location.lastData.horizontalAccuracy > 30)
+        {
+            // location accuracy is bad
+            if ((DateTime.Now - m_lastAccuracyPoorNotificationTime).TotalMinutes >= 5)
+            {
+                // 5 mins since notification
+                MessageManager.Instance.Show("Your phone's location data unfortunately isn't being to accurate right now. This might make your ship move strangely!", "Okie Dokey");
+                m_lastAccuracyPoorNotificationTime = DateTime.Now;
+            }
+        }
     }
 
     private IEnumerator UpdateSpoofLocationRoutine()
@@ -185,17 +212,16 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
             return;
 
         void grantAccessAction() => PermissionsManager.Instance.RequestPermission(PermissionType.LOCATION);
-        PermissionsManager.Instance.OnPermissionAccepted += OnPermissionAccepted;
-        PermissionsManager.Instance.OnPermissionAccepted += OnPermissionDeclined;
 #else
         void grantAccessAction() => StartCoroutine(UpdateLocationRoutine());
 #endif
 
         MessageManager.Instance.Show(
-            "This game needs access to your location so you can start finding aliens. Can you grant permission?",
+            "This game needs access to your location so you can start finding aliens. This data is not saved or sent anywhere. Can you grant permission?",
             "No",
             "Yep!",
-            grantAccessAction
+            grantAccessAction,
+            RequestPermissions
         );
     }
 

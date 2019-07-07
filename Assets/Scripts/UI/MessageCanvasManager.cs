@@ -60,7 +60,7 @@ public class MessageCanvasManager : MonoBehaviour
     {
         clickShield.Hide();
 
-        container.DOAnchorPosY(-Screen.height, 0.5f)
+        container.DOAnchorPosY(Screen.height, 0.5f)
             .SetEase(Ease.InCubic)
             .OnComplete(() => Destroy(gameObject));
     }

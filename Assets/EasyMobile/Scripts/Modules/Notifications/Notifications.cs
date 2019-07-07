@@ -223,6 +223,9 @@ namespace EasyMobile
         {
             var id = NextLocalNotificationId();
             LocalNotificationClient.ScheduleLocalNotification(id, triggerDate, content);
+
+            Utils.LogUtil.Write("Scheduled notification for " + triggerDate);
+
             return id;
         }
 

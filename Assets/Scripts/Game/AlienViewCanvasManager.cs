@@ -27,7 +27,7 @@ public class AlienViewCanvasManager : MonoBehaviour, IDataObject<Alien>
         InventoryItemAsset asset = ItemObjectManager.Instance.GetAssetForItem(DataObject.FavouriteItem);
 
         nameText.text = DataObject.Name;
-        planetText.text = "Planet - " + DataObject.Planet.ToString().ToUpper();
+        planetText.text = "Planet - " + PlanetHelper.GetNameForPlanet(DataObject.Planet);
         itemText.text = "Likes - " + asset.name;
 
         if (AlienItemManager.Instance.HasAlienBeenGivenItem(DataObject))

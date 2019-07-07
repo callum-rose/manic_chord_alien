@@ -10,6 +10,10 @@ public class InventoryManager : Singleton<InventoryManager>, IInitialisable
 
     public bool Initialised { get; set; }
 
+    public int TotalItemsCollected { get; private set; }
+
+    private const string m_itemsCollectsPrefKey = "Total Items Collected";
+
     private List<Item> m_ownedItems;
 
     public void Init()
@@ -19,20 +23,17 @@ public class InventoryManager : Singleton<InventoryManager>, IInitialisable
         Initialised = true;
     }
 
-    private void OnEnable()
+    private void Awake()
     {
-        InventoryItemObj.OnPlayerInteract += OnNearItem;
-    }
+        InventoryItemObj.OnPlayerInteract += OnCollectItem;
 
-    private void OnDisable()
-    {
-        InventoryItemObj.OnPlayerInteract -= OnNearItem;
+        TotalItemsCollected = PlayerPrefs.GetInt(m_itemsCollectsPrefKey, 0);
     }
 
     protected override void OnDestroy()
     {
         base.OnDestroy();
-        InventoryItemObj.OnPlayerInteract -= OnNearItem;
+        InventoryItemObj.OnPlayerInteract -= OnCollectItem;
     }
 
     public int GetItemCount()
@@ -76,11 +77,23 @@ public class InventoryManager : Singleton<InventoryManager>, IInitialisable
         return true;
     }
 
-    private void OnNearItem(InventoryItemObj itemObj)
+    private void OnCollectItem(InventoryItemObj itemObj)
     {
         AddItem(itemObj.DataObject);
 
         LogUtil.Write("Got item " + itemObj.DataObject.item);
+
+        if (TotalItemsCollected == 0)
+        {
+            // first item
+            MessageManager.Instance.Show(
+                "Cool! You collected your first item. An alien you've met might like as a present!", 
+                "Exciting!"
+            );
+        }
+
+        TotalItemsCollected++;
+        PlayerPrefs.SetInt(m_itemsCollectsPrefKey, TotalItemsCollected);
 
         OnGotItem?.Invoke(itemObj.DataObject);
     }

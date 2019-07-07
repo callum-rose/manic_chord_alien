@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using EasyMobile;
 using System;
+using Utils;
 
 public class NotificationsManager : Singleton<NotificationsManager>
 {
@@ -14,7 +15,7 @@ public class NotificationsManager : Singleton<NotificationsManager>
         {
             // request permissions
             MessageManager.Instance.Show(
-                "Can we let you know when a Manic Chord event is soon?",
+                "Can we let you know when a Manic Chord event is soon by sending you notifications?",
                 "Decline",
                 "Yeah!",
                 Notifications.GrantDataPrivacyConsent,
@@ -26,6 +27,7 @@ public class NotificationsManager : Singleton<NotificationsManager>
 
         if (Notifications.DataPrivacyConsent == ConsentStatus.Revoked)
         {
+            LogUtil.WriteWarning("Notifications permission revoked");
             return;
         }
 
@@ -78,6 +80,7 @@ public class NotificationsManager : Singleton<NotificationsManager>
         };
 
         if (DateTime.Now > time)
+            // now irrelevant so skip it
             return;
 
         if (!Notifications.IsInitialized())
@@ -89,6 +92,8 @@ public class NotificationsManager : Singleton<NotificationsManager>
         }
 
         Notifications.ScheduleLocalNotification(time, content);
+
+        LogUtil.Write("Scheduled notification with title: " + content.title);
     }
 
     public void GetAllScheduled(Action<NotificationRequest[]> callback)
@@ -99,6 +104,8 @@ public class NotificationsManager : Singleton<NotificationsManager>
     public void ClearAllScheduled()
     {
         Notifications.CancelAllPendingLocalNotifications();
+
+        LogUtil.Write("Cancalled all notifications");
     }
 
     private void OnLocalNotificationOpened(EasyMobile.LocalNotification notification)

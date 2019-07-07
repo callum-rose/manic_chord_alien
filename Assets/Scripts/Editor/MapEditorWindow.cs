@@ -25,13 +25,14 @@ class MapEditorWindow : EditorWindow
 
     private Vector2 scrollPos;
     private Vector2 lastMousePos;
-    private Rect bgMapUV = new Rect(0.192f, 0.02f, 0.47f, 0.96f);
+    private Rect bgMapUV = new Rect(0.03f, 0.14f, 0.93f, 0.62f);
 
     private EditorState state = EditorState.TYPE_SET;
 
     private TileType currentSetType = TileType.EMPTY;
     private bool currentSetSpawn = true;
     private bool showTypeWithSpawn = true;
+    private bool canOverrideVoidTiles = false;
 
     private bool isFilling;
     private int brushSize = 1;
@@ -63,7 +64,7 @@ class MapEditorWindow : EditorWindow
     public static void ShowWindow()
     {
         window = GetWindow(typeof(MapEditorWindow)) as MapEditorWindow;
-        window.position = new Rect(400, 100, 700, 700);
+        window.position = new Rect(400, 100, 700, 800);
     }
 
     private void OnEnable()
@@ -71,7 +72,7 @@ class MapEditorWindow : EditorWindow
         mapData = Utils.FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
 
         hexTex = EditorGUIUtility.Load("hex.png") as Texture2D;
-        realMapTex = EditorGUIUtility.Load("hyde_park_map.jpg") as Texture2D;
+        realMapTex = EditorGUIUtility.Load("wilder_wild_map.jpeg") as Texture2D;
         hexMaterial = EditorGUIUtility.Load("HexMat.mat") as Material;
     }
 
@@ -82,7 +83,7 @@ class MapEditorWindow : EditorWindow
         GUILayout.BeginVertical();
 
         // tools
-        GUILayout.BeginArea(new Rect(0, 0, position.width, 100));
+        GUILayout.BeginArea(new Rect(0, 0, position.width, 200));
 
         GUILayout.BeginHorizontal();
 
@@ -108,6 +109,7 @@ class MapEditorWindow : EditorWindow
         if (GUILayout.Button("Set bg map"))
             state = EditorState.BG_MAP_SET;
         GUI.backgroundColor = defaultUICol;
+
         GUILayout.EndHorizontal();
 
         if (state == EditorState.TYPE_SET)
@@ -125,6 +127,8 @@ class MapEditorWindow : EditorWindow
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
+
+            canOverrideVoidTiles = GUILayout.Toggle(canOverrideVoidTiles, "Override Voids", GUILayout.Width(100));
 
             GUILayout.Label("Current tile set type:");
 
@@ -264,7 +268,7 @@ class MapEditorWindow : EditorWindow
                     {
                         if (state == EditorState.TYPE_SET)
                         {
-                            if (mapData.Tiles[mapData.GridWidth * hexes[j].y + hexes[j].x].type != TileType.VOID)
+                            if (mapData.Tiles[mapData.GridWidth * hexes[j].y + hexes[j].x].type != TileType.VOID || canOverrideVoidTiles)
                                 mapData.Tiles[mapData.GridWidth * hexes[j].y + hexes[j].x].type = currentSetType;
                         }
                         else if (state == EditorState.SPAWN_SET)

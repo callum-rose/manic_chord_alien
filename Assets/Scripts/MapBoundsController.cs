@@ -93,7 +93,8 @@ public class MapBoundsController : MonoBehaviour, IInitialisable {
     {
         switch (state)
         {
-            case GameState.PRE_GAME:
+            case GameState.PRE_GAME_WAITING_FOR_NETWORK:
+            case GameState.PRE_GAME_GOT_NETWORK:
                 m_usingSize = preGameSize;
                 break;
 

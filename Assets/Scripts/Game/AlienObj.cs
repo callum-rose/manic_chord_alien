@@ -59,7 +59,7 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
         foreach (Renderer r in bodyRenderers)
         {
             r.GetPropertyBlock(block);
-            block.SetColor("_Color", DataObject.Colour);
+            block.SetColor("_Color", AlienColourHelper.Instance.GetProceeduralColour(DataObject.ColourId));
             r.SetPropertyBlock(block);
         }
 

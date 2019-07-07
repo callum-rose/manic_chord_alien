@@ -42,7 +42,8 @@ public class WorldBendManager : Singleton<WorldBendManager>
     {
         switch (state)
         {
-            case GameState.PRE_GAME:
+            case GameState.PRE_GAME_WAITING_FOR_NETWORK:
+            case GameState.PRE_GAME_GOT_NETWORK:
                 m_curvedWorldController.curvatureSize = 40;
                 m_curvedWorldController.pivotPoint = mainCamTransform;
                 m_curvedWorldController.curvatureOffset = 0;

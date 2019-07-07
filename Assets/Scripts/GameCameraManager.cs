@@ -44,11 +44,15 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
     private void OnDisable()
     {
         GameStateManager.OnStateChange -= OnGameStateChange;
+        DeviceOrientationManager.OnCompassUpdateEvent -= DeviceOrientationManager_OnCompassUpdateEvent;
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
+
         GameStateManager.OnStateChange -= OnGameStateChange;
+        DeviceOrientationManager.OnCompassUpdateEvent -= DeviceOrientationManager_OnCompassUpdateEvent;
     }
 
     private void LateUpdate()
@@ -59,7 +63,7 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
         lookTrans.position = playerTrans.position;
 
         bool touchesExist = Input.touchCount > 0;
-        mainCam.m_RecenterToTargetHeading.m_enabled = !touchesExist;
+        mainCam.m_RecenterToTargetHeading.m_enabled = !touchesExist && SettingsManager.UseCompassView;
         
         if (touchesExist)
         {
@@ -87,7 +91,8 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
     {
         switch (state)
         {
-            case GameState.PRE_GAME:
+            case GameState.PRE_GAME_WAITING_FOR_NETWORK:
+            case GameState.PRE_GAME_GOT_NETWORK:
                 mainCam.gameObject.SetActive(false);
                 preGamePanCam.gameObject.SetActive(true);
                 break;
@@ -105,6 +110,9 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
 
     private void DeviceOrientationManager_OnCompassUpdateEvent(float yAngle)
     {
+        if (!SettingsManager.UseCompassView)
+            return;
+
         mainCam.m_Heading.m_Bias = yAngle;
     }
 }

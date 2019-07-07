@@ -96,15 +96,16 @@ public class DeviceOrientationManager : MonoBehaviour
             Input.compass.enabled = true;
 #endif
 
-            // turn compass in quaternion
+            // make filter less sensitive if device z isn't pointing up
+            float sensitivityFactor = Mathf.Lerp(0.1f, 1, Mathf.Abs(Input.acceleration.z));
+
+            // turn compass into quaternion
             Quaternion newQuat = Quaternion.Euler(0, Input.compass.trueHeading, 0);
             // filter
-            Quaternion filteredQuat = Quaternion.Slerp(lastQuat, newQuat, lowPassFilter);
+            Quaternion filteredQuat = Quaternion.Slerp(lastQuat, newQuat, lowPassFilter * sensitivityFactor);
 
             if (Quaternion.Angle(newQuat, filteredQuat) > rotationChangeThreshold)
             {
-                print(Input.acceleration);
-
                 // get y angle
                 float filteredHeading = filteredQuat.eulerAngles.y;
 

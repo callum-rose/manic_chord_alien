@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 87558022}
   - component: {fileID: 87558025}
   - component: {fileID: 87558026}
+  - component: {fileID: 87558027}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -230,7 +231,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75ae31da589e25c42a1defb6c07f8ad5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  message: Server message
+--- !u!114 &87558027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87558021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: beb49b9d969fb9b448f0e62ebdfaa334, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &760037754
 GameObject:
   m_ObjectHideFlags: 0

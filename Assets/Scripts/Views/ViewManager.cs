@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Utils;
+using UnityEngine.UI;
 using System.Linq;
 using System;
 
@@ -116,11 +117,30 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
         int sceneIndex = GetSceneManagerIndexFor(view);
         Scene scene = SceneManager.GetSceneAt(sceneIndex);
-            
+
         GameObject[] rootObjs = scene.GetRootGameObjects();
+        List<GameObject> keptActiveGameObjects = new List<GameObject>();
         foreach (GameObject g in rootObjs)
+        {
             if (!g.tag.Equals("KeepActiveOnSceneChange"))
+            {
                 g.SetActive(false);
+            }
+            else
+            {
+                keptActiveGameObjects.Add(g);
+            }
+        }
+        
+        foreach (GameObject g in keptActiveGameObjects)
+        {
+            // turn off all graohics raycasters in this scene to stop click blocking
+            GraphicRaycaster gr = g.GetComponent<GraphicRaycaster>();
+            if (gr != null)
+            {
+                gr.enabled = false;
+            }
+        }
     }
 
     private void UnhideView(View view)
@@ -134,8 +154,27 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
         SceneManager.SetActiveScene(scene);
 
         GameObject[] rootObjs = scene.GetRootGameObjects();
+        List<GameObject> keptActiveGameObjects = new List<GameObject>();
         foreach (GameObject g in rootObjs)
+        {
+            if (g.tag.Equals("KeepActiveOnSceneChange"))
+            {
+                keptActiveGameObjects.Add(g);
+            }
+
             g.SetActive(true);
+        }
+
+        foreach (GameObject g in keptActiveGameObjects)
+        {
+            // turn off all graohics raycasters in this scene to stop click blocking
+            GraphicRaycaster gr = g.GetComponent<GraphicRaycaster>();
+            if (gr != null)
+            {
+                gr.enabled = true;
+            }
+        }
+
 
         OnViewLoaded?.Invoke(view);
     }

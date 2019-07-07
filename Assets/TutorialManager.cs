@@ -8,6 +8,15 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] bool forceTutorial;
 #endif
 
+    public bool HasCompletedTutorial { get; private set; }
+
+    private const string m_completedTutorialPrefKey = "Has Completed Tutorial";
+
+    private void Awake()
+    {
+        HasCompletedTutorial = PlayerPrefs.GetInt(m_completedTutorialPrefKey, 0) == 1;
+    }
+
     private void OnEnable()
     {
         GameStateManager.OnStateChange += GameStateManager_OnStateChange;
@@ -48,7 +57,7 @@ public class TutorialManager : MonoBehaviour
     private void Tutorial_0()
     {
         MessageManager.Instance.Show(
-            "Hi! And welcome! Your world is full of hidden aliens. Many have gathered here this weekend...", 
+            "Welcome alien trackers to this SFS extra-terrestrial finder! Your world is full of hidden aliens, and many have gathered here at Deer Shed!", 
             "Interesting!", 
             firstButtonAction: Tutorial_1
         );
@@ -57,7 +66,7 @@ public class TutorialManager : MonoBehaviour
     private void Tutorial_1()
     {
         MessageManager.Instance.Show(
-            "This app will help you to see them! Walk around and you'll run into some!",
+            "The more alien's you befriend the more points you receive!",
             "Neat!",
             firstButtonAction: Tutorial_2
         );
@@ -66,7 +75,7 @@ public class TutorialManager : MonoBehaviour
     private void Tutorial_2()
     {
         MessageManager.Instance.Show(
-            "We want these aliens to be our friends! Perhaps they will like us more if we give them presents!",
+            "You start your journey as Amateur Ufologist, but with sharp eyes and careful creeping you are sure to quickly advance!",
             "Woo!",
             firstButtonAction: Tutorial_3
         );
@@ -75,9 +84,37 @@ public class TutorialManager : MonoBehaviour
     private void Tutorial_3()
     {
         MessageManager.Instance.Show(
+            "Watch out for random objects which can be kept in your gift store and offered to aliens in return for extra points!",
+            "So Generous!",
+            firstButtonAction: Tutorial_4
+        );
+    }
+
+    private void Tutorial_4()
+    {
+        MessageManager.Instance.Show(
             "We can't guarantee aliens won't appear in places that you human shouldn't be! Will you make sure to mind your surroundings?",
-            "I will!",
-            firstButtonAction: () => Destroy(gameObject)
+            "I will! Let's go!",
+            firstButtonAction: () =>
+            {
+                Destroy(gameObject);
+                HasCompletedTutorial = true;
+                PlayerPrefs.SetInt(m_completedTutorialPrefKey, 1);
+            }
+        );
+    }
+
+    private void Tutorial_5()
+    {
+        MessageManager.Instance.Show(
+            "Well what are you waiting for? Off you go and see what you can discover!",
+            "Let's Go!",
+            firstButtonAction: () =>
+            {
+                Destroy(gameObject);
+                HasCompletedTutorial = true;
+                PlayerPrefs.SetInt(m_completedTutorialPrefKey, 1);
+            }
         );
     }
 }

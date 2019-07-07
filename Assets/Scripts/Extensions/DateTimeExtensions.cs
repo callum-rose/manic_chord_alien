@@ -12,7 +12,7 @@ namespace CustomExtensions
         {
             DateTime sTime = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-            return (long)(datetime - sTime).TotalSeconds;
+            return (long)(datetime.ToUniversalTime() - sTime).TotalSeconds;
         }
     }
 }

@@ -1,9 +1,11 @@
-﻿using System.Collections;
+﻿
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
 using System;
 using Utils;
+using Newtonsoft.Json;
 
 public class ScheduleManager : Singleton<ScheduleManager> {
 
@@ -15,7 +17,14 @@ public class ScheduleManager : Singleton<ScheduleManager> {
 
     public void Start()
     {
-        m_festEvents = FileUtil.LoadFromPersistantData<StoredEventData>(m_savedEventsFile).events;
+        m_festEvents = FileUtil.LoadFromPersistantData<List<FestEvent>>(m_savedEventsFile);
+        
+        if (m_festEvents == null || m_festEvents.Count == 0)
+        {
+            // first time so populate with this hard coded data for now
+            m_festEvents = FileUtil.LoadJsonFromResources<List<FestEvent>>("SaveData/events_data");
+            LogUtil.Write("Create event data from resrouces");
+        }
 
         LoadScheduleFromServer();
     }
@@ -24,20 +33,6 @@ public class ScheduleManager : Singleton<ScheduleManager> {
     {
         // return new list so original cant be editted outside this class
         return new List<FestEvent>(m_festEvents);
-    }
-
-    public void UploadEvents()
-    {
-        EventDataServerClient.Instance.UploadEventsToServer(
-            new StoredEventData { events = m_festEvents }, 
-            success =>
-            {
-                if (success)
-                    MessageManager.Instance.Show("Events successfully uploaded", "Tidy");
-                else
-                    MessageManager.Instance.Show("Event upload failed. Try again later and / or send the dev the logs from settings", "Can do");
-            }
-        );
     }
 
     public void QueueEditEvent(FestEvent e)
@@ -62,36 +57,40 @@ public class ScheduleManager : Singleton<ScheduleManager> {
     private void LoadScheduleFromServer()
     {
         bool forceGet = m_festEvents == null || m_festEvents.Count == 0;
-        EventDataServerClient.Instance.GetEventsFromServer(OnScheduleServerData, forceGet);
+        MyEventDataServerClient.GetEventsFromServer(OnScheduleServerData, forceGet);
     }
 
-    private void OnScheduleServerData(bool success, StoredEventData eventData)
+    private void OnScheduleServerData(bool success, List<FestEvent> events)
     {
         if (!success)
         {
             // try again
+            LogUtil.WriteError("Request failed");
             StartCoroutine(WaitForNextEventsRequestRoutine());
             return;
         }
 
-        if (eventData.events == null || eventData.events.Count == 0)
+        if (events == null || events.Count == 0)
         {
+            LogUtil.Write("No new data");
             // no new data
         }
         else
         {
-            m_festEvents = eventData.events;
+            LogUtil.Write("There is new data");
+
+            m_festEvents = events.ToList();
 
             // write to file
-            FileUtil.SaveAsJsonToPersistantData(m_savedEventsFile, eventData);
-        }
+            FileUtil.SaveAsJsonToPersistantData(m_savedEventsFile, events);
 
-        UpdateNotifications();
+            UpdateNotifications();
+        }
     }
 
     private IEnumerator WaitForNextEventsRequestRoutine()
     {
-        yield return new WaitForSeconds(30);
+        yield return new WaitForSeconds(10);
 
         LoadScheduleFromServer();
     }
@@ -108,5 +107,7 @@ public class ScheduleManager : Singleton<ScheduleManager> {
                 f.StartTime - new TimeSpan(1, 0, 0)
             );
         }
+
+        LogUtil.Write("Updating all notifications");
     }
 }

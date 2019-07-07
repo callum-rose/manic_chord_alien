@@ -67,27 +67,21 @@ public class StatsManager : Singleton<StatsManager>
 
     private void Awake()
     {
+        //
         TotalPoints = PlayerPrefs.GetInt("Points", 0);
+
+        //
         m_storedCurrentLevel = CurrentLevel;
 
+        //
         PlayCount = PlayerPrefs.GetInt("Play Count", 0) + 1;
         PlayerPrefs.SetInt("Play Count", PlayCount);
-    }
 
-    private void OnEnable()
-    {
+        // events
         AlienMeetManager.OnMetAlien += OnMetAlien;
         AlienItemManager.OnAlienGotItem += OnAlienGotItem;
         InventoryManager.OnGotItem += OnGotItem;
         GameStateManager.OnGameStateLoaded += OnGameStateLoad;
-    }
-
-    private void OnDisable()
-    {
-        AlienMeetManager.OnMetAlien -= OnMetAlien;
-        AlienItemManager.OnAlienGotItem -= OnAlienGotItem;
-        InventoryManager.OnGotItem -= OnGotItem;
-        GameStateManager.OnGameStateLoaded -= OnGameStateLoad;
     }
 
     protected override void OnDestroy()
@@ -132,11 +126,11 @@ public class StatsManager : Singleton<StatsManager>
     {
         TotalPoints += m_event2PointsDict[e];
 
-        OnGotPoints?.Invoke(e);
-
         SavePoints();
 
         CheckLevel();
+
+        OnGotPoints?.Invoke(e);
     }
 
     private void SavePoints()

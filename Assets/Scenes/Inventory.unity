@@ -311,8 +311,9 @@ MonoBehaviour:
   m_text: You haven't got any items in your inventory at the moment! Walk around and
     you'll find some stuff
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 70f5dec21321d06469250f7ee956d3f0, type: 2}
+  m_sharedMaterial: {fileID: 2053219880424912251, guid: 70f5dec21321d06469250f7ee956d3f0,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -354,7 +355,7 @@ MonoBehaviour:
   m_enableWordWrapping: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
-  m_firstOverflowCharacterIndex: -1
+  m_firstOverflowCharacterIndex: 71
   m_linkedTextComponent: {fileID: 0}
   m_isLinkedTextComponent: 0
   m_isTextTruncated: 0
@@ -389,7 +390,7 @@ MonoBehaviour:
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_spriteAnimator: {fileID: 0}
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_subTextObjects:
   - {fileID: 0}
   - {fileID: 0}
@@ -518,15 +519,20 @@ PrefabInstance:
       propertyPath: m_Pivot.y
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 8778595588239671830, guid: a12253f97388b4e35a3149ea5b82a9ee,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -31.849998
+      objectReference: {fileID: 0}
     - target: {fileID: 7952746218371403998, guid: a12253f97388b4e35a3149ea5b82a9ee,
         type: 3}
       propertyPath: m_textInfo.characterCount
-      value: 9
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 7952746218371403998, guid: a12253f97388b4e35a3149ea5b82a9ee,
         type: 3}
       propertyPath: m_textInfo.wordCount
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7952746218371403998, guid: a12253f97388b4e35a3149ea5b82a9ee,
         type: 3}
@@ -541,7 +547,12 @@ PrefabInstance:
     - target: {fileID: 7952746218371403998, guid: a12253f97388b4e35a3149ea5b82a9ee,
         type: 3}
       propertyPath: m_text
-      value: Inventory
+      value: Gift Store
+      objectReference: {fileID: 0}
+    - target: {fileID: 7952746218371403998, guid: a12253f97388b4e35a3149ea5b82a9ee,
+        type: 3}
+      propertyPath: m_textInfo.spaceCount
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8888811986243720636, guid: a12253f97388b4e35a3149ea5b82a9ee,
         type: 3}
@@ -562,11 +573,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_textInfo.pageCount
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8778595588239671830, guid: a12253f97388b4e35a3149ea5b82a9ee,
-        type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -31.849998
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a12253f97388b4e35a3149ea5b82a9ee, type: 3}
@@ -1016,7 +1022,7 @@ MonoBehaviour:
   m_ChildAlignment: 1
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 400, y: 400}
+  m_CellSize: {x: 400, y: 500}
   m_Spacing: {x: 50, y: 50}
   m_Constraint: 0
   m_ConstraintCount: 2

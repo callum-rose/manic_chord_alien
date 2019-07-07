@@ -6,10 +6,13 @@ using System;
 public class LevelUpManager : MonoBehaviour
 {
     [SerializeField] LevelCanvasManager levelCanvasManagerPrefab;
+    [SerializeField] UILevelUpParticles levelUpParticlesPrefab;
 
     private Queue<Action> m_actionQueue = new Queue<Action>();
 
     private Queue<PointEvent> m_undisplayedPointsEvents = new Queue<PointEvent>();
+
+    private bool m_wasLevelChange;
 
     private void OnEnable()
     {
@@ -53,14 +56,7 @@ public class LevelUpManager : MonoBehaviour
     private void OnLevelChange(Level level)
     {
         // queue pop up for returning to main screen
-        m_actionQueue.Enqueue(
-            () =>
-            {
-                LevelCanvasManager lcm = Instantiate(levelCanvasManagerPrefab);
-                lcm.Setup(m_undisplayedPointsEvents);
-                m_undisplayedPointsEvents.Clear();
-            }
-        );
+        m_wasLevelChange = true;
     }
 
     private void OnGotPoints(PointEvent e)
@@ -86,5 +82,11 @@ public class LevelUpManager : MonoBehaviour
         LevelCanvasManager lcm = Instantiate(levelCanvasManagerPrefab);
         lcm.Setup(m_undisplayedPointsEvents);
         m_undisplayedPointsEvents.Clear();
+
+        if (m_wasLevelChange)
+        {
+            Instantiate(levelUpParticlesPrefab);
+            m_wasLevelChange = false;
+        }
     }
 }

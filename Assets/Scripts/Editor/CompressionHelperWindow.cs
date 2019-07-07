@@ -49,6 +49,43 @@ public class CompressionHelperWindow : EditorWindow
 
         GUILayout.EndHorizontal();
 
+        // info
+        
+        GUILayout.BeginHorizontal();
+
+        int decompressedSize = decompressedText?.Length ?? 0;
+        int compressedSize = compressedText?.Length ?? 0;
+
+        string decompressedSizeStr = decompressedSize.ToString();
+        StringBuilder decompressedSB = new StringBuilder();
+        for (int i = decompressedSizeStr.Length - 1; i >= 0; i--)
+        {
+            decompressedSB.Append(decompressedSizeStr[i]);
+            if ((i - decompressedSizeStr.Length + 1) % 3 == 2)
+            {
+                decompressedSB.Append(",");
+            }
+        }
+
+        string compressedSizeStr = compressedSize.ToString();
+        StringBuilder compressedSB = new StringBuilder();
+        for (int i = compressedSizeStr.Length - 1; i >= 0; i--)
+        {
+            compressedSB.Append(compressedSizeStr[i]);
+            if ((i - compressedSizeStr.Length + 1) % 3 == 2)
+            {
+                compressedSB.Append(",");
+            }
+        }
+
+        float compressionRatio = (float)compressedSize / decompressedSize;
+
+        string info = string.Format("Decompressed size is {0}B and compressed size is {1}B. Compression factor is {2}%", decompressedSize, compressedSize, compressionRatio * 100);
+
+        GUILayout.Label(info, EditorStyles.label);
+
+        GUILayout.EndHorizontal();
+
         // compresed bit
 
         GUILayout.Label("Compressed Text", EditorStyles.boldLabel);

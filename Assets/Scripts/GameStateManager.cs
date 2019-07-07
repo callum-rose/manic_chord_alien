@@ -19,7 +19,8 @@ public class GameStateManager : Singleton<GameStateManager>
 
     public readonly Dictionary<GameState, View> m_gameStateAssociatedViewDict = new Dictionary<GameState, View>
     {
-        { GameState.PRE_GAME, View.GAME },
+        { GameState.PRE_GAME_WAITING_FOR_NETWORK, View.GAME },
+        { GameState.PRE_GAME_GOT_NETWORK, View.GAME },
         { GameState.IN_GAME, View.GAME },
         { GameState.MET_ALIEN, View.ALIEN },
         { GameState.GOT_ITEM, View.GAME },
@@ -34,7 +35,7 @@ public class GameStateManager : Singleton<GameStateManager>
 
     private void Start()
     {
-        SetState(GameState.PRE_GAME);
+        SetState(GameState.PRE_GAME_WAITING_FOR_NETWORK);
     }
 
     private void OnEnable()
@@ -79,9 +80,9 @@ public class GameStateManager : Singleton<GameStateManager>
     private void DeviceLocationManager_OnLocationServices(bool enabled)
     {
         if (enabled)
-            SetState(GameState.IN_GAME);
+            SetState(GameState.PRE_GAME_GOT_NETWORK);
         else
-            SetState(GameState.PRE_GAME);
+            SetState(GameState.PRE_GAME_WAITING_FOR_NETWORK);
     }
 
     public void SetState(GameState newState)
@@ -189,6 +190,9 @@ public class GameStateManager : Singleton<GameStateManager>
             case View.SETTINGS:
                 SetState(GameState.IN_SETTINGS);
                 return;
+            case View.GAME:
+                SetState(GameState.IN_GAME);
+                return;
         }
     }
 
@@ -201,7 +205,7 @@ public class GameStateManager : Singleton<GameStateManager>
 public enum GameState
 {
     NONE,
-    PRE_GAME, IN_GAME,
+    PRE_GAME_WAITING_FOR_NETWORK, PRE_GAME_GOT_NETWORK, IN_GAME,
     MET_ALIEN, GOT_ITEM,
     VIEWING_FRIENDS, VIEWING_ALIEN,
     VIEWING_INVENTORY,

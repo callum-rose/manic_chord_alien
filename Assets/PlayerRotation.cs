@@ -43,8 +43,6 @@ public class PlayerRotation : MonoBehaviour
 
         playerTransform.rotation = filteredQuat;
 
-        print(playerTransform.rotation.eulerAngles.y);
-
         //playerTransform.forward = Vector2.up
         //        .Rotate(yAngle * Mathf.PI / 180)
         //        .XY2XZ();

@@ -7,6 +7,7 @@ public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
 {
     [SerializeField] Transform sceneryContainer;
     [SerializeField] Transform alienContainer;
+    [SerializeField] Material grassMaterial, waterMaterial;
 
     public Transform SceneryContainer => sceneryContainer;
     public Transform AlienContainer => alienContainer;
@@ -20,7 +21,19 @@ public class HexTileObj : MonoBehaviour, IDataObject<HexTile>, IPoolable
     public void Setup(HexTile dataObj)
     {
         DataObject = dataObj;
+
+        switch (DataObject.type)
+        {
+            case TileType.WATER:
+                MeshRnderer.sharedMaterial = waterMaterial;
+                break;
+
+            default:
+                MeshRnderer.sharedMaterial = grassMaterial;
+                break;
+        }
     }
+
 
     //public void AddObject(GameObject prefab)
     //{

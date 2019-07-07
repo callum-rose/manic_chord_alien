@@ -106,6 +106,11 @@ namespace Utils
             Write(message, false);
         }
 
+        public static void WriteWhiteSpace()
+        {
+            WriteToFile("");
+        }
+
         public static void WriteWarning(object message)
         {
             UnityEngine.Debug.LogWarning("See Below");

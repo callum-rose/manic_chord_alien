@@ -31,7 +31,7 @@ public class AdminCanvasManager : MonoBehaviour
 
     private void GameStateManager_OnStateChange(GameState state, GameState lastState)
     {
-        if (state == GameState.PRE_GAME)
+        if (state == GameState.PRE_GAME_WAITING_FOR_NETWORK)
             dPad.gameObject.SetActive(false);
         else
             dPad.gameObject.SetActive(true);

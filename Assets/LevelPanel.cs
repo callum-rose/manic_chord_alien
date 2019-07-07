@@ -23,11 +23,18 @@ public class LevelPanel : MonoBehaviour
             StatsManager.Instance.CurrentLevelNum
         );
 
-        pointsToText.text = string.Format(
-            "You need {0} points to be a {1}",
-            StatsManager.Instance.GetPointsToNextLevel(),
-            StatsManager.Instance.NextLevel.Name
-        );
+        if (StatsManager.Instance.IsAtMaxLevel)
+        {
+            pointsToText.text = "You're at the highest possible level! Congrats!";
+        }
+        else
+        {
+            pointsToText.text = string.Format(
+                "You need {0} points to be a {1}",
+                StatsManager.Instance.GetPointsToNextLevel(),
+                StatsManager.Instance.NextLevel.Name
+            );
+        }
 
         if (StatsManager.Instance.IsAtMaxLevel)
         {

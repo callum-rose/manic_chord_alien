@@ -14,8 +14,6 @@ public class SignalWidget : MonoBehaviour
     private void Awake()
     {
         DeviceLocationManager.OnLocationServices += OnLocationServices;
-
-        gameObject.SetActive(false);
     }
 
     private void OnDestroy()
@@ -44,6 +42,5 @@ public class SignalWidget : MonoBehaviour
 
     private void OnLocationServices(bool enabled)
     {
-        gameObject.SetActive(enabled);
     }
 }
