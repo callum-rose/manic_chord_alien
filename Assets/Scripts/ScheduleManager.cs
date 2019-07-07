@@ -40,6 +40,13 @@ public class ScheduleManager : Singleton<ScheduleManager> {
         m_eventsToUpdate.Add(e);
     }
 
+    public void UserHasSeenEventWithName(string eventName)
+    {
+        PlayerPrefs.SetInt(eventName, 1);
+
+        UpdateNotifications();
+    }
+
     private void ReplaceEdittedEvents()
     {
         if (m_eventsToUpdate.Count == 0)
@@ -101,11 +108,33 @@ public class ScheduleManager : Singleton<ScheduleManager> {
 
         foreach (FestEvent f in m_festEvents)
         {
-            NotificationsManager.Instance?.ScheduleEventNotification(
-                "A Manic Chord Event Starts Soon!",
-                string.Format("{0} starts in an hour", f.Name),
-                f.StartTime - new TimeSpan(1, 0, 0)
-            );
+            if (PlayerPrefs.GetInt(f.Name, 0) == 1)
+            {
+                // event already been seen so don't notify
+                continue;
+            }
+
+            if (f.StartTime > DateTime.Now)
+            {
+                if (string.IsNullOrEmpty(f.Location) || f.Location == "Test Location")
+                {
+                    NotificationsManager.Instance?.ScheduleEventNotification(
+                        "An SFS Show Starts Soon!",
+                        string.Format("{0} by Manic Chord Theatre starts at {1:HH:mm} today!", f.Name, f.StartTime),
+                        f.Name,
+                        f.StartTime - new TimeSpan(1, 0, 0)
+                    );
+                }
+                else
+                {
+                    NotificationsManager.Instance?.ScheduleEventNotification(
+                        "An SFS Show Starts Soon!",
+                        string.Format("{0} by Manic Chord Theatre starts at {1:HH:mm} today! Location is: {2}", f.Name, f.StartTime, f.Location),
+                        f.Name,
+                        f.StartTime - new TimeSpan(1, 0, 0)
+                    );
+                }
+            }
         }
 
         LogUtil.Write("Updating all notifications");

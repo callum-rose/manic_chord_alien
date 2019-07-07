@@ -274,7 +274,9 @@ MonoBehaviour:
       lockScreenVisibility: 2
       sound: 1
       soundName: 
-      actionButtons: []
+      actionButtons:
+      - id: seen
+        title: I've seen this show
     - id: notification.category.push
       groupId: 
       name: Push
