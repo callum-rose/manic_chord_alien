@@ -136,7 +136,7 @@ public class SettingsManager : MonoBehaviour, IInitialisable {
         m_inAdminMode = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.ADMIN_MODE], 0) == 1;
 
         //
-        m_useCompassView = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.USE_COMPASS_VIEW], 0) == 1;
+        UseCompassView = PlayerPrefs.GetInt(m_setting2KeyDict[Setting.USE_COMPASS_VIEW], 1) == 1;
     }
 
     private enum Setting

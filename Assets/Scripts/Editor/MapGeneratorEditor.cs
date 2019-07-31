@@ -1,6 +1,7 @@
 ﻿using UnityEditor;
 using System.Collections.Generic;
 using UnityEngine;
+using Utils;
 
 [CustomEditor(typeof(MapGenerator))]
 public class MapGeneratorEditor : Editor {
@@ -22,6 +23,13 @@ public class MapGeneratorEditor : Editor {
             MapData data = mapGenerator.CreateMapData();
             Utils.FileUtil.SaveAsJsonToResources("map_data", data);
             Debug.Log("Generated Map");
+        }
+
+        if (GUILayout.Button("Serialise Dolly"))
+        {
+            MapData map = Utils.FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
+            map.PreGameDollyTrackWaypoints = mapGenerator.GetDollyPoints();
+            Utils.FileUtil.SaveAsJsonToResources("map_data", map);
         }
 
         GUILayout.Label("Input", EditorStyles.boldLabel);

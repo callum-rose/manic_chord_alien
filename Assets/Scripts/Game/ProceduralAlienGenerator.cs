@@ -18,8 +18,8 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
 
     private DateTime m_eventStartTime;
 
-    private readonly float m_generateAlienEveryXSeconds = 120;
-    private readonly TimeSpan m_alienLifeSpan = new TimeSpan(2, 0, 0);
+    private int m_generateAlienEveryXSeconds;
+    private TimeSpan m_alienLifeSpan;
 
     private int m_lastId;
 
@@ -42,6 +42,8 @@ public class ProceduralAlienGenerator : Singleton<ProceduralAlienGenerator>, IIn
     public void Init()
     {
         m_eventStartTime = new DateTime(2019, 6, 16);
+        m_generateAlienEveryXSeconds = GameDataManager.Instance.Data.generateAlienEveryXSeconds;
+        m_alienLifeSpan = new TimeSpan(0, GameDataManager.Instance.Data.alienLifeSpan, 0);
 
         float aliensOverLastLifeSpan = (float)m_alienLifeSpan.TotalSeconds / m_generateAlienEveryXSeconds;
 

@@ -158,22 +158,29 @@ namespace Utils
         public static T LoadJsonFromResources<T>(string filename)
         {
             TextAsset text = Resources.Load<TextAsset>(filename);
-            
+
             if (text == null)
+            {
+                LogUtil.WriteError($"No text resource at path {filename}");
                 return default;
+            }
 
             string dataString = text.text;
 
             if (string.IsNullOrEmpty(dataString))
+            {
+                LogUtil.WriteError($"Text asset at path {filename} is empty");
                 return default;
+            }
 
             T dataObj;
             try
             {
                 dataObj = JsonConvert.DeserializeObject<T>(dataString);
             }
-            catch (Exception e)
+            catch (JsonException e)
             {
+                LogUtil.WriteException(e);
                 return default;
             }
 

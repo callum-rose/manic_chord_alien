@@ -97,7 +97,7 @@ Material:
     - _FogEnd: 15
     - _FogStart: 5
     - _GlossMapScale: 1
-    - _Glossiness: 0.733
+    - _Glossiness: 0.188
     - _GlossyReflections: 1
     - _IsHidden: 0
     - _Metallic: 0

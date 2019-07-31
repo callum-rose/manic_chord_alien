@@ -21,6 +21,8 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
     public delegate void PlayerInteractEvent(AlienObj alienObj);
     public static PlayerInteractEvent OnPlayerInteract;
 
+    private static float m_distanceFromPlayer = 8;
+
     private Animator m_animator;
 
     private bool m_playerNear;
@@ -107,8 +109,7 @@ public class AlienObj : MonoBehaviour, IDataObject<Alien>
 
     private void OnPlayerLocationUpdate(Vector2 position)
     {
-        const float dist = 8;
-        m_playerNear = Vector2.SqrMagnitude(position - Position) < dist * dist;
+        m_playerNear = Vector2.SqrMagnitude(position - Position) < GameDataManager.Instance.Data.alienInteractableWithinRadius * GameDataManager.Instance.Data.alienInteractableWithinRadius;
     }
 
     private void OnMouseUpAsButton()

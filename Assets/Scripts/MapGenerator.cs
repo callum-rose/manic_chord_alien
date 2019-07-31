@@ -1,10 +1,14 @@
-﻿using System.Collections;
+﻿#if UNITY_EDITOR
+
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Utils;
 using System.Linq;
 using CustomExtensions;
 using JetBrains.Annotations;
+using Cinemachine;
+using Newtonsoft.Json;
 
 public class MapGenerator : MonoBehaviour {
 
@@ -13,6 +17,7 @@ public class MapGenerator : MonoBehaviour {
     [SerializeField] bool drawGizmos;
     [SerializeField] float mapCornerRadius;
     [SerializeField] float hexSize;
+    [SerializeField] CinemachineSmoothPath dollyTrack;
 
     private const int boundaryLayer = 10;
 
@@ -49,6 +54,8 @@ public class MapGenerator : MonoBehaviour {
 
         HexTile[,] hexTiles = CreateContainedGrid(perimeterPoints);
 
+        SetDistances(ref hexTiles);
+
         List<HexTile> flattenedHexTiles = new List<HexTile>();
         for (int row = 0; row < hexTiles.GetLength(1); row++)
             for (int col = 0; col < hexTiles.GetLength(0); col++)
@@ -68,6 +75,11 @@ public class MapGenerator : MonoBehaviour {
         };
 
         return mapData;
+    }
+
+    public CinemachineSmoothPath.Waypoint[] GetDollyPoints()
+    {
+        return dollyTrack.m_Waypoints;
     }
 
     private void CreateBoundaryCollider(List<Vector2> perimeterPoints, Transform containerTrans)
@@ -148,6 +160,53 @@ public class MapGenerator : MonoBehaviour {
         return hexTiles;
     }
 
+    private void SetDistances(ref HexTile[,] tiles)
+    {
+        for (int col = 0; col < tiles.GetLength(0); col++)
+        {
+            for (int row = 0; row < tiles.GetLength(1); row++)
+            {
+                Vector2Int startPos = new Vector2Int(col, row);
+                int dist = -1;
+                
+                for (int d = 1; d < 1000; d++)
+                {
+                    if (dist > -1)
+                    {
+                        // search complete
+                        tiles[col, row].distanceToNearestTile = dist;
+                        break;
+                    }
+
+                    for (int i = 0; i < d + 1; i++)
+                    {
+                        Vector2Int pos1 = new Vector2Int(col - d + i, row - i);
+                        if (pos1.x >= 0 && pos1.y >= 0 && pos1.x < tiles.GetLength(0) && pos1.y < tiles.GetLength(1))
+                        {
+                            if (tiles[pos1.x, pos1.y].type != TileType.VOID)
+                            {
+                                // found tile
+                                dist = Mathf.RoundToInt(startPos.Distance(pos1));
+                                break;
+                            }
+                        }
+
+                        Vector2Int pos2 = new Vector2Int(col + d - i, row + i);
+                        if (pos2.x >= 0 && pos2.y >= 0 && pos2.x < tiles.GetLength(0) && pos2.y < tiles.GetLength(1))
+                        {
+                            if (tiles[pos2.x, pos2.y].type != TileType.VOID)
+                            {
+                                // found tile
+                                dist = Mathf.RoundToInt(startPos.Distance(pos2));
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private Vector3 GetWorldHexPos(int col, int row)
     {
         Vector3 pos = new Vector3
@@ -204,3 +263,5 @@ public class MapGenerator : MonoBehaviour {
         }
     }
 }
+
+#endif

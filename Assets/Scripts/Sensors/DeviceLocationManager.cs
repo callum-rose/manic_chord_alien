@@ -15,11 +15,10 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
     private bool m_locationServiceActive;
 
     private bool m_locationRoutineRunning;
-    private const double m_lowPassFilter = 0.5;
 
     public static bool m_spoofLocationRoutineRunning;
 
-    private DateTime m_lastAccuracyPoorNotificationTime;
+    private Coroutine m_locationAccuracyRoutine;
 
     public bool Initialised { get; set; }
 
@@ -29,27 +28,20 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         PermissionsManager.Instance.OnPermissionAccepted += OnPermissionDeclined;
     }
 
-    private void OnEnable()
-    {
-        SettingsManager.OnSettingChange += SettingsManager_OnSettingChange;
-    }
+    //private void OnEnable()
+    //{
+    //    SettingsManager.OnSettingChange += SettingsManager_OnSettingChange;
+    //}
 
-    private void OnDisable()
-    {
-        SettingsManager.OnSettingChange -= SettingsManager_OnSettingChange;
-    }
+    //private void OnDisable()
+    //{
+    //    SettingsManager.OnSettingChange -= SettingsManager_OnSettingChange;
+    //}
 
-    private void OnDestroy()
-    {
-        SettingsManager.OnSettingChange -= SettingsManager_OnSettingChange;
-    }
-
-    private void SettingsManager_OnSettingChange()
-    {
-        Init();
-
-        Initialised = true;
-    }
+    //private void OnDestroy()
+    //{
+    //    SettingsManager.OnSettingChange -= SettingsManager_OnSettingChange;
+    //}
 
     public void Init()
     {
@@ -83,6 +75,8 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         OnLocationServices?.Invoke(m_locationServiceActive && Input.location.isEnabledByUser);
 
+        m_locationAccuracyRoutine = StartCoroutine(TestLocationAccuracyRoutine());
+
         Coordinate lastFilteredCoord = new Coordinate
         {
             latitude = Input.location.lastData.latitude,
@@ -91,15 +85,13 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         while (m_locationServiceActive && Input.location.isEnabledByUser && !SettingsManager.DoSpoofLocation)
         {
-            TestLocationAccuracy();
-
             Coordinate coordinate = new Coordinate
             {
                 latitude = Input.location.lastData.latitude,
                 longitude = Input.location.lastData.longitude
             };
 
-            lastFilteredCoord = Coordinate.Lerp(lastFilteredCoord, coordinate, m_lowPassFilter * Time.deltaTime);
+            lastFilteredCoord = Coordinate.Lerp(lastFilteredCoord, coordinate, GameDataManager.Instance.Data.locationLowPassFilter * Time.deltaTime);
 
             OnLocationUpdateEvent?.Invoke(lastFilteredCoord);
 
@@ -109,24 +101,47 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
         OnLocationServices?.Invoke(false);
 
         Input.location.Stop();
-        LogUtil.Write("Stopping location service");
+        LogUtil.Write($"Stopping location service. m_locationServiceActive:{m_locationServiceActive}, Input.location.isEnabledByUser:{Input.location.isEnabledByUser}");
 
         m_locationRoutineRunning = false;
 
+        if (m_locationAccuracyRoutine != null)
+        {
+            StopCoroutine(m_locationAccuracyRoutine);
+        }
 
+        Init();
     }
 
-    private void TestLocationAccuracy()
+    private IEnumerator TestLocationAccuracyRoutine()
     {
-        if (Input.location.lastData.horizontalAccuracy > 30)
+        // don't test for the first few seconds while location adjusts
+        yield return new WaitForSeconds(10);
+
+        while (true)
         {
-            // location accuracy is bad
-            if ((DateTime.Now - m_lastAccuracyPoorNotificationTime).TotalMinutes >= 5)
+            float timeInaccurate = 0;
+
+            while (timeInaccurate < 5)
             {
-                // 5 mins since notification
-                MessageManager.Instance.Show("Your phone's location data unfortunately isn't being to accurate right now. This might make your ship move strangely!", "Okie Dokey");
-                m_lastAccuracyPoorNotificationTime = DateTime.Now;
+                if (Input.location.lastData.horizontalAccuracy > 30)
+                {
+                    timeInaccurate += Time.deltaTime;
+                }
+                else
+                {
+                    timeInaccurate = 0;
+                }
+
+                yield return null;
             }
+
+            timeInaccurate = 0;
+
+            // 5 mins since notification
+            MessageManager.Instance.Show("Your phone's location data unfortunately isn't being to accurate right now. This might make your ship move strangely!", "Okie Dokey");
+
+            yield return new WaitForSeconds(120);
         }
     }
 
@@ -151,7 +166,7 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
         while (SettingsManager.DoSpoofLocation)
         {
-            filteredCoord = Coordinate.Lerp(filteredCoord, SettingsManager.SpoofCoordinate, m_lowPassFilter * Time.deltaTime);
+            filteredCoord = Coordinate.Lerp(filteredCoord, SettingsManager.SpoofCoordinate, GameDataManager.Instance.Data.locationLowPassFilter * Time.deltaTime);
 
             OnLocationUpdateEvent?.Invoke(filteredCoord);
 
@@ -188,7 +203,13 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
     {
         LogUtil.Write("Initialising location service.");
 
-        Input.location.Start();
+        LogUtil.Write("Accuracy: " + GameDataManager.Instance.Data.locationServicesAccuracy);
+        LogUtil.Write("UpdateDist: " + GameDataManager.Instance.Data.locationServicesUpdateDistance);
+
+        Input.location.Start(
+            GameDataManager.Instance.Data.locationServicesAccuracy, 
+            GameDataManager.Instance.Data.locationServicesUpdateDistance
+        );
 
         long maxWaitSeconds = 20;
         long startSeconds = TimeUtil.Seconds;
@@ -208,8 +229,12 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
     {
 #if UNITY_ANDROID
 
+
         if (PermissionsManager.Instance == null)
+        {
+            LogUtil.WriteError("PermissionsManager is null");
             return;
+        }
 
         void grantAccessAction() => PermissionsManager.Instance.RequestPermission(PermissionType.LOCATION);
 #else

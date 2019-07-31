@@ -1,0 +1,1 @@
+{"alienInteractableWithinRadius":12.0,"locationServicesAccuracy":1.0,"locationServicesUpdateDistance":1.0}

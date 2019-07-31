@@ -1393,6 +1393,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mainCam: {fileID: 371695703}
   preGamePanCam: {fileID: 1964151531}
+  preGameDollyTrack: {fileID: 1548585246}
   playerTrans: {fileID: 8487676209677853524}
 --- !u!1 &460305711
 GameObject:
@@ -1834,75 +1835,73 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   perimeterCoordinates:
-  - latitude: 54.18168258666992
-    longitude: -1.4161567687988281
+  - latitude: 53.009483337402344
+    longitude: -1.7710187435150146
     altitude: 0
-  - latitude: 54.18217086791992
-    longitude: -1.4154918193817139
+  - latitude: 53.00891876220703
+    longitude: -1.7708685398101807
     altitude: 0
-  - latitude: 54.181827545166016
-    longitude: -1.414609432220459
+  - latitude: 53.008487701416016
+    longitude: -1.7706325054168701
     altitude: 0
-  - latitude: 54.18159484863281
-    longitude: -1.4140019416809082
+  - latitude: 53.00822448730469
+    longitude: -1.77213454246521
     altitude: 0
-  - latitude: 54.1814079284668
-    longitude: -1.4133870601654053
+  - latitude: 53.00830841064453
+    longitude: -1.7737760543823242
     altitude: 0
-  - latitude: 54.18130874633789
-    longitude: -1.4129884243011475
+  - latitude: 53.00837326049805
+    longitude: -1.7749133110046387
     altitude: 0
-  - latitude: 54.181243896484375
-    longitude: -1.4126325845718384
+  - latitude: 53.00844192504883
+    longitude: -1.7757608890533447
     altitude: 0
-  - latitude: 54.181148529052734
-    longitude: -1.4121984243392944
+  - latitude: 53.00896072387695
+    longitude: -1.7756321430206299
     altitude: 0
-  - latitude: 54.181114196777344
-    longitude: -1.4116969108581543
+  - latitude: 53.00909423828125
+    longitude: -1.7753746509552002
     altitude: 0
-  - latitude: 54.181148529052734
-    longitude: -1.4112706184387207
+  - latitude: 53.00920486450195
+    longitude: -1.775031328201294
     altitude: 0
-  - latitude: 54.18109130859375
-    longitude: -1.410412311553955
+  - latitude: 53.009521484375
+    longitude: -1.7745914459228516
     altitude: 0
-  - latitude: 54.18082809448242
-    longitude: -1.4095218181610107
+  - latitude: 53.0097770690918
+    longitude: -1.77413010597229
     altitude: 0
-  - latitude: 54.180625915527344
-    longitude: -1.410614013671875
+  - latitude: 53.010154724121094
+    longitude: -1.773679494857788
     altitude: 0
-  - latitude: 54.18054962158203
-    longitude: -1.411214828491211
+  - latitude: 53.01057815551758
+    longitude: -1.7733254432678223
     altitude: 0
-  - latitude: 54.180328369140625
-    longitude: -1.4116815328598022
+  - latitude: 53.01101303100586
+    longitude: -1.7729392051696777
     altitude: 0
-  - latitude: 54.180519104003906
-    longitude: -1.4121589660644531
+  - latitude: 53.011444091796875
+    longitude: -1.7725958824157715
     altitude: 0
-  - latitude: 54.1806640625
-    longitude: -1.4124969244003296
+  - latitude: 53.01175308227539
+    longitude: -1.77238130569458
     altitude: 0
-  - latitude: 54.180789947509766
-    longitude: -1.4130709171295166
+  - latitude: 53.01145553588867
+    longitude: -1.7720165252685547
     altitude: 0
-  - latitude: 54.181148529052734
-    longitude: -1.413135290145874
+  - latitude: 53.0110969543457
+    longitude: -1.7717375755310059
     altitude: 0
-  - latitude: 54.18120193481445
-    longitude: -1.4138344526290894
+  - latitude: 53.0106315612793
+    longitude: -1.7714800834655762
     altitude: 0
-  - latitude: 54.1812744140625
-    longitude: -1.4143977165222168
-    altitude: 0
-  - latitude: 54.181396484375
-    longitude: -1.414966344833374
+  - latitude: 53.010223388671875
+    longitude: -1.7712762355804443
     altitude: 0
   drawGizmos: 1
   mapCornerRadius: 1
   hexSize: 6
+  dollyTrack: {fileID: 1548585246}
 --- !u!1001 &777364880
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2292,8 +2291,8 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 824248171}
-  m_LocalRotation: {x: -0, y: 0.7177181, z: -0, w: 0.69633377}
-  m_LocalPosition: {x: 488.1592, y: 50, z: 43.784298}
+  m_LocalRotation: {x: -0, y: -0.021527037, z: -0, w: 0.9997683}
+  m_LocalPosition: {x: 600, y: 50, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 316225172}
@@ -3326,29 +3325,13 @@ MonoBehaviour:
     width: 0.2
   m_Looped: 1
   m_Waypoints:
-  - position: {x: 488.1592, y: 0, z: 43.784298}
+  - position: {x: 600, y: 0, z: 0}
     roll: 0
-  - position: {x: 551.10034, y: 0, z: 70.06897}
+  - position: {x: 400, y: 0, z: 200}
     roll: 0
-  - position: {x: 643.86755, y: 0, z: 85.38092}
+  - position: {x: 600, y: 0, z: 200}
     roll: 0
-  - position: {x: 637.6414, y: 0, z: 124.475876}
-    roll: 0
-  - position: {x: 499.08063, y: 0, z: 124.15124}
-    roll: 0
-  - position: {x: 394.59286, y: 0, z: 149.93471}
-    roll: 0
-  - position: {x: 263.39587, y: 0, z: 212.50256}
-    roll: 0
-  - position: {x: 95.58873, y: 0, z: 302.51758}
-    roll: 0
-  - position: {x: 72.584854, y: 0, z: 251.91422}
-    roll: 0
-  - position: {x: 239.12701, y: 0, z: 193.41187}
-    roll: 0
-  - position: {x: 347.29065, y: 0, z: 159.82227}
-    roll: 0
-  - position: {x: 405.02478, y: 0, z: 89.54496}
+  - position: {x: 400, y: 0, z: 0}
     roll: 0
 --- !u!4 &1548585247
 Transform:
@@ -3776,7 +3759,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1964151529}
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 478.1638, y: 50, z: 44.086685}
+  m_LocalPosition: {x: 600.4304, y: 50, z: -9.990732}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
   - {fileID: 1982450384}
@@ -3808,7 +3791,7 @@ MonoBehaviour:
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 500
-    Dutch: 0
+    Dutch: -180
     LensShift: {x: 0, y: 0}
   m_Transitions:
     m_BlendHint: 0
@@ -4273,8 +4256,8 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2048342658}
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 478.1638, y: 50, z: 44.086685}
+  m_LocalRotation: {x: -0.00000003090862, y: 0.7071068, z: -0.7071068, w: -0.00000003090862}
+  m_LocalPosition: {x: 600.4304, y: 50, z: -9.990732}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 0}

@@ -103,17 +103,60 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
         );
     }
 
-    public Vector2 RoundToHex(Vector2 pos)
-    {
-        Vector2Int gridPos = ConvertWorld2GridPos(pos);
-        return GetTilePosFromGrid(gridPos.x, gridPos.y).XZ2XY();
-    }
-
     public void ShowTerrainInBounds(CenterIntRect rect)
     {
         // split this process over multiple frames
         StartCoroutine(ShowTerrainInBoundsRoutine(rect));
     }
+
+    public int GetPlayerTileDistToNearestLand(Vector2Int pos)
+    {
+        int dx = 0;
+        if (pos.x < 0)
+        {
+            dx = pos.x;
+        }
+        else if (pos.x >= m_mapData.GridWidth)
+        {
+            dx = pos.x - (m_mapData.GridWidth - 1);
+        }
+
+        int dy = 0;
+        if (pos.y < 0)
+        {
+            dy = pos.y;
+        }
+        else if (pos.y >= m_mapData.GridHeight)
+        {
+            dy = pos.y - (m_mapData.GridHeight - 1);
+        }
+
+        if (dx != 0 || dy != 0)
+        {
+            // outside of range
+            HexTile nearestTile = GetTileAt(pos.x - dx, pos.y - dy);
+            return nearestTile.distanceToNearestTile + Mathf.Abs(dx) + Mathf.Abs(dy);
+        }
+
+        return m_mapData.Tiles[pos.y * m_mapData.GridWidth + pos.x].distanceToNearestTile;
+    }
+
+    //public TileType GetTileTypeAtHex(Vector2Int gridPos)
+    //{
+    //    if (gridPos.x < 0 || gridPos.y < 0)
+    //    {
+    //        // outside bounds
+    //        return TileType.VOID;
+    //    }
+
+    //    if (gridPos.x >= m_mapData.GridWidth || gridPos.y >= m_mapData.GridHeight)
+    //    {
+    //        // outside bounds
+    //        return TileType.VOID;
+    //    }
+
+    //    return m_mapData.Tiles[m_mapData.GridWidth * gridPos.y + gridPos.x].type;
+    //}
 
     private IEnumerator ShowTerrainInBoundsRoutine(CenterIntRect rect)
     {
@@ -149,15 +192,15 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
                 loopsThisFrame++;
 
-                if (m_mapData.Tiles[width * row + col].type == TileType.VOID)
+                if (GetTileAt(col, row).type == TileType.VOID)
                     continue;
 
                 if (col < rect.LowerX || col > rect.UpperX || row < rect.LowerY || row > rect.UpperY)
                 {
-                    if (m_mapData.Tiles[width * row + col].Exists)
+                    if (GetTileAt(col, row).Exists)
                     {
                         // outside bounds
-                        hexTileObj = m_mapData.Tiles[width * row + col].RemoveObj();
+                        hexTileObj = GetTileAt(col, row).RemoveObj();
 
                         hexTileObj.DOKill();
                         //hexTileObj.transform.DOLocalMoveY(-5, 0.25f)
@@ -170,18 +213,18 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
                     continue;
                 }
 
-                currentTiles.Add(m_mapData.Tiles[width * row + col]);
+                currentTiles.Add(GetTileAt(col, row));
 
-                if (m_mapData.Tiles[width * row + col].Exists)
+                if (GetTileAt(col, row).Exists)
                     // already placed
                     continue;
 
                 // get new tile
                 hexTileObj = m_hexTilePool.Depool();
-                hexTileObj.Setup(m_mapData.Tiles[width * row + col]);
+                hexTileObj.Setup(GetTileAt(col, row));
 
                 PlaceTileAt(hexTileObj, col, row);
-                m_mapData.Tiles[width * row + col].SetObj(hexTileObj);
+                GetTileAt(col, row).SetObj(hexTileObj);
 
                 newHexTiles.Add(hexTileObj);
             }
@@ -223,6 +266,11 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
         y = 0;
         return false;
+    }
+
+    private HexTile GetTileAt(int col, int row)
+    {
+        return m_mapData.Tiles[m_mapData.GridWidth * row + col];
     }
 
     private void PlaceTileAt(HexTileObj tile, int col, int row)

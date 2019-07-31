@@ -21,7 +21,7 @@ public class MessageCanvasManager : MonoBehaviour
         container.anchoredPosition = new Vector2(0, -Screen.height);
     }
 
-    public void SetupAndShow(string message, string button0Message, string button1Message = null, Action button1Action = null, Action button0Action = null)
+    public void SetupAndShow(string message, string button0Message, string button1Message, Action button1Action = null, Action button0Action = null)
     {
         messageText.text = message;
 
@@ -40,6 +40,27 @@ public class MessageCanvasManager : MonoBehaviour
 
         // hide or show this button
         button1.gameObject.SetActive(!string.IsNullOrEmpty(button1Message));
+
+        Show();
+    }
+
+    public void SetupAndShow(string message, string button0Message, Action button0Action = null)
+    {
+        messageText.text = message;
+
+        button0.Text = button0Message;
+
+        button0.ClearClickListeners();
+        button1.ClearClickListeners();
+
+        button0.OnClick += () => button0Action?.Invoke();
+
+        // add default listeners
+        button0.OnClick += Hide;
+        button1.OnClick += Hide;
+
+        // hide or show this button
+        button1.gameObject.SetActive(false);
 
         Show();
     }

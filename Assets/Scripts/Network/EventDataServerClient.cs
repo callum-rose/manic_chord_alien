@@ -9,7 +9,7 @@ using CustomExtensions;
 using Newtonsoft.Json;
 using System.IO;
 
-public static class MyEventDataServerClient
+public static class EventDataServerClient
 {
     private const string m_url = @"http://balsamicbits.ddns.net/events.php";
     private const string m_lastUpdatePrefsKeys = "LastEventsUpdate";

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 using Utils;
+using Newtonsoft.Json;
 
 public class MapDataManager : Singleton<MapDataManager>, IInitialisable
 {
@@ -28,6 +29,10 @@ public class MapDataManager : Singleton<MapDataManager>, IInitialisable
             Data = FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
             LogUtil.Write("Create map data from resources");
             m_usingHardCodedData = true;
+        }
+        else
+        {
+            LogUtil.Write("map data from persistent");
         }
 
         StartCoroutine(GetDataFromServerRoutine());

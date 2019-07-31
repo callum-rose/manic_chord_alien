@@ -67,5 +67,6 @@ public enum Planet
 {
     EGG = 0, 
     SLUG = 1,
-    WHISKERS = 2
+    WHISKERS = 2,
+    EYES = 3
 }

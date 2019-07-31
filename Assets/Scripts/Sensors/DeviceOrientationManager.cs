@@ -7,13 +7,13 @@ using System.Linq;
 using Utils;
 using CustomExtensions;
 
-public class DeviceOrientationManager : MonoBehaviour
+public class DeviceOrientationManager : MonoBehaviour, IInitialisable
 {
-    [SerializeField] float lowPassFilter = 0.1f;
-    [SerializeField] float rotationChangeThreshold = 3;
-
     public delegate void CompassEvent(float yAngle);
     public static event CompassEvent OnCompassUpdateEvent;
+
+    private float m_lowPassFilter = 0.1f;
+    private float m_rotationChangeThreshold = 0;
 
     private bool m_compassBroadcastRoutineRunning;
 
@@ -29,6 +29,16 @@ public class DeviceOrientationManager : MonoBehaviour
         
     }
 #endif
+
+    public bool Initialised { get; set; }
+
+    public void Init()
+    {
+        m_lowPassFilter = GameDataManager.Instance.Data.compassLowPassFilter;
+        m_rotationChangeThreshold = GameDataManager.Instance.Data.compassRotationChangeThreshold;
+
+        Initialised = true;
+    }
 
     private void OnEnable()
     {
@@ -102,9 +112,9 @@ public class DeviceOrientationManager : MonoBehaviour
             // turn compass into quaternion
             Quaternion newQuat = Quaternion.Euler(0, Input.compass.trueHeading, 0);
             // filter
-            Quaternion filteredQuat = Quaternion.Slerp(lastQuat, newQuat, lowPassFilter * sensitivityFactor);
+            Quaternion filteredQuat = Quaternion.Slerp(lastQuat, newQuat, m_lowPassFilter * sensitivityFactor);
 
-            if (Quaternion.Angle(newQuat, filteredQuat) > rotationChangeThreshold)
+            if (Quaternion.Angle(newQuat, filteredQuat) > m_rotationChangeThreshold)
             {
                 // get y angle
                 float filteredHeading = filteredQuat.eulerAngles.y;

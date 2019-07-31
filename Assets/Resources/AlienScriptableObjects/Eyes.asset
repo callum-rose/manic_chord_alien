@@ -9,11 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aca5cfcea6c6442308cdd973aff26b88, type: 3}
-  m_Name: Bread
+  m_Script: {fileID: 11500000, guid: 520db42e922bb4b35b3e87c04c060b2f, type: 3}
+  m_Name: Eyes
   m_EditorClassIdentifier: 
-  item: 4
-  name: The Crust
-  prefab: {fileID: 1405301053486584, guid: 78cd290902458467a9cbda892074da56, type: 3}
-  image: {fileID: 0}
-  points: 50
+  alienPrefab: {fileID: 7047377620220348447, guid: 465aa7d47b98e674aada5d62242dd480,
+    type: 3}
+  planet: 3

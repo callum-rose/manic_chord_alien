@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 using Utils;
+using Cinemachine;
 
 public class MapData : IJsonable {
 
@@ -14,6 +15,8 @@ public class MapData : IJsonable {
     public List<Coordinate> PerimeterCoords;
 
     public List<HexTile> Tiles;
+
+    public CinemachineSmoothPath.Waypoint[] PreGameDollyTrackWaypoints;
 
     public bool CheckPropertiesValid()
     {

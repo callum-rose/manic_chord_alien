@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Banana
   m_EditorClassIdentifier: 
   item: 0
-  name: Boomerang
+  name: Slippery Fruit
   prefab: {fileID: 1715705637991676, guid: a749b7c83c36a4bbbbdf8e7b4374b498, type: 3}
   image: {fileID: 0}
   points: 50

@@ -320,7 +320,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 97848246}
-  m_LocalRotation: {x: 0.24653932, y: 0.0060144737, z: 0.9474898, w: -0.2035811}
+  m_LocalRotation: {x: 0.2465379, y: 0.0060149357, z: 0.94749016, w: -0.20358133}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
@@ -1137,7 +1137,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330219643}
   m_LocalRotation: {x: -0.022084158, y: -0.9777634, z: 0.15593182, w: -0.13847867}
-  m_LocalPosition: {x: 2.5781407, y: 3.6499999, z: 12.1290245}
+  m_LocalPosition: {x: 2.5781045, y: 3.6499999, z: 12.129031}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
   - {fileID: 97848247}
@@ -1201,13 +1201,13 @@ MonoBehaviour:
       m_LegacyHeadingDefinition: -1
       m_LegacyVelocityFilterStrength: -1
   m_YAxisRecentering:
-    m_enabled: 0
+    m_enabled: 1
     m_WaitTime: 0
     m_RecenteringTime: 2
     m_LegacyHeadingDefinition: -1
     m_LegacyVelocityFilterStrength: -1
   m_XAxis:
-    Value: 0.00014554274
+    Value: 0.000003818192
     m_MaxSpeed: 300
     m_AccelTime: 0.1
     m_DecelTime: 0.1
@@ -1228,7 +1228,7 @@ MonoBehaviour:
     m_VelocityFilterStrength: 4
     m_Bias: 162
   m_RecenterToTargetHeading:
-    m_enabled: 0
+    m_enabled: 1
     m_WaitTime: 0
     m_RecenteringTime: 2
     m_LegacyHeadingDefinition: -1
@@ -3192,7 +3192,7 @@ MonoBehaviour:
     m_LegacyHeadingDefinition: -1
     m_LegacyVelocityFilterStrength: -1
   m_XAxis:
-    Value: 0.00014554274
+    Value: 0.000003818192
     m_MaxSpeed: 300
     m_AccelTime: 0.1
     m_DecelTime: 0.1
@@ -3317,7 +3317,7 @@ MonoBehaviour:
     m_LegacyHeadingDefinition: -1
     m_LegacyVelocityFilterStrength: -1
   m_XAxis:
-    Value: 0.00014554274
+    Value: 0.000003818192
     m_MaxSpeed: 300
     m_AccelTime: 0.1
     m_DecelTime: 0.1
@@ -8655,13 +8655,13 @@ MonoBehaviour:
     m_VelocityFilterStrength: 4
     m_Bias: 162
   m_RecenterToTargetHeading:
-    m_enabled: 0
+    m_enabled: 1
     m_WaitTime: 0
     m_RecenteringTime: 2
     m_LegacyHeadingDefinition: -1
     m_LegacyVelocityFilterStrength: -1
   m_XAxis:
-    Value: 0.00014554274
+    Value: 0.000003818192
     m_MaxSpeed: 300
     m_AccelTime: 0.1
     m_DecelTime: 0.1
@@ -9379,8 +9379,8 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1628235954}
-  m_LocalRotation: {x: 0.03407758, y: 0.91033405, z: -0.076539814, w: 0.40530518}
-  m_LocalPosition: {x: -9.214973, y: 3.6499999, z: 8.297248}
+  m_LocalRotation: {x: 0.03407769, y: 0.91033345, z: -0.07653972, w: 0.4053066}
+  m_LocalPosition: {x: -9.214997, y: 3.6499999, z: 8.29722}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 0}
@@ -9477,7 +9477,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1646467548}
-  m_LocalRotation: {x: -0.22834149, y: 0.044887476, z: -0.9549801, w: 0.18400656}
+  m_LocalRotation: {x: -0.2283401, y: 0.044887245, z: -0.9549802, w: 0.1840076}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
@@ -10032,7 +10032,7 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1907344889}
-  m_LocalRotation: {x: 0.24569972, y: 0.021199867, z: 0.95823693, w: -0.1447902}
+  m_LocalRotation: {x: 0.24569836, y: 0.02120023, z: 0.95823723, w: -0.1447903}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:

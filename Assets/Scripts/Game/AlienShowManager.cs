@@ -55,10 +55,10 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
     {
         while (true)
         {
-            // if not on game view then don't bother
             if (ViewManager.Instance.CurrentView != View.GAME)
             {
-                yield return new WaitForSeconds(1);
+                // if not on game view then don't bother
+                yield return null;
                 continue;
             }
 
@@ -79,7 +79,7 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
             {
                 HexTile alienTile = AlienPositionManager.Instance.GetProceeduralHexTileForAlien(alienObj.DataObject);
 
-                if (!m_allCurrentAliens.Exists(a => a == alienObj.DataObject) || !alienTile.Exists)
+                if (!m_allCurrentAliens.Exists(a => a == alienObj.DataObject) || !alienTile.Exists || AlienMeetManager.Instance.HasMetAlien(alienObj.DataObject))
                     // alien should not be here
                     shouldNotExistAliens.Add(alienObj);
             }
@@ -151,7 +151,7 @@ public class AlienShowManager : MonoBehaviour, IInitialisable {
     {
         m_existingAlienObjs.Remove(alienObj);
 
-        if (!alienObj.DataObject.ShouldBeShownNow())
+        if (!alienObj.DataObject.ShouldBeShownNow() || AlienMeetManager.Instance.HasMetAlien(alienObj.DataObject))
             // alien has expired so remove from being shown again
             m_allCurrentAliens.Remove(alienObj.DataObject);
 

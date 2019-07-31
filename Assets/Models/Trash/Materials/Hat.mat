@@ -86,7 +86,7 @@ Material:
     - _DiffuseContrast: 0.1
     - _DstBlend: 0
     - _GlossMapScale: 1
-    - _Glossiness: 0.733
+    - _Glossiness: 0.374
     - _GlossyReflections: 1
     - _IsHidden: 0
     - _Metallic: 0

@@ -57,7 +57,7 @@ public class TutorialManager : MonoBehaviour
     private void Tutorial_0()
     {
         MessageManager.Instance.Show(
-            "Welcome alien trackers to this SFS extra-terrestrial finder! Your world is full of hidden aliens, and many have gathered here at Deer Shed!", 
+            $"Welcome alien trackers to this SFS extra-terrestrial finder! Your world is full of hidden aliens, and many have gathered here at {GameDataManager.Instance.Data.festivalName}!", 
             "Interesting!", 
             firstButtonAction: Tutorial_1
         );
@@ -75,7 +75,7 @@ public class TutorialManager : MonoBehaviour
     private void Tutorial_2()
     {
         MessageManager.Instance.Show(
-            "You start your journey as Amateur Ufologist, but with sharp eyes and careful creeping you are sure to quickly advance!",
+            "You start your journey as an 'Amateur Ufologist', but with sharp eyes and careful creeping you are sure to quickly advance!",
             "Woo!",
             firstButtonAction: Tutorial_3
         );

@@ -3,13 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[System.Serializable]
+[Serializable]
 public class HexTile : IEquatable<HexTile>
 {
     public TileType type;
     public int col, row;
-    public int unconnectedSides;
+    //public int unconnectedSides;
     public bool canAlienSpawn;
+    public int distanceToNearestTile = -1;
 
     public HexTileObj Obj { get; private set; }
         
@@ -39,7 +40,7 @@ public class HexTile : IEquatable<HexTile>
 
     public void SetSideAsUnconnected(HexSide side)
     {
-        unconnectedSides = (1 << (int)side) | unconnectedSides;
+        //unconnectedSides = (1 << (int)side) | unconnectedSides;
     }
 
     public override string ToString()
@@ -57,8 +58,8 @@ public class HexTile : IEquatable<HexTile>
         return other != null &&
                type == other.type &&
                col == other.col &&
-               row == other.row &&
-               unconnectedSides == other.unconnectedSides;
+               row == other.row;
+               //unconnectedSides == other.unconnectedSides;
     }
 
     public override int GetHashCode()
@@ -67,7 +68,7 @@ public class HexTile : IEquatable<HexTile>
         hashCode = hashCode * -1521134295 + type.GetHashCode();
         hashCode = hashCode * -1521134295 + col.GetHashCode();
         hashCode = hashCode * -1521134295 + row.GetHashCode();
-        hashCode = hashCode * -1521134295 + unconnectedSides.GetHashCode();
+        //hashCode = hashCode * -1521134295 + unconnectedSides.GetHashCode();
         return hashCode;
     }
 
@@ -98,8 +99,13 @@ public enum TileTheme
     GRASS, WATER, SAND // etc
 }
 
-[Serializable]
+[Serializable, Flags]
 public enum HexSide
 {
-    TOP, TOP_RIGHT, BOTTOM_RIGHT, BOTTOM, BOTTOM_LEFT, TOP_LEFT
+    TOP = 0,
+    TOP_RIGHT = 1 << 1,
+    BOTTOM_RIGHT = 1 << 2,
+    BOTTOM = 1 << 3,
+    BOTTOM_LEFT = 1 << 4,
+    TOP_LEFT = 1 << 5
 }

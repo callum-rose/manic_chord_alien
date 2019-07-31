@@ -64,7 +64,7 @@ public class ScheduleManager : Singleton<ScheduleManager> {
     private void LoadScheduleFromServer()
     {
         bool forceGet = m_festEvents == null || m_festEvents.Count == 0;
-        MyEventDataServerClient.GetEventsFromServer(OnScheduleServerData, forceGet);
+        EventDataServerClient.GetEventsFromServer(OnScheduleServerData, forceGet);
     }
 
     private void OnScheduleServerData(bool success, List<FestEvent> events)

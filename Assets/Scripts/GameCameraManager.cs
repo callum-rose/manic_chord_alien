@@ -4,11 +4,13 @@ using UnityEngine;
 using Cinemachine;
 using DG.Tweening;
 using CustomExtensions;
+using Cinemachine;
 
 public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
 {
     [SerializeField] CinemachineFreeLook mainCam;
     [SerializeField] CinemachineVirtualCameraBase preGamePanCam;
+    [SerializeField] CinemachineSmoothPath preGameDollyTrack;
     [SerializeField] Transform playerTrans;
 
     public delegate void CameraYEvent(float y);
@@ -31,6 +33,14 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
 
         mainCam.Follow = lookTrans;
         mainCam.m_Heading.m_Definition = CinemachineOrbitalTransposer.Heading.HeadingDefinition.TargetForward;
+
+        if (MapDataManager.Instance.Data.PreGameDollyTrackWaypoints != null && MapDataManager.Instance.Data.PreGameDollyTrackWaypoints.Length != 0)
+        {
+            preGameDollyTrack.m_Waypoints = MapDataManager.Instance.Data.PreGameDollyTrackWaypoints;
+            preGameDollyTrack.m_Resolution--;
+        }
+
+        StartCoroutine(SpinPreGameCam());
 
         Initialised = true;
     }
@@ -105,6 +115,16 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
                 OnCameraY?.Invoke(mainCam.m_YAxis.Value);
 
                 break;
+        }
+    }
+
+    private IEnumerator SpinPreGameCam()
+    {
+        while (true)
+        {
+            preGamePanCam.transform.Rotate(0, 0.1f, 0, Space.World);
+
+            yield return null;
         }
     }
 

@@ -15,8 +15,8 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
 
     private DateTime m_eventStartTime;
 
-    private readonly int m_generateItemEveryXSeconds = 120;
-    private readonly TimeSpan m_itemLifeSpan = new TimeSpan(2, 0, 0);
+    private int m_generateItemEveryXSeconds;
+    private TimeSpan m_itemLifeSpan;
 
     private static readonly InventoryItem[] m_allItems = (InventoryItem[])Enum.GetValues(typeof(InventoryItem));
 
@@ -25,6 +25,8 @@ public class ProceduralItemGenerator : Singleton<ProceduralItemGenerator>, IInit
     public void Init()
     {
         m_eventStartTime = new DateTime(2019, 6, 16);
+        m_generateItemEveryXSeconds = GameDataManager.Instance.Data.generateItemEveryXSeconds;
+        m_itemLifeSpan = new TimeSpan(0, GameDataManager.Instance.Data.itemLifeSpan, 0);
 
         float itemsOverLastLifeSpan = (float)m_itemLifeSpan.TotalSeconds / m_generateItemEveryXSeconds;
 

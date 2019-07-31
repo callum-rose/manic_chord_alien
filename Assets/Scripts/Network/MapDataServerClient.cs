@@ -70,8 +70,6 @@ public static class MapDataServerClient
             return;
         }
 
-        LogUtil.Write(1);
-
         string decompressedData;
         try
         {
@@ -83,8 +81,6 @@ public static class MapDataServerClient
             callback?.Invoke(false, default);
             return;
         }
-
-        LogUtil.Write(3);
 
         MapData mapData;
         try
