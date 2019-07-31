@@ -122,7 +122,7 @@ public class ScheduleManager : Singleton<ScheduleManager> {
                         "An SFS Show Starts Soon!",
                         string.Format("{0} by Manic Chord Theatre starts at {1:HH:mm} today!", f.Name, f.StartTime),
                         f.Name,
-                        f.StartTime - new TimeSpan(1, 0, 0)
+                        f.StartTime - new TimeSpan(2, 0, 0)
                     );
                 }
                 else
@@ -131,7 +131,7 @@ public class ScheduleManager : Singleton<ScheduleManager> {
                         "An SFS Show Starts Soon!",
                         string.Format("{0} by Manic Chord Theatre starts at {1:HH:mm} today! Location is: {2}", f.Name, f.StartTime, f.Location),
                         f.Name,
-                        f.StartTime - new TimeSpan(1, 0, 0)
+                        f.StartTime - new TimeSpan(2, 0, 0)
                     );
                 }
             }
