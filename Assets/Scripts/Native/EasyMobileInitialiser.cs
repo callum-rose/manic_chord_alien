@@ -9,6 +9,8 @@ public class EasyMobileInitialiser : MonoBehaviour, IInitialisable {
 
     public void Init()
     {
+        Utils.LogUtil.Write();
+
         if (!RuntimeManager.IsInitialized())
             RuntimeManager.Init();
 

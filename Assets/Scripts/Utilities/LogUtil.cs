@@ -126,7 +126,18 @@ namespace Utils
         public static void WriteException(Exception e)
         {
             UnityEngine.Debug.LogError("See Below");
-            Write("CAUGHT EXCEPTION -> " + e.Message, true);
+
+            StringBuilder sb = new StringBuilder("CAUGHT EXCEPTION -> " + e.Message);
+            int exceptionNumber = 1;
+            Exception lastException = e;
+            while (lastException.InnerException != null)
+            {
+                sb.Append($"\n\tInner Excptn {exceptionNumber}: {lastException.InnerException.Message}");
+                exceptionNumber++;
+                lastException = lastException.InnerException;
+            }
+
+            Write(sb.ToString(), true);
         }
 
         public static void WriteEnumerable<T>(IEnumerable<T> enumerable)

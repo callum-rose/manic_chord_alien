@@ -4,6 +4,7 @@ using UnityEngine;
 using Utils;
 using System.Linq;
 
+
 public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
     public delegate void MetAlienEvent(AlienObj alien);
@@ -33,6 +34,8 @@ public class AlienMeetManager : Singleton<AlienMeetManager>, IInitialisable {
 
     public void Init()
     {
+        Utils.LogUtil.Write();
+
         m_aliensMet = FileUtil.LoadAppendedJsonsFromResources<Alien>(m_aliensMetFileName);
 
         if (m_aliensMet == null)

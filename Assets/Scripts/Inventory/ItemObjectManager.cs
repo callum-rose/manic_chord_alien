@@ -37,7 +37,7 @@ public class ItemObjectManager : Singleton<ItemObjectManager>
     {
         if (!m_item2AssetDict.ContainsKey(item.item))
         {
-            LogUtil.WriteError("No asset avaiable for this item :/");
+            LogUtil.WriteError($"No asset avaiable for this item :/ {item.name}");
             return null;
         }
 

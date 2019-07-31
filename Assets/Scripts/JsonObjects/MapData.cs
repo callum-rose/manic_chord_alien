@@ -3,7 +3,8 @@ using UnityEngine;
 using Utils;
 using Cinemachine;
 
-public class MapData : IJsonable {
+[System.Serializable]
+public class MapData {
 
     public float HexSize;
 
@@ -16,7 +17,7 @@ public class MapData : IJsonable {
 
     public List<HexTile> Tiles;
 
-    public CinemachineSmoothPath.Waypoint[] PreGameDollyTrackWaypoints;
+    public DollyWayPoint[] PreGameDollyTrackWaypoints;
 
     public bool CheckPropertiesValid()
     {
@@ -45,5 +46,17 @@ public class MapData : IJsonable {
         }
 
         return true;
+    }
+}
+
+public struct DollyWayPoint
+{
+    public float x, y, z;
+
+    public DollyWayPoint(Vector3 v)
+    {
+        x = v.x;
+        y = v.y;
+        z = v.z;
     }
 }

@@ -36,6 +36,8 @@ public class ViewManager : Singleton<ViewManager>, IInitialisable {
 
     public void Init()
     {
+        Utils.LogUtil.Write();
+
         m_viewStack = new Stack<View>();
 
         ShowView(View.GAME);

@@ -156,7 +156,7 @@ namespace EasyMobile.Demo
                 return;
             }
 
-            Sharing.ShareURL(uploadedGifUrl);
+            //Sharing.ShareURL(uploadedGifUrl);
         }
 
         // This callback is called repeatedly during the GIF exporting process.

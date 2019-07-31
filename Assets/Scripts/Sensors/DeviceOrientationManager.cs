@@ -34,6 +34,8 @@ public class DeviceOrientationManager : MonoBehaviour, IInitialisable
 
     public void Init()
     {
+        Utils.LogUtil.Write();
+
         m_lowPassFilter = GameDataManager.Instance.Data.compassLowPassFilter;
         m_rotationChangeThreshold = GameDataManager.Instance.Data.compassRotationChangeThreshold;
 

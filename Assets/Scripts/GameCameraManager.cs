@@ -5,6 +5,7 @@ using Cinemachine;
 using DG.Tweening;
 using CustomExtensions;
 using Cinemachine;
+using System.Linq;
 
 public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
 {
@@ -36,7 +37,9 @@ public class GameCameraManager : Singleton<GameCameraManager>, IInitialisable
 
         if (MapDataManager.Instance.Data.PreGameDollyTrackWaypoints != null && MapDataManager.Instance.Data.PreGameDollyTrackWaypoints.Length != 0)
         {
-            preGameDollyTrack.m_Waypoints = MapDataManager.Instance.Data.PreGameDollyTrackWaypoints;
+            preGameDollyTrack.m_Waypoints = MapDataManager.Instance.Data.PreGameDollyTrackWaypoints.Select(
+                v => new CinemachineSmoothPath.Waypoint { position = new Vector3(v.x, v.y, v.z), roll = 0 }
+            ).ToArray();
             preGameDollyTrack.m_Resolution--;
         }
 

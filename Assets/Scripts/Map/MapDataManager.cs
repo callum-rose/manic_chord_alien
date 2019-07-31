@@ -21,19 +21,34 @@ public class MapDataManager : Singleton<MapDataManager>, IInitialisable
 
     public void Init()
     {
+        LogUtil.Write("MapDataManager Init()");
+
         Data = FileUtil.LoadFromPersistantData<MapData>(m_filePath);
 
-        if (Data == default)
+        LogUtil.Write($"Loaded map data from perssitent. data: {((Data == null) ? "null" : Data.ToString())}");
+
+        if (Data == null)
         {
             // no data saved in persstent
-            Data = FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
-            LogUtil.Write("Create map data from resources");
-            m_usingHardCodedData = true;
+            try
+            {
+                Data = FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
+                LogUtil.Write("Create map data from resources");
+                m_usingHardCodedData = true;
+            }
+            catch(Exception e)
+            {
+                LogUtil.WriteException(e);
+                throw;
+            }
+
         }
         else
         {
             LogUtil.Write("map data from persistent");
         }
+
+        LogUtil.Write("MapDataManager Init() 2");
 
         StartCoroutine(GetDataFromServerRoutine());
 
@@ -49,6 +64,7 @@ public class MapDataManager : Singleton<MapDataManager>, IInitialisable
     {
         while (!m_receivedNewData)
         {
+            LogUtil.Write("Getting map data from server");
             MapDataServerClient.GetMapFromServer(OnGotData, m_usingHardCodedData);
 
             yield return new WaitForSeconds(5);

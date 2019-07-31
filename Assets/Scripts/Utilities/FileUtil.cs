@@ -149,6 +149,7 @@ namespace Utils
         /// </summary>
         public static T LoadFromPersistantData<T>(string filename)
         {
+            LogUtil.Write($"LoadFromPersistantData {typeof(T)}");
             return LoadJson<T>(persistantPath, filename);
         }
 
@@ -202,7 +203,10 @@ namespace Utils
 
             string dataString;
             if (!ReadText(directory, filename, out dataString))
+            {
+
                 return default(T);
+            }
 
             if (dataString == null)
                 return default(T);
@@ -237,7 +241,10 @@ namespace Utils
 
             string dataString;
             if (!ReadText(directory, filename, out dataString))
+            {
+                LogUtil.WriteError($"returning null for load json type {typeof(T)}");
                 return null;
+            }
 
             if (dataString == null)
                 return null;

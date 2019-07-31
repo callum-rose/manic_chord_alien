@@ -9,6 +9,7 @@ public static class PlanetHelper
         { Planet.EGG, "P-Pod" },
         { Planet.SLUG, "Slyma" },
         { Planet.WHISKERS, "Salamandor" },
+        { Planet.EYES, "Octon" },
     };
 
     public static string GetNameForPlanet(Planet planet)

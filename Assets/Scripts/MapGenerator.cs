@@ -77,9 +77,9 @@ public class MapGenerator : MonoBehaviour {
         return mapData;
     }
 
-    public CinemachineSmoothPath.Waypoint[] GetDollyPoints()
+    public DollyWayPoint[] GetDollyPoints()
     {
-        return dollyTrack.m_Waypoints;
+        return dollyTrack.m_Waypoints.Select(w => new DollyWayPoint(w.position)).ToArray();
     }
 
     private void CreateBoundaryCollider(List<Vector2> perimeterPoints, Transform containerTrans)

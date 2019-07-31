@@ -47,7 +47,7 @@ namespace EasyMobile
 
         public static NotificationsSettings Notifications { get { return Instance.mNotificationSettings; } }
 
-        public static SharingSettings Sharing { get { return Instance.mSharingSettings; } }
+        //public static SharingSettings Sharing { get { return Instance.mSharingSettings; } }
 
         #if EASY_MOBILE_PRO
         public static NativeApisSettings NativeApis { get { return Instance.mNativeApisSettings; } }
@@ -140,8 +140,8 @@ namespace EasyMobile
         private PrivacySettings mPrivacySettings = null;
         [SerializeField]
         private RatingRequestSettings mRatingRequestSettings = null;
-        [SerializeField]
-        private SharingSettings mSharingSettings = null;
+        //[SerializeField]
+        //private SharingSettings mSharingSettings = null;
 
         #if EASY_MOBILE_PRO
         [SerializeField]

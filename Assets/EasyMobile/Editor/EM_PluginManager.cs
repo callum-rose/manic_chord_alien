@@ -110,8 +110,8 @@ namespace EasyMobile.Editor
                     return ModuleManager_Notifications.Instance;
                 case Module.Privacy:
                     return ModuleManager_Privacy.Instance;
-                case Module.Sharing:
-                    return ModuleManager_Sharing.Instance;
+                //case Module.Sharing:
+                //    return ModuleManager_Sharing.Instance;
                 case Module.Utilities:
                     return ModuleManager_Utilities.Instance;
                 default:

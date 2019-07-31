@@ -45,6 +45,9 @@ public class DeviceLocationManager : MonoBehaviour, IInitialisable
 
     public void Init()
     {
+        Utils.LogUtil.Write();
+
+
         if (SettingsManager.DoSpoofLocation)
         {
             StartCoroutine(UpdateSpoofLocationRoutine());

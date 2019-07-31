@@ -56,14 +56,20 @@ public class MapManager : Singleton<MapManager>, IInitialisable {
 
     private void DeployMap()
     {
-        if (m_mapData == null || !m_mapData.CheckPropertiesValid())
+        if (m_mapData == null)
         {
-            LogUtil.WriteError("Map data invalid. " + m_mapData);
+            LogUtil.WriteError("Map data null.");
+            return;
+        }
+
+        if (!m_mapData.CheckPropertiesValid())
+        {
+            LogUtil.WriteError("Map data invalid.");
             return;
         }
 
         // get all spawnable tiles
-        List<HexTile> spawnableTiles = m_mapData.Tiles.Where(t => t.canAlienSpawn).ToList();
+        List<HexTile> spawnableTiles = m_mapData.Tiles.Where(t => t.canAlienSpawn && t.type != TileType.WATER).ToList();
         // split them up between the item and alien position generators so they don't get any conflicts
         List<HexTile> tilesForAliens = new List<HexTile>();
         List<HexTile> tilesForItems = new List<HexTile>();
