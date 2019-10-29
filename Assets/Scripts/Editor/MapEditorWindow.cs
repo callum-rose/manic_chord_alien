@@ -25,7 +25,7 @@ class MapEditorWindow : EditorWindow
 
     private Vector2 scrollPos;
     private Vector2 lastMousePos;
-    private Rect bgMapUV = new Rect(0.2f, 0.09f, 0.43f, 0.84f);
+    private Rect bgMapUV = new Rect(0.19f, 0.08f, 0.59f, 0.72f);
 
     private EditorState state = EditorState.TYPE_SET;
 
@@ -72,7 +72,7 @@ class MapEditorWindow : EditorWindow
         mapData = Utils.FileUtil.LoadJsonFromResources<MapData>("SaveData/map_data");
 
         hexTex = EditorGUIUtility.Load("hex.png") as Texture2D;
-        realMapTex = EditorGUIUtility.Load("seven_stories_map.jpg") as Texture2D;
+        realMapTex = EditorGUIUtility.Load("selby_map.jpg") as Texture2D;
         hexMaterial = EditorGUIUtility.Load("HexMat.mat") as Material;
     }
 
